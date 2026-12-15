@@ -9,7 +9,7 @@
     "map": "https://www.google.com/maps/search/?api=1&query=%CE%9F%CE%AF%CF%84%CE%B7%CF%82+22+%CE%97%CE%BB%CE%B9%CE%BF%CF%8D%CF%80%CE%BF%CE%BB%CE%B7",
     "model3d": "/oitis22/",
     "delivery": "2027-09-15",
-    "availabilityFile": "/oitis22/preview/availability.json"
+    "availabilityFile": "/oitis22/availability.json"
   },
   "stages": [
     { "name": "Acquisition of the building", "weight": 54, "pct": 0, "state": "active", "note": "Private agreement signed 11 Nov 2026. Final purchase contract scheduled for early 2027." },
