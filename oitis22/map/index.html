@@ -55,6 +55,7 @@
   <div>
     <div class="sec">SHOW</div>
     <div class="list" id="toggles"></div>
+    <p style="margin-top:8px;font-size:11px;color:#8d8372">Fit to today's outline: On matches the current building as measured on the map. Off shows the architect's exact plan dimensions.</p>
   </div>
   <div>
     <div class="sec" id="availNote">RESIDENCES</div>
@@ -76,19 +77,21 @@
   const num = (k, d) => (q.has(k) && isFinite(+q.get(k)) ? +q.get(k) : d);
   // Placement of the model on the real site (tuned against Google's 3D buildings)
   const SITE = { lat: num('lat', 37.9481985), lng: num('lng', 23.7538694) };
-  const HEADING = num('h', 86.69);   // fitted to the real building's corners
-  const SCALE = num('s', 1);         // true plan dimensions (the old building is removed below)
+  // Two placements of the model:
+  //  fit   - geometry warped so its outline lands exactly on today's building outline measured on Google's 3D map
+  //  plans - the architect's exact plan dimensions, rotated/positioned to the measured walls
+  const PLACE = { fit: { lat: 37.9482, lng: 23.75387, h: 0, file: 'fit1' }, plans: { lat: 37.9482042, lng: 23.7538756, h: num('h', 86.70), file: 'v4' } };
   const GROUND = 176;                // street level at the site in Google's altitude datum (m); camera altitudes are absolute
   // Footprint of today's building, measured on Google's 3D map; flattened so only the renovated building shows
-  const OLD_BUILDING = '37.9482777,23.7537671,400 37.9482837,23.7539369,400 37.9482302,23.7540043,400 37.9480945,23.7538392,400 37.9481208,23.7537821,400';
+  const OLD_BUILDING = '37.9482794,23.7537660,400 37.9482862,23.7539390,400 37.9482329,23.7540068,400 37.9480958,23.7538395,400 37.9481205,23.7537825,400';
   const status = document.getElementById('status');
   const say = (t) => { status.textContent = t; status.style.display = t ? 'block' : 'none'; };
   window.gm_authFailure = () => say('Google rejected the map key from this page (' + location.origin + ').');
 
   // ---------- panel state ----------
-  const state = { cut: 2, building: true, furniture: true };
+  const state = { cut: 2, building: true, furniture: true, fit: true };
   const LV = [{ k: 2, name: 'Full building', sub: 'roof terrace' }, { k: 1, name: 'First floor', sub: 'cut' }, { k: 0, name: 'Ground floor', sub: 'cut' }];
-  const TG = [{ k: 'building', name: 'Renovated building', alt: 'Off: see the site today' }, { k: 'furniture', name: 'Furniture' }];
+  const TG = [{ k: 'building', name: 'Renovated building', alt: 'Off: see the site today' }, { k: 'furniture', name: 'Furniture' }, { k: 'fit', name: 'Fit to today\'s outline' }];
   const lvBox = document.getElementById('levels'), tgBox = document.getElementById('toggles');
   function drawPanel() {
     lvBox.replaceChildren(...LV.map(l => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row lv'; b.setAttribute('aria-pressed', String(state.cut === l.k));
@@ -116,7 +119,7 @@
   function apply() {
     drawPanel();
     if (flattener) { if (state.building && !flattener.isConnected) map.append(flattener); if (!state.building && flattener.isConnected) flattener.remove(); }
-    models.forEach(m => { const show = state.building && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture);
+    models.forEach(m => { const show = state.building && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture) && m.set === (state.fit ? 'fit' : 'plans');
       if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
   }
   drawPanel();
@@ -144,11 +147,12 @@
       map = new Map3DElement({ ...VIEWS.aerial, mode: 'SATELLITE', defaultUIHidden: false });
       document.getElementById('map').appendChild(map);
       flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
-      for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
-        models.push({ lvl, kind, el: new Model3DElement({
-          src: new URL('../oitis22-l' + lvl + '-' + kind + '-v4.glb', location.href).href,
-          position: { ...SITE, altitude: 0 }, altitudeMode: 'RELATIVE_TO_GROUND',
-          orientation: { heading: HEADING, tilt: 270, roll: 0 }, scale: SCALE }) });
+      for (const set of ['fit', 'plans']) for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
+        const P = PLACE[set];
+        models.push({ set, lvl, kind, el: new Model3DElement({
+          src: new URL('../oitis22-l' + lvl + '-' + kind + '-' + P.file + '.glb', location.href).href,
+          position: { lat: P.lat, lng: P.lng, altitude: 0 }, altitudeMode: 'RELATIVE_TO_GROUND',
+          orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }) });
       }
       apply();
       say('');
