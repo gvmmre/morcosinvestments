@@ -1,0 +1,37 @@
+{
+  "updated": "2026-12-15",
+  "project": {
+    "name": "Oitis 22",
+    "location": "Oitis 22 & Armatolon, Ilioupoli, Athens",
+    "summary": "Conversion of a two-storey corner office building into 8 furnished, turnkey apartments, with a shared sea-view rooftop lounge. 345.42 m² of interior area.",
+    "hero": "media/hero.jpg",
+    "heroCaption": "Architectural render of the finished building",
+    "map": "https://www.google.com/maps/search/?api=1&query=%CE%9F%CE%AF%CF%84%CE%B7%CF%82+22+%CE%97%CE%BB%CE%B9%CE%BF%CF%8D%CF%80%CE%BF%CE%BB%CE%B7",
+    "model3d": "/oitis22/",
+    "delivery": "2027-09-15",
+    "availabilityFile": "/oitis22/preview/availability.json"
+  },
+  "stages": [
+    { "name": "Acquisition of the building", "weight": 54, "pct": 0, "state": "active", "note": "Private agreement signed 11 Nov 2026. Final purchase contract scheduled for early 2027." },
+    { "name": "Design, building permit and change of use to residential", "weight": 2, "pct": 0, "state": "active", "note": "Architectural plans approved 25 Nov 2026. Building permit expected in the second half of January 2027." },
+    { "name": "Renovation and conversion into 8 apartments", "weight": 37, "pct": 0, "state": "upcoming", "note": "Starts once the building permit is issued." },
+    { "name": "Furniture and equipment", "weight": 3, "pct": 0, "state": "upcoming", "note": "Every apartment is delivered furnished and turnkey." },
+    { "name": "Utilities, final inspections and handover preparation", "weight": 4, "pct": 0, "state": "upcoming" },
+    { "name": "Delivery to buyers", "weight": 0, "pct": 0, "state": "upcoming", "note": "Turnkey handover planned for 15 Sep 2027." }
+  ],
+  "units": [
+    { "name": "G1", "floor": "Ground", "size": 45.10, "note": "1 bedroom · private roof lounge 11.40 m²" },
+    { "name": "G2", "floor": "Ground", "size": 40.70, "note": "1 bedroom · private roof lounge 10.35 m²" },
+    { "name": "G3", "floor": "Ground", "size": 40.60, "note": "1 bedroom · private roof lounge 10.35 m²" },
+    { "name": "G4", "floor": "Ground", "size": 40.29, "note": "1 bedroom · private roof lounge 10.35 m²" },
+    { "name": "A1", "floor": "First", "size": 45.10, "note": "1 bedroom · balcony 4.50 m²" },
+    { "name": "A2", "floor": "First", "size": 52.74, "note": "Duplex, 2 bedrooms · balcony 6.13 m² + private roof terrace 27.16 m²" },
+    { "name": "A3", "floor": "First", "size": 40.60, "note": "1 bedroom · corner, sea view · balcony 18.72 m²" },
+    { "name": "A4", "floor": "First", "size": 40.29, "note": "1 bedroom · balcony 9.57 m²" }
+  ],
+  "updates": [
+    { "date": "2026-11-25", "title": "Architectural plans approved", "text": "The architect's plans for the conversion into 8 apartments were approved. The building permit application is now in progress.", "photos": [] },
+    { "date": "2026-11-11", "title": "Acquisition agreement signed", "text": "Morcos Real Estate Development signed the private agreement to acquire the building at Oitis 22.", "photos": [] }
+  ],
+  "documents": []
+}
