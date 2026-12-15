@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oitis 22, Ilioupoli — 3D Model · Morcos Investments</title>
+<meta name="description" content="Oitis 22, Ilioupoli: eight renovated residences. Interactive 3D model with live availability.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;padding:0;background:#1f1b17}
+a{color:#c9a24a}
+a:hover{color:#e2c27a}
+</style>
+
+</head>
+<body>
+<template id="tpl">
+<div style="display:flex;flex-wrap:wrap;min-height:100vh;width:100%;background:#1f1b17;font-family:'DM Sans',sans-serif;color:#efe8db">
+  <aside style="flex:1 1 300px;max-width:360px;box-sizing:border-box;padding:30px 26px 26px;display:flex;flex-direction:column;gap:26px;height:100vh;overflow-y:auto">
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:11px;letter-spacing:0.22em;font-weight:600;color:#c9a24a">ILIOUPOLI · ATHENS</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1;font-weight:600;color:#f6f0e4">Oitis 22</div>
+      <div style="font-size:13px;line-height:1.5;color:#b3a894;text-wrap:pretty">Eight renovated residences. Detailed 3D model built from the architectural plans, set on its real street corner. Drag to orbit, scroll to zoom, click a residence to highlight it.</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-size:11px;letter-spacing:0.18em;font-weight:600;color:#8d8372">LEVELS</div>
+        <button onClick="{{ onExplode }}" style="font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;padding:6px 12px;border-radius:999px;cursor:pointer;border:1px solid {{ explodeBorder }};background:{{ explodeBg }};color:{{ explodeFg }}">{{ explodeLabel }}</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{ levels }}" as="lv" hint-placeholder-count="3">
+          <button onClick="{{ lv.onClick }}" style="display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:6px;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;border:1px solid {{ lv.border }};background:{{ lv.bg }};color:{{ lv.fg }}">
+            <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:{{ lv.dot }}"></span>
+            <span style="flex:1;font-size:14px;font-weight:500">{{ lv.name }}</span>
+            <span style="font-size:12px;font-variant-numeric:tabular-nums;color:{{ lv.sub }}">{{ lv.el }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:11px;letter-spacing:0.18em;font-weight:600;color:#8d8372">SHOW</div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <sc-for list="{{ toggles }}" as="t" hint-placeholder-count="3">
+          <button onClick="{{ t.onClick }}" style="display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:6px;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;border:1px solid {{ t.border }};background:{{ t.bg }};color:{{ t.fg }}">
+            <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:{{ t.dot }}"></span>
+            <span style="flex:1;font-size:13px;font-weight:500">{{ t.name }}</span>
+            <span style="font-size:12px;color:{{ t.fg }}">{{ t.state }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div style="font-size:11px;letter-spacing:0.18em;font-weight:600;color:#8d8372">RESIDENCES</div><div style="font-size:11px;color:#6f665a">{{ availNote }}</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
+        <sc-for list="{{ units }}" as="u" hint-placeholder-count="8">
+          <button onClick="{{ u.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid {{ u.border }};background:{{ u.bg }};color:{{ u.fg }}">
+            <span style="font-size:15px;font-weight:600">{{ u.label }}</span>
+            <span style="font-size:12px;color:{{ u.sub }}">{{ u.int }} m² · {{ u.shown }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+      <div style="display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:8px;background:#2a251f;border:1px solid #3a332b">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div style="font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;color:#f6f0e4">{{ s.label }}</div>
+          <div style="font-size:12px;color:{{ s.statusColor }};font-weight:600;letter-spacing:0.08em">{{ s.statusUp }}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px">
+          <span style="color:#8d8372">Floor</span><span>{{ s.floor }}</span>
+          <span style="color:#8d8372">Bedrooms</span><span>{{ s.beds }}</span>
+          <span style="color:#8d8372">Interior</span><span>{{ s.int }} m²</span>
+          <span style="color:#8d8372">Outdoor</span><span style="text-wrap:pretty">{{ s.out }}</span>
+          <span style="color:#8d8372">Price</span><span style="font-weight:600;color:#f6f0e4">{{ s.price }}</span>
+        </div>
+        <div style="font-size:12px;line-height:1.5;color:#a79c8b;text-wrap:pretty">{{ s.note }}</div>
+        <button onClick="{{ clearSel }}" style="align-self:flex-start;font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer;border:1px solid #4a4237;background:transparent;color:#cfc5b4">Clear selection</button>
+      </div>
+    </sc-if>
+
+    <div style="margin-top:auto;font-size:11px;line-height:1.5;color:#6f665a">Walls, doors, windows and furniture placed from the R TECO plans; raised ground floor, street levels and neighbours from Street View and satellite imagery. Finishes follow the Oitis 22 presentation renders.</div>
+  </aside>
+
+  <main style="flex:999 1 480px;position:relative;min-height:520px;height:100vh;background:#c9d6e2;overflow:hidden">
+    <div ref="{{ hostRef }}" style="position:absolute;inset:0"></div>
+    <div ref="{{ labelRef }}" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
+
+    <div style="position:absolute;top:20px;left:22px;right:22px;display:flex;flex-direction:column;gap:4px;pointer-events:none">
+      <div style="font-size:11px;letter-spacing:0.2em;font-weight:600;color:#7a6a4f">{{ captionTop }}</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#1f1b17">{{ captionMain }}</div>
+    </div>
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;letter-spacing:0.2em;color:#7a6a4f">BUILDING MODEL…</div>
+    </sc-if>
+    <sc-if value="{{ hasErr }}" hint-placeholder-val="{{ false }}">
+      <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:13px;line-height:1.5;color:#5c4f3a">The 3D model couldn't load here. Try reloading the page.</div>
+    </sc-if>
+
+    <div style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:#1f1b17;box-shadow:0 6px 24px rgba(31,27,23,0.25)">
+      <sc-for list="{{ views }}" as="v" hint-placeholder-count="3">
+        <button onClick="{{ v.onClick }}" style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:9px 16px;border:none;border-radius:999px;cursor:pointer;white-space:nowrap;background:{{ v.bg }};color:{{ v.fg }}">{{ v.name }}</button>
+      </sc-for>
+      <span style="width:1px;margin:6px 4px;background:#4a4237"></span>
+      <a href="./map/" style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;white-space:nowrap;background:#c9a24a;color:#1f1b17;text-decoration:none">Real location · Google 3D</a>
+      <button onClick="{{ onSave }}" style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:9px 16px;border:none;border-radius:999px;cursor:pointer;white-space:nowrap;background:transparent;color:#c9a24a">Save render</button>
+    </div>
+  </main>
+</div>
+</template>
+<div id="app"></div>
+
+<script>
+// Minimal runtime for the Oitis 22 viewer component (template + state).
+window.React={createRef:()=>({current:null})};
+class DCLogic{constructor(){this.props={};this.state={};}
+  setState(p,cb){const prev=this.state;this.state={...prev,...(typeof p==='function'?p(prev):p)};this.__r&&this.__r();this.componentDidUpdate&&this.componentDidUpdate({},prev);cb&&cb();}}
+</script>
+<script>
+
+class Component extends DCLogic {
+  state = { cut: 2, explode: false, sel: null, view: 'axon', loading: true, nb: true, ctx: null, fu: null, avail: {}, availDate: '' };
+  hostRef = React.createRef();
+  labelRef = React.createRef();
+  UNITS = [
+    { id: 'G1', lvl: 0, floor: 'Ground', beds: 1, int: '45.10', out: 'Private roof lounge 11.40 m²', price: '€275,000', note: 'Corner home on the Armatolon side. Its private lounge sits on the roof terrace — switch to Roof to see it.' },
+    { id: 'G2', lvl: 0, floor: 'Ground', beds: 1, int: '40.70', out: 'Private roof lounge 10.35 m²', price: '€265,000', note: 'One bedroom, open-plan living and kitchen. Private lounge on the roof terrace.' },
+    { id: 'G3', lvl: 0, floor: 'Ground', beds: 1, int: '40.60', out: 'Private roof lounge 10.35 m²', price: '€265,000', note: 'Street-corner home on Itis & Armatolon. Private lounge on the roof terrace.' },
+    { id: 'G4', lvl: 0, floor: 'Ground', beds: 1, int: '40.29', out: 'Private roof lounge 10.35 m²', price: '€265,000', note: 'Faces Itis street. Private lounge on the roof terrace.' },
+    { id: 'A1', lvl: 1, floor: 'First', beds: 1, int: '45.10', out: 'Balcony 4.50 m²', price: '€295,000', note: 'Balcony on Armatolon street.' },
+    { id: 'A2', label: 'A2 duplex', lvl: 1, floor: 'First + roof', beds: 2, int: '52.74', out: 'Balcony 6.13 m² + roof terrace 27.16 m²', price: '€349,000', note: 'Internal stair to a 12.04 m² roof-level bedroom opening onto a private terrace.' },
+    { id: 'A3', lvl: 1, floor: 'First', beds: 1, int: '40.60', out: 'Balcony 18.72 m² · sea view', price: '€280,000', note: 'Corner residence wrapped by the largest balcony, with sea view.' },
+    { id: 'A4', lvl: 1, floor: 'First', beds: 1, int: '40.29', out: 'Balcony 9.57 m²', price: '€280,000', note: 'Balcony on Itis street.' }
+  ];
+  UNITF = (() => {
+    const AU = -48.2, NWd = 131.8, NE = 41.8, SW = -138.2;
+    return {
+  G1: [
+    ['kitchen', 3.944, 15.057, -47.2, { len: 3.25, hob: [3.35, 14.55], sink: [4.45, 15.55] }],
+    ['tall', 5.357, 16.364, -47.2, { w: 0.6 }],
+    ['rug', 6.25, 14.35, AU, { w: 2.5, d: 1.8 }],
+    ['sofa', 5.84, 14.96, AU, { len: 2.15 }],
+    ['coffee', 6.48, 14.25, AU, { w: 1.0, d: 0.55 }],
+    ['tv', 7.70, 12.96, NWd, { len: 1.8 }],
+    ['plant', 7.25, 14.35, 0, { s: 1.0 }],
+    ['dtable', 4.43, 12.82, 45, { s: 0.8 }],
+    ['chair', 3.91, 13.05, 0, { at: [4.43, 12.82] }], ['chair', 4.95, 13.05, 0, { at: [4.43, 12.82] }], ['chair', 4.43, 12.25, 0, { at: [4.43, 12.82] }],
+    ['pendant', 4.43, 12.82, 0, {}],
+    ['bed', 1.64, 11.2, 0, { w: 1.6, l: 2.0 }],
+    ['ns', 0.85, 12.28, 0, {}],
+    ['ward', 2.18, 12.92, -90, { len: 1.45 }],
+    ['wc', 1.77, 9.17, 90, {}], ['vanity', 2.55, 9.2, 90, { w: 0.6 }], ['shower', 0.95, 9.5, 0, { w: 1.05, d: 0.75 }]
+  ],
+  G2: [
+    ['kitchen', 4.72, 7.45, 0, { len: 2.95, hob: [4.72, 6.87], sink: [4.72, 8.17] }],
+    ['dtable', 6.44, 10.06, NE, { s: 0.8 }],
+    ['chair', 6.64, 10.59, 0, { at: [6.44, 10.06] }], ['chair', 5.91, 9.95, 0, { at: [6.44, 10.06] }], ['chair', 6.77, 9.59, 0, { at: [6.44, 10.06] }],
+    ['pendant', 6.44, 10.06, 0, {}],
+    ['rug', 8.45, 11.0, AU, { w: 2.4, d: 1.7 }],
+    ['sofa', 7.91, 11.64, AU, { len: 2.1 }],
+    ['coffee', 8.5, 11.0, AU, { w: 1.0, d: 0.55 }],
+    ['tv', 9.13, 10.28, NWd, { len: 1.6 }],
+    ['plant', 9.65, 11.95, 0, { s: 0.9 }],
+    ['bed', 10.33, 9.3, NWd, { w: 1.6, l: 2.0 }],
+    ['ns', 11.78, 9.22, NWd, {}], ['ns', 10.22, 7.82, NWd, {}],
+    ['ward', 9.15, 7.62, NE, { len: 1.6 }],
+    ['wc', 8.85, 6.8, 180, {}], ['vanity', 7.66, 6.12, 90, { w: 0.6 }], ['shower', 7.7, 7.7, -90, { w: 1.3, d: 0.75 }]
+  ],
+  G3: [
+    ['rug', 11.4, 5.75, 90, { w: 2.3, d: 1.7 }],
+    ['sofa', 11.41, 4.86, 90, { len: 1.9 }],
+    ['coffee', 11.41, 5.75, 90, { w: 0.9, d: 0.55 }],
+    ['arm', 12.85, 5.25, 150, {}],
+    ['dtable', 12.3, 7.55, 0, { s: 0.7 }],
+    ['chair', 11.73, 7.64, 0, { at: [12.3, 7.55] }], ['chair', 12.23, 8.14, 0, { at: [12.3, 7.55] }], ['chair', 12.75, 7.1, 0, { at: [12.3, 7.55] }],
+    ['pendant', 12.3, 7.55, 0, {}],
+    ['kitchen', 14.68, 5.93, SW, { len: 2.9, hob: [14.59, 6.41], sink: [15.36, 5.36], upper: false }],
+    ['plant', 10.2, 5.15, 0, { s: 0.9 }],
+    ['wc', 15.59, 3.23, 90, {}], ['vanity', 14.92, 3.27, 90, { w: 0.6 }], ['shower', 15.95, 4.1, -90, { w: 1.0, d: 0.75 }],
+    ['bed', 15.64, 1.91, -90, { w: 1.6, l: 2.0 }],
+    ['ns', 14.55, 2.62, -90, {}], ['ns', 16.73, 2.62, -90, {}],
+    ['ward', 13.72, 1.1, 0, { len: 1.8 }]
+  ],
+  G4: [
+    ['vanity', 4.93, 4.0, -90, { w: 0.6 }], ['wc', 4.32, 2.47, 90, {}], ['bath', 3.42, 3.25, 90, { w: 0.78, l: 1.75 }],
+    ['kitchen', 5.27, 1.42, 0, { len: 2.35, hob: [5.27, 1.77] }],
+    ['kitchen', 6.21, 0.53, 90, { len: 1.29, sink: [6.28, 0.53] }],
+    ['rug', 8.45, 1.4, 0, { w: 2.2, d: 1.7 }],
+    ['sofa', 7.33, 1.36, 0, { len: 1.85 }],
+    ['coffee', 8.25, 1.36, 0, { w: 1.0, d: 0.55 }],
+    ['tv', 10.14, 1.4, 180, { len: 2.2, d: 0.32 }],
+    ['dtable', 8.48, 3.55, 45, { s: 0.78 }],
+    ['chair', 8.0, 3.77, 0, { at: [8.48, 3.55] }], ['chair', 9.0, 3.77, 0, { at: [8.48, 3.55] }], ['chair', 8.48, 2.95, 0, { at: [8.48, 3.55] }],
+    ['pendant', 8.48, 3.55, 0, {}],
+    ['plant', 9.7, 3.6, 0, { s: 0.9 }],
+    ['bed', 12.18, 1.7, 180, { w: 1.6, l: 2.0 }],
+    ['ns', 12.91, 2.78, 180, {}], ['ns', 12.91, 0.62, 180, {}],
+    ['ward', 10.72, 3.9, -90, { len: 0.65 }], ['ward', 12.38, 3.9, -90, { len: 1.55 }]
+  ],
+  A2: [
+    ['kitchen', 4.75, 8.22, 0, { len: 1.55, sink: [4.71, 8.5] }],
+    ['kitchen', 6.15, 7.75, 90, { len: 2.2, hob: [5.83, 7.75] }],
+    ['dtable', 6.88, 9.71, 45, { s: 0.8 }],
+    ['chair', 6.36, 9.95, 0, { at: [6.88, 9.71] }], ['chair', 7.4, 9.95, 0, { at: [6.88, 9.71] }], ['chair', 6.83, 9.14, 0, { at: [6.88, 9.71] }],
+    ['pendant', 6.88, 9.71, 0, {}],
+    ['rug', 8.2, 11.1, AU, { w: 2.4, d: 1.7 }],
+    ['sofa', 7.6, 11.76, AU, { len: 2.1 }],
+    ['coffee', 8.2, 11.1, AU, { w: 1.0, d: 0.55 }],
+    ['tv', 8.9, 10.29, NWd, { len: 1.5 }],
+    ['wc', 5.74, 6.21, 90, {}], ['vanity', 6.73, 6.18, 90, { w: 0.6 }], ['shower', 4.88, 6.62, 0, { w: 1.3, d: 0.8 }],
+    ['bed', 10.6, 9.08, NWd, { w: 1.6, l: 2.0 }],
+    ['ns', 11.94, 9.28, NWd, {}], ['ns', 10.34, 7.81, NWd, {}]
+  ]
+};
+  })();
+  DATA = {"0":{"doors":[{"c":[4.112,5.712],"b":[3.215,5.711],"a":[4.115,6.665],"hinge":[4.112,5.767],"t":0.2},{"c":[3.105,10.151],"b":[3.104,9.451],"a":[2.354,10.152],"hinge":[3.055,10.151],"t":0.11},{"c":[10.351,3.493],"b":[10.35,2.695],"a":[11.195,3.495],"hinge":[10.396,3.493],"t":0.1},{"c":[5.521,2.755],"b":[5.522,3.452],"a":[4.773,2.754],"hinge":[5.471,2.755],"t":0.11},{"c":[6.035,4.318],"b":[6.936,4.316],"a":[6.037,3.361],"hinge":[6.035,4.263],"t":0.22},{"c":[8.687,4.557],"b":[8.686,5.457],"a":[9.633,4.557],"hinge":[8.732,4.557],"t":0.2},{"c":[6.315,5.709],"b":[5.414,5.711],"a":[6.314,6.665],"hinge":[6.315,5.764],"t":0.2},{"c":[1.444,0.527],"b":[2.343,0.525],"a":[1.444,1.45],"hinge":[1.444,0.552],"t":0.16},{"c":[13.495,2.958],"b":[14.196,2.958],"a":[13.496,2.208],"hinge":[13.495,2.908],"t":0.11},{"c":[14.343,4.409],"b":[14.345,3.706],"a":[15.096,4.407],"hinge":[14.393,4.409],"t":0.11},{"c":[7.025,7.124],"b":[7.024,6.426],"a":[7.772,7.127],"hinge":[7.075,7.124],"t":0.11},{"c":[7.763,8.783],"b":[8.27,9.265],"a":[8.278,8.24],"hinge":[7.797,8.747],"t":0.11}],"walls":[{"p":[[10.3,2.64],[10.3,0.21],[9.35,0.2],[9.35,0.0],[11.55,0.0],[11.55,0.34],[11.18,0.34],[11.17,0.2],[10.39,0.21],[10.39,2.64]],"h":[]},{"p":[[11.25,4.02],[11.17,3.98],[11.1,3.9],[11.07,3.8],[11.08,3.72],[11.12,3.64],[11.21,3.56],[11.28,3.54],[11.4,3.55],[11.44,3.57],[11.53,3.67],[11.56,3.77],[11.55,3.84],[11.52,3.91],[11.45,3.99],[11.39,4.02]],"h":[]},{"p":[[17.75,3.31],[17.1,4.05],[16.95,3.92],[16.94,3.01],[14.41,3.01],[14.4,3.66],[14.3,3.66],[14.3,3.02],[14.25,3.01],[14.25,2.91],[17.45,2.91],[17.46,2.86],[17.38,2.51],[17.58,2.47]],"h":[]},{"p":[[2.83,4.42],[2.76,2.0],[4.77,2.0],[4.78,0.61],[2.39,0.6],[2.39,0.45],[2.71,0.44],[2.7,0.0],[7.04,0.0],[7.04,0.2],[5.86,0.2],[5.85,0.34],[5.47,0.34],[5.46,0.2],[4.98,0.21],[4.98,2.59],[5.58,2.6],[5.58,2.7],[4.88,2.7],[4.87,2.2],[2.97,2.21],[3.03,4.21],[5.46,4.21],[5.47,3.96],[5.39,3.87],[5.38,3.71],[5.4,3.65],[5.47,3.58],[5.47,3.5],[5.57,3.5],[5.58,3.53],[5.66,3.53],[5.75,3.56],[5.83,3.64],[5.86,3.72],[5.86,3.82],[5.83,3.9],[5.71,4.0],[5.57,4.02],[5.57,4.2],[5.99,4.21],[5.99,4.42]],"h":[[[2.91,0.39],[4.77,0.4],[4.78,0.21],[2.92,0.2]]]},{"p":[[6.99,4.42],[6.99,4.21],[10.29,4.21],[10.3,3.54],[10.39,3.54],[10.4,4.21],[13.19,4.21],[13.2,0.21],[13.07,0.2],[13.07,0.0],[17.09,0.0],[17.27,0.9],[17.09,0.94],[17.06,0.92],[16.95,0.35],[16.71,0.34],[16.7,0.2],[13.39,0.21],[13.39,2.9],[13.45,2.91],[13.45,3.01],[13.39,3.02],[13.39,4.42],[8.79,4.42],[8.78,4.51],[8.59,4.51],[8.58,4.42]],"h":[]},{"p":[[13.96,7.33],[14.77,6.41],[14.77,6.39],[14.69,6.32],[14.92,6.06],[15.0,6.13],[15.04,6.11],[16.36,4.6],[16.35,4.56],[14.3,4.56],[14.3,4.46],[16.48,4.46],[16.55,4.37],[16.7,4.5],[16.62,4.61],[14.11,7.46]],"h":[]},{"p":[[12.99,8.74],[12.19,9.65],[12.04,9.52],[12.27,9.26],[12.27,9.24],[12.19,9.17],[12.2,9.14],[10.22,7.27],[9.63,6.69],[9.61,6.69],[8.14,8.23],[7.54,8.24],[7.44,8.4],[7.76,8.71],[7.7,8.78],[7.68,8.78],[7.3,8.41],[7.16,8.37],[7.09,8.29],[7.07,8.23],[6.97,8.23],[6.97,7.18],[7.07,7.18],[7.08,8.04],[7.2,7.95],[7.35,7.93],[7.42,7.95],[7.47,7.99],[7.56,8.13],[8.1,8.13],[9.18,7.0],[9.18,6.27],[8.7,5.81],[7.08,5.81],[7.07,6.38],[6.97,6.38],[6.97,5.82],[6.36,5.81],[6.36,5.62],[8.58,5.62],[8.59,5.51],[8.78,5.51],[8.78,5.62],[12.33,8.99],[12.35,8.99],[12.42,8.91],[12.52,8.98],[12.84,8.61]],"h":[]},{"p":[[10.21,11.92],[9.97,11.71],[10.2,11.45],[10.27,11.51],[10.3,11.51],[10.38,11.42],[10.4,11.36],[8.27,9.34],[8.34,9.26],[10.47,11.29],[10.49,11.29],[10.52,11.25],[10.67,11.38]],"h":[]},{"p":[[7.73,14.74],[7.49,14.54],[7.72,14.28],[7.79,14.34],[7.82,14.34],[8.56,13.5],[8.58,13.44],[4.71,10.25],[4.21,8.79],[4.21,5.82],[4.16,5.81],[4.16,5.62],[5.36,5.62],[5.36,5.81],[4.41,5.82],[4.41,8.75],[4.44,8.8],[4.88,10.13],[8.69,13.27],[8.74,13.29],[8.94,13.06],[9.09,13.2]],"h":[]},{"p":[[5.52,17.26],[0.36,12.49],[0.0,0.0],[0.49,0.0],[0.5,0.45],[1.39,0.45],[1.39,0.6],[0.22,0.61],[0.36,5.5],[0.45,5.51],[0.46,5.89],[0.37,5.9],[0.44,8.38],[0.46,8.55],[2.95,8.54],[2.86,5.62],[3.16,5.62],[3.16,5.81],[3.07,5.82],[3.15,8.39],[3.15,9.4],[3.05,9.4],[3.04,8.75],[0.54,8.75],[0.54,8.93],[0.46,8.94],[0.49,10.18],[0.51,10.25],[3.27,10.25],[3.27,10.35],[0.51,10.35],[0.5,10.54],[0.55,12.15],[0.7,12.16],[0.69,12.52],[1.92,13.67],[1.95,13.67],[2.25,13.32],[2.94,13.32],[3.17,13.06],[3.17,12.27],[3.27,12.27],[3.27,13.1],[2.98,13.43],[2.29,13.43],[2.11,13.63],[2.11,13.66],[2.39,13.9],[2.3,13.99],[2.3,14.01],[5.41,16.87],[5.44,16.87],[5.51,16.79],[5.61,16.86],[6.06,16.34],[6.21,16.48]],"h":[]}],"rooms":[{"u":"G1","k":"bed","p":[[5.65,16.89],[5.55,16.89],[5.52,16.86],[5.48,16.9],[5.37,16.9],[2.33,14.11],[2.27,14.05],[2.27,13.95],[2.31,13.9],[2.08,13.7],[2.07,13.61],[1.99,13.7],[1.88,13.7],[0.66,12.56],[0.67,12.2],[0.52,12.19],[0.47,10.32],[3.24,10.31],[3.23,10.28],[3.08,10.28],[3.07,9.37],[3.12,9.36],[3.12,8.43],[3.04,5.78],[4.24,5.79],[4.24,8.75],[4.74,10.21],[8.61,13.4],[8.59,13.54],[7.88,14.35],[7.72,14.35],[7.56,14.53],[7.75,14.69],[7.72,14.77],[6.22,16.48],[6.16,16.5],[6.06,16.42]],"a":37.58},{"u":"G1","k":"bath","p":[[0.47,10.28],[0.43,8.9],[0.51,8.89],[0.5,8.72],[3.08,8.72],[3.08,9.34],[3.03,9.39],[3.04,10.28]],"a":4.06},{"u":"G2","k":"liv","p":[[9.08,13.22],[8.94,13.14],[8.78,13.32],[8.65,13.3],[4.85,10.17],[4.38,8.79],[4.38,5.78],[7.0,5.78],[7.0,6.34],[7.05,6.35],[7.06,7.21],[7.0,7.22],[7.0,8.19],[7.11,8.2],[7.2,8.34],[7.34,8.38],[7.7,8.73],[7.77,8.73],[8.33,9.26],[8.33,9.33],[10.43,11.32],[10.43,11.43],[10.34,11.54],[10.2,11.52],[10.04,11.7],[10.23,11.87],[10.22,11.92]],"a":23.11},{"u":"G2","k":"bed","p":[[10.67,11.4],[10.62,11.4],[10.53,11.32],[10.43,11.32],[8.39,9.38],[8.39,9.31],[7.74,8.69],[7.65,8.67],[7.41,8.44],[7.41,8.34],[7.51,8.2],[8.1,8.2],[9.57,6.66],[9.67,6.66],[12.16,9.03],[12.3,9.2],[12.3,9.3],[12.12,9.51],[12.21,9.6],[12.2,9.66]],"a":11.47},{"u":"G2","k":"bath","p":[[7.04,8.07],[7.04,7.24],[7.1,7.18],[7.09,6.37],[7.04,6.32],[7.04,5.78],[8.74,5.78],[9.21,6.23],[9.21,7.04],[8.14,8.16],[7.52,8.16],[7.43,8.02],[7.31,7.96],[7.24,7.98],[7.14,8.07]],"a":4.35},{"u":"G3","k":"liv","p":[[12.29,9.02],[8.75,5.66],[8.75,4.39],[13.35,4.39],[13.36,2.98],[13.41,2.98],[13.42,2.93],[14.28,2.93],[14.28,2.97],[14.33,2.98],[14.33,3.62],[14.38,3.63],[14.37,4.49],[14.33,4.5],[14.34,4.53],[16.39,4.53],[16.39,4.64],[15.07,6.15],[14.96,6.16],[14.93,6.13],[14.77,6.31],[14.8,6.35],[14.8,6.45],[14.03,7.32],[14.13,7.41],[14.11,7.48],[12.98,8.76],[12.94,8.76],[12.84,8.68],[12.56,9.01],[12.46,9.01],[12.42,8.98],[12.39,9.02]],"a":22.4},{"u":"G3","k":"bath","p":[[17.12,4.04],[16.7,4.52],[16.65,4.52],[16.56,4.45],[16.52,4.49],[14.41,4.49],[14.42,3.65],[14.37,3.6],[14.37,2.98],[16.98,2.98],[16.98,3.88],[17.12,4.0]],"a":3.89},{"u":"G3","k":"bed","p":[[13.36,2.89],[13.36,0.17],[16.74,0.17],[16.75,0.31],[16.98,0.31],[17.09,0.88],[17.27,0.87],[17.59,2.46],[17.59,2.51],[17.43,2.55],[17.49,2.94],[14.31,2.94],[14.26,2.89]],"a":10.93},{"u":"G4","k":"liv","p":[[5.54,4.24],[5.54,3.98],[5.71,3.95],[5.8,3.86],[5.83,3.76],[5.8,3.68],[5.71,3.59],[5.49,3.53],[5.49,2.67],[5.54,2.67],[5.55,2.64],[4.95,2.63],[4.95,0.17],[5.5,0.17],[5.51,0.31],[5.81,0.31],[5.82,0.17],[7.0,0.17],[7.01,0.0],[9.38,0.0],[9.39,0.17],[10.33,0.17],[10.33,2.6],[10.37,2.61],[10.38,3.57],[10.33,3.58],[10.33,4.24]],"a":21.3},{"u":"G4","k":"bath","p":[[2.99,4.24],[2.94,2.17],[4.91,2.17],[4.92,2.67],[5.45,2.67],[5.45,3.51],[5.48,3.64],[5.42,3.71],[5.41,3.8],[5.5,3.92],[5.5,4.24]],"a":4.89},{"u":"G4","k":"bed","p":[[10.36,4.24],[10.36,3.61],[10.42,3.55],[10.41,2.64],[10.36,2.59],[10.36,0.17],[11.21,0.17],[11.22,0.31],[11.51,0.31],[11.52,0.0],[13.1,0.0],[13.1,0.16],[13.23,0.17],[13.23,4.24]],"a":11.85},{"u":"C","k":"com","p":[[0.19,0.57],[4.81,0.57],[4.81,2.03],[2.79,2.04],[2.86,4.38],[5.95,4.39],[5.96,4.28],[7.02,4.28],[7.03,4.39],[8.62,4.39],[8.62,4.47],[8.71,4.48],[8.71,5.54],[8.62,5.55],[8.62,5.65],[6.4,5.65],[6.39,5.74],[5.33,5.75],[5.32,5.65],[4.2,5.65],[4.19,5.75],[3.13,5.75],[3.12,5.65],[2.9,5.65],[2.98,8.58],[0.42,8.58],[0.34,5.86],[0.43,5.85],[0.42,5.55],[0.33,5.54]],"a":31.13}],"hull":[[17.09,0.0],[0.0,0.0],[0.36,12.49],[5.52,17.26],[17.75,3.31]],"open":[{"a":[13.06,0.0],"b":[11.54,0.0],"n":[0.0,1.0]},{"a":[9.34,0.0],"b":[7.04,0.0],"n":[0.0,1.0]},{"a":[2.38,0.0],"b":[1.38,0.0],"n":[0.0,1.0]},{"a":[6.225,16.455],"b":[7.728,14.741],"n":[-0.752,-0.659]},{"a":[9.1,13.177],"b":[10.207,11.914],"n":[-0.752,-0.659]},{"a":[10.682,11.372],"b":[12.198,9.643],"n":[-0.752,-0.659]},{"a":[13.002,8.725],"b":[14.11,7.462],"n":[-0.752,-0.659]},{"a":[16.72,4.485],"b":[17.103,4.048],"n":[-0.752,-0.659]},{"a":[17.58,2.457],"b":[17.271,0.907],"n":[-0.981,0.196]}]},"1":{"doors":[{"c":[4.112,5.712],"b":[3.215,5.711],"a":[4.115,6.665],"hinge":[4.112,5.767],"t":0.2},{"c":[3.105,10.151],"b":[3.104,9.451],"a":[2.354,10.152],"hinge":[3.055,10.151],"t":0.11},{"c":[10.351,3.493],"b":[10.35,2.695],"a":[11.195,3.495],"hinge":[10.396,3.493],"t":0.1},{"c":[5.521,2.755],"b":[5.522,3.452],"a":[4.773,2.754],"hinge":[5.471,2.755],"t":0.11},{"c":[6.035,4.318],"b":[6.936,4.316],"a":[6.037,3.361],"hinge":[6.035,4.263],"t":0.22},{"c":[8.687,4.557],"b":[8.686,5.457],"a":[9.633,4.557],"hinge":[8.732,4.557],"t":0.2},{"c":[13.495,2.958],"b":[14.196,2.958],"a":[13.496,2.208],"hinge":[13.495,2.908],"t":0.11},{"c":[14.343,4.409],"b":[14.345,3.706],"a":[15.096,4.407],"hinge":[14.393,4.409],"t":0.11},{"c":[7.279,7.214],"b":[7.28,6.515],"a":[6.536,7.216],"hinge":[7.234,7.214],"t":0.12},{"c":[7.435,5.709],"b":[8.335,5.711],"a":[7.436,6.665],"hinge":[7.435,5.764],"t":0.2},{"c":[8.498,8.562],"b":[8.501,9.265],"a":[9.252,8.564],"hinge":[8.548,8.562],"t":0.11}],"walls":[{"p":[[17.27,0.9],[17.07,0.94],[16.96,0.37],[16.94,0.34],[16.71,0.34],[16.7,0.2],[15.78,0.2],[15.78,0.0],[17.09,0.0]],"h":[]},{"p":[[10.3,2.64],[10.3,0.21],[9.35,0.2],[9.35,0.0],[11.55,0.0],[11.55,0.34],[11.18,0.34],[11.17,0.2],[10.39,0.21],[10.39,2.64]],"h":[]},{"p":[[11.25,4.02],[11.17,3.98],[11.1,3.9],[11.07,3.8],[11.08,3.72],[11.12,3.64],[11.21,3.56],[11.28,3.54],[11.4,3.55],[11.44,3.57],[11.53,3.67],[11.56,3.77],[11.55,3.84],[11.52,3.91],[11.45,3.99],[11.39,4.02]],"h":[]},{"p":[[17.75,3.31],[17.1,4.05],[16.95,3.92],[16.94,3.01],[14.41,3.01],[14.4,3.66],[14.3,3.66],[14.3,3.02],[14.25,3.01],[14.25,2.91],[17.45,2.91],[17.46,2.86],[17.38,2.51],[17.58,2.47]],"h":[[[17.02,3.95],[17.07,3.98],[17.11,3.98],[17.15,3.95],[17.15,3.93],[17.03,3.92]]]},{"p":[[2.83,4.42],[2.76,2.0],[4.78,1.99],[4.77,0.6],[2.98,0.6],[2.98,0.4],[4.77,0.4],[4.78,0.21],[2.92,0.2],[2.92,0.6],[2.39,0.6],[2.39,0.4],[2.71,0.39],[2.7,0.0],[7.04,0.0],[7.04,0.2],[5.86,0.2],[5.85,0.34],[5.47,0.34],[5.46,0.2],[4.98,0.21],[4.98,2.59],[5.58,2.6],[5.58,2.7],[4.88,2.7],[4.87,2.2],[2.97,2.21],[3.03,4.21],[5.46,4.21],[5.47,3.96],[5.39,3.87],[5.38,3.71],[5.4,3.65],[5.47,3.58],[5.47,3.5],[5.57,3.5],[5.58,3.53],[5.66,3.53],[5.75,3.56],[5.83,3.64],[5.86,3.72],[5.86,3.82],[5.83,3.9],[5.71,4.0],[5.57,4.02],[5.57,4.2],[5.99,4.21],[5.99,4.42]],"h":[]},{"p":[[6.99,4.42],[6.99,4.21],[10.29,4.21],[10.3,3.54],[10.39,3.54],[10.4,4.21],[13.19,4.21],[13.2,0.21],[13.07,0.2],[13.07,0.0],[14.26,0.0],[14.26,0.2],[13.39,0.21],[13.39,2.9],[13.45,2.91],[13.45,3.01],[13.39,3.02],[13.39,4.42],[8.79,4.42],[8.78,4.51],[8.59,4.51],[8.58,4.42]],"h":[]},{"p":[[14.11,7.46],[13.96,7.33],[14.77,6.41],[14.77,6.39],[14.69,6.32],[14.92,6.06],[15.0,6.13],[15.04,6.11],[16.36,4.59],[16.35,4.56],[14.3,4.56],[14.3,4.46],[16.48,4.46],[16.55,4.37],[16.7,4.5]],"h":[]},{"p":[[8.45,7.67],[8.93,7.13],[10.06,8.21],[9.94,8.24],[8.94,7.28],[8.92,7.28],[8.55,7.71],[8.55,8.51],[8.45,8.51]],"h":[]},{"p":[[12.99,8.74],[12.19,9.65],[12.04,9.52],[12.27,9.26],[12.27,9.24],[12.19,9.17],[12.2,9.14],[8.7,5.81],[8.39,5.81],[8.39,5.62],[8.58,5.62],[8.59,5.51],[8.78,5.51],[8.78,5.62],[12.33,8.99],[12.35,8.99],[12.42,8.91],[12.52,8.98],[12.84,8.61]],"h":[]},{"p":[[10.21,11.92],[9.97,11.71],[10.2,11.45],[10.27,11.51],[10.3,11.51],[10.38,11.42],[10.4,11.36],[8.45,9.51],[8.45,9.31],[8.55,9.31],[8.55,9.46],[10.46,11.28],[10.49,11.28],[10.52,11.25],[10.67,11.38]],"h":[]},{"p":[[7.73,14.74],[7.49,14.54],[7.72,14.28],[7.79,14.34],[7.82,14.34],[8.56,13.5],[8.58,13.44],[4.71,10.25],[4.21,8.79],[4.21,5.82],[4.16,5.81],[4.16,5.62],[7.39,5.62],[7.39,5.81],[7.34,5.82],[7.34,6.46],[7.23,6.46],[7.22,5.81],[4.41,5.82],[4.42,7.32],[7.22,7.32],[7.23,7.26],[7.34,7.26],[7.34,7.92],[7.47,7.99],[7.55,8.11],[7.54,8.26],[7.49,8.34],[7.42,8.39],[7.35,8.41],[7.2,8.39],[7.16,8.37],[7.08,8.27],[7.08,8.07],[7.17,7.97],[7.23,7.94],[7.22,7.41],[4.42,7.41],[4.41,8.75],[4.44,8.8],[4.87,10.11],[4.91,10.16],[8.69,13.27],[8.74,13.29],[8.94,13.06],[9.09,13.2]],"h":[]},{"p":[[5.52,17.26],[0.36,12.49],[0.0,0.0],[0.49,0.0],[0.5,0.4],[1.39,0.4],[1.39,0.6],[0.22,0.61],[0.36,5.5],[0.45,5.51],[0.46,5.89],[0.37,5.9],[0.44,8.38],[0.46,8.55],[2.95,8.54],[2.86,5.62],[3.16,5.62],[3.16,5.81],[3.07,5.82],[3.15,8.38],[3.15,9.4],[3.05,9.4],[3.04,8.75],[0.54,8.75],[0.54,8.93],[0.46,8.94],[0.49,10.08],[0.51,10.25],[3.27,10.25],[3.27,10.35],[0.51,10.35],[0.5,10.53],[0.55,12.15],[0.7,12.16],[0.69,12.52],[1.93,13.67],[1.98,13.64],[2.25,13.32],[2.94,13.32],[3.17,13.06],[3.17,12.27],[3.27,12.27],[3.27,13.1],[2.98,13.43],[2.29,13.43],[2.11,13.63],[2.11,13.66],[2.39,13.9],[2.3,13.99],[2.3,14.01],[5.41,16.87],[5.44,16.87],[5.51,16.79],[5.61,16.86],[6.06,16.34],[6.21,16.48]],"h":[[[0.41,11.12],[0.44,11.11],[0.5,10.36],[0.31,10.35],[0.3,10.38]],[[0.54,12.16],[0.55,12.13],[0.45,11.4],[0.42,11.39],[0.35,12.15]]]}],"rooms":[{"u":"A1","k":"bed","p":[[5.65,16.89],[5.55,16.89],[5.52,16.86],[5.48,16.9],[5.37,16.9],[2.33,14.11],[2.27,14.05],[2.27,13.95],[2.31,13.9],[2.08,13.7],[2.07,13.61],[1.99,13.7],[1.89,13.7],[0.66,12.56],[0.67,12.2],[0.52,12.19],[0.47,10.32],[3.24,10.31],[3.23,10.28],[3.08,10.28],[3.07,9.37],[3.12,9.36],[3.12,8.42],[3.04,5.78],[4.24,5.79],[4.24,8.75],[4.74,10.21],[8.61,13.4],[8.59,13.54],[7.88,14.35],[7.72,14.35],[7.56,14.53],[7.75,14.69],[7.72,14.77],[6.22,16.48],[6.16,16.5],[6.06,16.42]],"a":37.57},{"u":"A1","k":"bath","p":[[0.47,10.28],[0.43,8.9],[0.51,8.89],[0.5,8.72],[3.08,8.72],[3.08,9.34],[3.03,9.39],[3.04,10.28]],"a":4.05},{"u":"A2","k":"liv","p":[[8.78,13.32],[8.65,13.3],[4.85,10.17],[4.38,8.79],[4.38,7.38],[7.26,7.38],[7.26,7.98],[7.12,8.09],[7.1,8.19],[7.14,8.28],[7.27,8.37],[7.38,8.36],[7.46,8.3],[7.52,8.15],[7.43,8.02],[7.31,7.96],[7.31,7.3],[7.25,7.29],[7.26,6.43],[7.31,6.42],[7.31,5.78],[8.74,5.78],[12.16,9.03],[12.3,9.2],[12.3,9.3],[12.12,9.51],[12.21,9.6],[12.2,9.66],[10.67,11.4],[10.62,11.4],[10.52,11.31],[10.44,11.31],[10.43,11.43],[10.34,11.54],[10.18,11.54],[10.04,11.7],[10.23,11.87],[10.22,11.92],[9.08,13.22],[8.94,13.14]],"a":34.59},{"u":"A2","k":"bath","p":[[4.38,7.35],[4.38,5.78],[7.26,5.78],[7.26,6.41],[7.22,6.46],[7.21,7.35]],"a":4.48},{"u":"A3","k":"liv","p":[[12.29,9.02],[8.75,5.66],[8.75,4.39],[13.35,4.39],[13.36,2.98],[13.41,2.98],[13.42,2.93],[14.28,2.93],[14.28,2.97],[14.33,2.98],[14.33,3.62],[14.38,3.63],[14.37,4.49],[14.33,4.5],[14.34,4.53],[16.39,4.53],[16.39,4.63],[15.07,6.15],[14.96,6.16],[14.93,6.13],[14.77,6.31],[14.8,6.35],[14.8,6.45],[14.03,7.32],[14.13,7.41],[14.13,7.45],[12.98,8.76],[12.94,8.76],[12.85,8.68],[12.56,9.01],[12.46,9.01],[12.42,8.98],[12.39,9.02]],"a":22.39},{"u":"A3","k":"bath","p":[[17.12,4.04],[16.7,4.52],[16.65,4.52],[16.56,4.45],[16.52,4.49],[14.41,4.49],[14.42,3.65],[14.37,3.6],[14.37,2.98],[16.98,2.98],[16.98,3.88],[17.12,4.0]],"a":3.89},{"u":"A3","k":"bed","p":[[13.36,2.89],[13.36,0.17],[14.22,0.17],[14.23,0.0],[15.81,0.0],[15.82,0.17],[16.74,0.17],[16.75,0.31],[16.98,0.31],[17.09,0.88],[17.27,0.87],[17.59,2.46],[17.59,2.51],[17.43,2.55],[17.49,2.94],[14.31,2.94],[14.26,2.89]],"a":11.2},{"u":"A4","k":"liv","p":[[5.54,4.24],[5.54,3.98],[5.71,3.95],[5.8,3.86],[5.83,3.76],[5.8,3.68],[5.71,3.59],[5.49,3.53],[5.49,2.67],[5.54,2.67],[5.55,2.64],[4.95,2.63],[4.95,0.17],[5.5,0.17],[5.51,0.31],[5.81,0.31],[5.82,0.17],[7.0,0.17],[7.01,0.0],[9.38,0.0],[9.39,0.17],[10.33,0.17],[10.33,2.6],[10.37,2.61],[10.38,3.57],[10.33,3.58],[10.33,4.24]],"a":21.3},{"u":"A4","k":"bath","p":[[2.99,4.24],[2.94,2.17],[4.91,2.17],[4.92,2.67],[5.45,2.67],[5.45,3.51],[5.48,3.64],[5.42,3.71],[5.41,3.8],[5.5,3.92],[5.5,4.24]],"a":4.89},{"u":"A4","k":"bed","p":[[10.36,4.24],[10.36,3.61],[10.42,3.55],[10.41,2.64],[10.36,2.59],[10.36,0.17],[11.21,0.17],[11.22,0.31],[11.51,0.31],[11.52,0.0],[13.1,0.0],[13.1,0.16],[13.23,0.17],[13.23,4.24]],"a":11.85},{"u":"C","k":"com","p":[[0.42,8.58],[0.34,5.86],[0.43,5.85],[0.42,5.55],[0.33,5.54],[0.19,0.57],[1.36,0.56],[1.35,0.43],[0.46,0.43],[0.46,0.0],[2.73,0.0],[2.74,0.43],[2.43,0.43],[2.43,0.57],[2.88,0.57],[2.88,0.17],[4.81,0.17],[4.81,0.43],[3.01,0.44],[3.02,0.57],[4.81,0.57],[4.81,2.03],[2.79,2.04],[2.86,4.38],[5.95,4.39],[5.96,4.28],[7.02,4.28],[7.03,4.39],[8.62,4.39],[8.62,4.47],[8.71,4.48],[8.71,5.54],[8.62,5.55],[8.62,5.65],[8.43,5.65],[8.42,5.75],[7.36,5.74],[7.35,5.65],[4.2,5.65],[4.19,5.75],[3.13,5.75],[3.12,5.65],[2.9,5.65],[2.98,8.58]],"a":32.78}],"hull":[[17.09,0.0],[0.0,0.0],[0.36,12.49],[5.52,17.26],[17.75,3.31]],"open":[{"a":[15.76,0.0],"b":[14.26,0.0],"n":[0.0,1.0]},{"a":[13.06,0.0],"b":[11.54,0.0],"n":[0.0,1.0]},{"a":[9.34,0.0],"b":[7.04,0.0],"n":[0.0,1.0]},{"a":[2.38,0.0],"b":[1.38,0.0],"n":[0.0,1.0]},{"a":[6.225,16.455],"b":[7.728,14.741],"n":[-0.752,-0.659]},{"a":[9.1,13.177],"b":[10.207,11.914],"n":[-0.752,-0.659]},{"a":[10.682,11.372],"b":[12.198,9.643],"n":[-0.752,-0.659]},{"a":[13.002,8.725],"b":[14.11,7.462],"n":[-0.752,-0.659]},{"a":[16.72,4.485],"b":[17.103,4.048],"n":[-0.752,-0.659]},{"a":[17.58,2.457],"b":[17.271,0.907],"n":[-0.981,0.196]}]},"2":{"doors":[{"c":[10.969,10.813],"b":[11.561,10.137],"a":[10.291,10.224],"hinge":[10.969,10.813],"t":0.12},{"c":[2.948,5.185],"b":[2.925,4.384],"a":[3.749,5.16],"hinge":[2.948,5.185],"t":0.21}],"core":[{"p":[[0.26,9.1],[0.15,5.33],[0.15,3.26],[0.3,3.26],[0.31,3.49],[3.0,3.41],[3.02,4.33],[2.82,4.34],[2.81,3.8],[2.79,3.62],[0.32,3.69],[0.31,3.93],[0.36,5.5],[0.45,5.51],[0.46,5.89],[0.37,5.9],[0.45,8.54],[2.95,8.54],[2.85,5.24],[3.05,5.23],[3.15,8.75],[0.54,8.75],[0.54,8.93],[0.46,8.94],[0.46,9.1]],"h":[]}],"box":[{"p":[[12.7,9.1],[12.45,9.39],[12.19,9.17],[12.3,9.05],[12.27,9.0],[9.95,6.95],[9.91,6.97],[9.4,7.57],[9.25,7.44],[9.92,6.66]],"h":[]},{"p":[[10.55,11.56],[7.78,9.14],[8.59,8.2],[8.75,8.33],[8.1,9.09],[8.08,9.14],[10.51,11.28],[10.57,11.24],[10.92,10.84],[11.07,10.97]],"h":[]}],"parapet":[{"p":[[0.14,4.98],[0.0,0.0],[0.49,0.0],[0.49,0.6],[0.22,0.61],[0.3,3.25],[0.14,3.26]],"h":[]},{"p":[[5.52,17.26],[0.36,12.49],[0.27,9.11],[0.47,9.11],[0.56,12.41],[0.73,12.55],[5.5,16.97],[5.55,16.94],[6.06,16.34],[6.21,16.48]],"h":[]}],"boxq":[[10.55,11.56],[7.78,9.14],[9.92,6.66],[12.7,9.1]],"open":[{"a":[8.61,8.178],"b":[9.25,7.437],"n":[0.757,0.653]},{"a":[12.43,9.409],"b":[11.061,10.975],"n":[-0.753,-0.658]}],"coreOpen":[{"a":[3.043,4.35],"b":[3.064,5.229],"n":[-1.0,0.024]},{"a":[0.439,8.53],"b":[0.367,5.891],"n":[1.0,-0.027]},{"a":[0.356,5.491],"b":[0.307,3.692],"n":[1.0,-0.027]}]}};
+
+  loadAvail() {
+    fetch('./availability.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || this.dead || typeof j !== 'object') return;
+      const units = {}; for (const k in (j.units || {})) { const u = j.units[k] || {}; units[String(k)] = { status: String(u.status || 'Available'), price: u.price ? String(u.price) : null }; }
+      this.setState({ avail: units, availDate: j.updated ? String(j.updated) : '' }, () => this.applySel());
+    }).catch(() => {});
+  }
+  unitInfo(x) { const a = this.state.avail[x.id] || {}; const st = a.status || 'Available'; return { ...x, status: st, price: a.price || x.price }; }
+  componentDidMount() { this.loadAvail(); this.init().catch(e => { console.error('3D init failed: ' + (e && (e.stack || e.message) || e)); this.setState({ loading: false, err: String(e && e.message || e) }); }); }
+  componentWillUnmount() {
+    this.dead = true; cancelAnimationFrame(this.raf); clearInterval(this.iv);
+    if (this.ro) this.ro.disconnect();
+    if (this.renderer) { this.renderer.dispose(); this.renderer.domElement.remove(); }
+  }
+  componentDidUpdate() { this.sync(); if (this.renderNow) this.renderNow(); }
+  sync() {
+    if (!this.T || !this.reg) return;
+    const p = this.props || {}, s = this.state, o = this._prev || {};
+    const cur = { rs: p.renderStyle, li: p.light, sf: p.showFurniture, sc: p.showContext, cut: s.cut, ex: s.explode, sel: s.sel, nb: s.nb, cx: s.ctx, fu: s.fu };
+    this._prev = cur;
+    if (o.rs !== cur.rs) this.applyStyle();
+    if (o.li !== cur.li) this.applyLight();
+    if (o.sf !== cur.sf || o.sc !== cur.sc || o.nb !== cur.nb || o.cx !== cur.cx || o.fu !== cur.fu) this.applyVis();
+    if (o.cut !== cur.cut || o.ex !== cur.ex) this.applyLevels();
+    if (o.sel !== cur.sel) this.applySel();
+  }
+
+  async init() {
+    const B = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
+    const T = await import(B + '+esm');
+    const [{ OrbitControls }, { RoomEnvironment }, { RoundedBoxGeometry }, BGU] = await Promise.all([
+      import(B + 'examples/jsm/controls/OrbitControls.js/+esm'),
+      import(B + 'examples/jsm/environments/RoomEnvironment.js/+esm'),
+      import(B + 'examples/jsm/geometries/RoundedBoxGeometry.js/+esm'),
+      import(B + 'examples/jsm/utils/BufferGeometryUtils.js/+esm')
+    ]);
+    if (this.dead || !this.hostRef.current) return;
+    this.T = T; this.RBG = RoundedBoxGeometry; this.BGU = BGU;
+    const host = this.hostRef.current;
+    const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+    r.toneMapping = T.ACESFilmicToneMapping;
+    r.outputColorSpace = T.SRGBColorSpace;
+    r.domElement.style.cssText = 'display:block;width:100%;height:100%';
+    host.appendChild(r.domElement);
+    this.renderer = r;
+    const scene = new T.Scene(); this.scene = scene;
+    const pm = new T.PMREMGenerator(r);
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    const cam = new T.PerspectiveCamera(32, 1, 0.1, 600); this.cam = cam;
+    const ctr = new OrbitControls(cam, r.domElement);
+    ctr.enableDamping = true; ctr.maxPolarAngle = Math.PI * 0.495; ctr.minDistance = 3; ctr.maxDistance = 160;
+    this.ctr = ctr;
+
+    this.hemi = new T.HemisphereLight(0xfff6ea, 0x8a8070, 0.5); scene.add(this.hemi);
+    const sun = new T.DirectionalLight(0xffffff, 2.2);
+    sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+    Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 160 });
+    sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02; sun.shadow.radius = 3;
+    sun.target.position.set(9, 0, -8);
+    scene.add(sun, sun.target); this.sun = sun;
+
+    this.buildMats();
+    this.build();
+    this.applyLevels(true); this.sync();
+    this.setView('axon', true);
+
+    const resize = () => {
+      const w = host.clientWidth, h = host.clientHeight;
+      if (!w || !h) return;
+      this._sz = w + 'x' + h; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    };
+    this.resize = resize;
+    this.ro = new ResizeObserver(resize); this.ro.observe(host); resize();
+
+    const ray = new T.Raycaster(), ndc = new T.Vector2();
+    let down = null;
+    r.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+    r.domElement.addEventListener('pointerup', e => {
+      if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+      const b = r.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+      const hits = ray.intersectObjects(this.floors, false).filter(h => this.isShown(h.object));
+      if (hits.length) this.pick(hits[0].object.userData.unit, true);
+    });
+
+    const v = new T.Vector3();
+    const loop = () => {
+      const t = performance.now();
+      if (this.dead) return;
+      this.raf = requestAnimationFrame(loop);
+      this.lastRaf = performance.now();
+      try { frame(t); } catch (e) { window.__oitisErr = String(e && e.stack || e); }
+    };
+    this.renderNow = () => { try { frame(performance.now()); } catch (e) {} };
+    this.iv = setInterval(() => { if (!this.dead && performance.now() - (this.lastRaf || 0) > 250) { try { frame(performance.now()); } catch (e) {} } }, 120);
+    const frame = (t) => {
+      if (this.tw) {
+        const k = Math.min(1, (t - (this.tw.t0 ?? (this.tw.t0 = performance.now()))) / 1100), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        cam.position.lerpVectors(this.tw.p0, this.tw.p1, e); ctr.target.lerpVectors(this.tw.c0, this.tw.c1, e);
+        if (k >= 1) this.tw = null;
+      }
+      if (this.resize && host.clientWidth + 'x' + host.clientHeight !== this._sz) this.resize();
+      this.sync();
+      const dt = Math.min(1, (t - (this.lastT || t)) / 1000); this.lastT = t; const kk = 1 - Math.exp(-dt * 7);
+      this.groups.forEach((g, i) => { g.position.y += (this.targetY[i] - g.position.y) * kk; });
+      ctr.update();
+      r.render(scene, cam);
+      const w = r.domElement.clientWidth, h = r.domElement.clientHeight;
+      for (const L of this.labels) {
+        const g = this.groups[L.lvl];
+        const show = g.visible && (this.state.explode || this.state.cut === L.lvl || this.state.sel === L.id);
+        if (!show) { L.el.style.display = 'none'; continue; }
+        v.set(L.x, g.position.y + 2.2, -L.y).project(cam);
+        if (v.z > 1) { L.el.style.display = 'none'; continue; }
+        L.el.style.display = 'block';
+        L.el.style.transform = `translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) translate(-50%,-50%)`;
+      }
+    };
+    this.raf = requestAnimationFrame(loop);
+    this.setState({ loading: false });
+  }
+
+  isShown(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
+
+  // ---------- procedural textures ----------
+  ctex(size, metres, draw, color = true) {
+    const T = this.T, c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d'); draw(g, size);
+    const t = new T.CanvasTexture(c);
+    if (color) t.colorSpace = T.SRGBColorSpace;
+    t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / metres, 1 / metres);
+    t.anisotropy = 8;
+    return t;
+  }
+  rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  makeTextures() {
+    const R = this.rnd(7);
+    const noise = (g, n, a, cols) => { for (let i = 0; i < a; i++) { g.fillStyle = cols[(R() * cols.length) | 0]; g.globalAlpha = 0.04 + R() * 0.06; g.fillRect(R() * n, R() * n, 1 + R() * 2, 1 + R() * 2); } g.globalAlpha = 1; };
+    const oak = this.ctex(1024, 2.4, (g, n) => {
+      const pw = n / 12; // 0.2 m planks
+      for (let i = 0; i < 12; i++) {
+        let y = -R() * n * 0.5;
+        while (y < n) {
+          const L = n * (0.35 + R() * 0.3), h = 28 + R() * 10, s = 52 + R() * 8, l = 56 + R() * 9;
+          g.fillStyle = `hsl(${h},${s * 0.55}%,${l}%)`; g.fillRect(i * pw, y, pw, L);
+          for (let k = 0; k < 26; k++) { g.strokeStyle = `rgba(90,60,35,${0.05 + R() * 0.09})`; g.lineWidth = 0.6 + R() * 1.4; const x = i * pw + R() * pw; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + (R() - 0.5) * 8, y + L * 0.3, x + (R() - 0.5) * 8, y + L * 0.7, x + (R() - 0.5) * 6, y + L); g.stroke(); }
+          g.fillStyle = 'rgba(60,40,25,0.35)'; g.fillRect(i * pw, y, pw, 1.5);
+          y += L;
+        }
+        g.fillStyle = 'rgba(60,40,25,0.4)'; g.fillRect(i * pw, 0, 1.5, n);
+      }
+    });
+    const tile = this.ctex(1024, 1.2, (g, n) => {
+      g.fillStyle = '#d9d3c9'; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+        g.fillStyle = `hsl(36,${10 + R() * 4}%,${80 + R() * 4}%)`; g.fillRect(i * n / 2 + 3, j * n / 2 + 3, n / 2 - 6, n / 2 - 6);
+        for (let k = 0; k < 6; k++) { g.strokeStyle = `rgba(150,140,128,${0.08 + R() * 0.1})`; g.lineWidth = 1 + R() * 2; g.beginPath(); const x0 = i * n / 2 + R() * n / 2, y0 = j * n / 2; g.moveTo(x0, y0); g.bezierCurveTo(x0 + (R() - 0.5) * 200, y0 + 150, x0 + (R() - 0.5) * 200, y0 + 350, x0 + (R() - 0.5) * 200, y0 + n / 2); g.stroke(); }
+      }
+      noise(g, n, 6000, ['#fff', '#a89f92']);
+    });
+    const terr = this.ctex(512, 1.5, (g, n) => {
+      g.fillStyle = '#e4ddd2'; g.fillRect(0, 0, n, n);
+      const cols = ['#b9ad9c', '#8f8476', '#f4efe7', '#c7a98a', '#6f6a63'];
+      for (let i = 0; i < 2600; i++) { g.fillStyle = cols[(R() * cols.length) | 0]; g.globalAlpha = 0.5 + R() * 0.5; g.beginPath(); g.arc(R() * n, R() * n, 0.6 + R() * 2.4, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    });
+    const deck = this.ctex(1024, 2.0, (g, n) => {
+      const bw = n / 14;
+      for (let i = 0; i < 14; i++) {
+        let y = -R() * n;
+        while (y < n) { const L = n * (0.5 + R() * 0.5); g.fillStyle = `hsl(${26 + R() * 6},${22 + R() * 8}%,${46 + R() * 8}%)`; g.fillRect(i * bw, y, bw, L);
+          for (let k = 0; k < 14; k++) { g.strokeStyle = `rgba(60,40,28,${0.06 + R() * 0.08})`; g.lineWidth = 0.7; const x = i * bw + R() * bw; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 4, y + L); g.stroke(); }
+          g.fillStyle = 'rgba(40,28,20,0.5)'; g.fillRect(i * bw, y, bw, 2); y += L; }
+        g.fillStyle = 'rgba(30,22,16,0.75)'; g.fillRect(i * bw, 0, 3, n);
+      }
+    });
+    const plaster = this.ctex(512, 2.5, (g, n) => { g.fillStyle = '#f2ede5'; g.fillRect(0, 0, n, n); noise(g, n, 9000, ['#ffffff', '#d6cfc3', '#e8e1d6']); });
+    const pave = this.ctex(512, 2.0, (g, n) => {
+      g.fillStyle = '#a9a59f'; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { g.fillStyle = `hsl(32,${3 + R() * 3}%,${70 + R() * 6}%)`; g.fillRect(i * n / 4 + 2, j * n / 4 + 2, n / 4 - 4, n / 4 - 4); }
+      noise(g, n, 5000, ['#fff', '#888']);
+    });
+    const asph = this.ctex(512, 4, (g, n) => { g.fillStyle = '#4b4a48'; g.fillRect(0, 0, n, n); noise(g, n, 16000, ['#2e2d2b', '#7a7770', '#4a4844']); });
+    const fabric = this.ctex(256, 0.25, (g, n) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, n, n); for (let i = 0; i < n; i += 2) { g.fillStyle = `rgba(0,0,0,${0.03 + R() * 0.04})`; g.fillRect(i, 0, 1, n); g.fillRect(0, i, n, 1); } });
+    const grass = this.ctex(512, 3, (g, n) => { g.fillStyle = '#7d8a5f'; g.fillRect(0, 0, n, n); noise(g, n, 20000, ['#5f6e45', '#9aa676', '#6b7a4e']); });
+    const micro = this.ctex(1024, 3.0, (g, n) => {
+      g.fillStyle = '#e9e1d5'; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 420; i++) { const r = 20 + R() * 120, x = R() * n, y = R() * n, gr = g.createRadialGradient(x, y, 0, x, y, r); const l = R() > 0.5; gr.addColorStop(0, l ? 'rgba(255,252,246,0.10)' : 'rgba(170,155,135,0.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+      noise(g, n, 12000, ['#ffffff', '#b8ab98']);
+    });
+    const marble = this.ctex(1024, 1.6, (g, n) => {
+      g.fillStyle = '#e8dccb'; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 260; i++) { const r = 40 + R() * 160, x = R() * n, y = R() * n, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, R() > 0.5 ? 'rgba(255,250,240,0.12)' : 'rgba(190,170,140,0.10)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+      for (let k = 0; k < 16; k++) { g.strokeStyle = `rgba(${150 + R() * 30},${128 + R() * 20},${100 + R() * 20},${0.15 + R() * 0.25})`; g.lineWidth = 0.6 + R() * 2.2; g.beginPath(); let x = R() * n, y = 0; g.moveTo(x, y); while (y < n) { const nx = x + (R() - 0.45) * 90, ny = y + 40 + R() * 90; g.quadraticCurveTo(x + (R() - 0.5) * 80, (y + ny) / 2, nx, ny); x = nx; y = ny; } g.stroke(); }
+      g.fillStyle = 'rgba(160,145,120,0.5)'; g.fillRect(0, n / 2 - 1, n, 2); g.fillRect(n / 2 - 1, 0, 2, n);
+    });
+    const boucle = this.ctex(256, 0.12, (g, n) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, n, n); for (let i = 0; i < 2600; i++) { g.fillStyle = `rgba(${R() > 0.5 ? '255,255,255' : '160,150,135'},${0.15 + R() * 0.25})`; g.beginPath(); g.arc(R() * n, R() * n, 1 + R() * 2.5, 0, 7); g.fill(); } });
+    const render = this.ctex(512, 1.5, (g, n) => { g.fillStyle = '#f1e6d2'; g.fillRect(0, 0, n, n); noise(g, n, 22000, ['#fffaf0', '#d6c6aa', '#e8dac2']); });
+    const wash = this.ctex(256, 1, (g, n) => { const gr = g.createRadialGradient(n / 2, n, 0, n / 2, n, n); gr.addColorStop(0, 'rgba(255,214,150,0.95)'); gr.addColorStop(0.35, 'rgba(255,200,130,0.35)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, n, n); });
+    wash.repeat.set(1, 1); wash.wrapS = wash.wrapT = this.T.ClampToEdgeWrapping;
+    return { oak, tile, terr, deck, plaster, pave, asph, fabric, grass, micro, marble, boucle, render, wash };
+  }
+
+  buildMats() {
+    const T = this.T, X = this.makeTextures();
+    const M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, envMapIntensity: 0.42, ...o });
+    const mat = {
+      ext: M('#ffffff', { map: X.render, roughness: 0.9 }), wall: M('#efe8dd', { map: X.plaster }), slab: M('#efe5d3'), edge: M('#f2e7d3', { map: X.render, roughness: 0.85 }),
+      floor: M('#ffffff', { map: X.micro, roughness: 0.6 }), tile: M('#ffffff', { map: X.marble, roughness: 0.25 }), marble: M('#ffffff', { map: X.marble, roughness: 0.22 }), slat: M('#c8a57c', { roughness: 0.6 }),
+      boucle: M('#f1ece3', { map: X.boucle, roughness: 1 }), taupe: M('#bdb0a0', { map: X.fabric, roughness: 0.95 }), sheer: M('#f6f1e7', { transparent: true, opacity: 0.55, roughness: 1, side: T.DoubleSide, depthWrite: false }),
+      awning: M('#efe4cf', { map: X.fabric, roughness: 0.95, side: T.DoubleSide }), lavender: M('#8a78a8', { roughness: 0.9 }), bronze: M('#5f574d', { metalness: 0.6, roughness: 0.4 }),
+      wash: new T.MeshBasicMaterial({ map: X.wash, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.85 }), stone: M('#ffffff', { map: X.terr, roughness: 0.45 }),
+      deck: M('#ffffff', { map: X.deck, roughness: 0.75 }),
+      glass: new T.MeshPhysicalMaterial({ color: '#a9bcc2', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 1.2 }),
+      railglass: new T.MeshPhysicalMaterial({ color: '#c8d6d8', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 1.1 }),
+      frost: M('#eef1f1', { transparent: true, opacity: 0.7, roughness: 0.6 }),
+      frame: M('#2f2a25', { metalness: 0.55, roughness: 0.4 }), rail: M('#6a6157', { metalness: 0.6, roughness: 0.38 }),
+      door: M('#f1ede6', { roughness: 0.6 }), door2: M('#7a5a40', { roughness: 0.55 }),
+      fabric: M('#efe9df', { map: X.boucle, roughness: 1 }), fabric2: M('#d9cbb8', { map: X.fabric, roughness: 0.95 }), fabric3: M('#a89a86', { map: X.fabric, roughness: 0.95 }),
+      linen: M('#efe9e0', { map: X.fabric, roughness: 0.95 }), linen2: M('#cfc3b3', { map: X.fabric, roughness: 0.95 }), throw: M('#9f8f7c', { map: X.fabric, roughness: 0.95 }),
+      rug: M('#e6ddcf', { map: X.boucle, roughness: 1 }),
+      wood: M('#b58d65', { roughness: 0.55 }), walnut: M('#6e4f39', { roughness: 0.5 }), oakf: M('#c9a57c', { roughness: 0.55 }),
+      cab: M('#d3c9bb', { roughness: 0.55 }), cab2: M('#8b7d6b', { roughness: 0.55 }), quartz: M('#ffffff', { map: X.marble, roughness: 0.22 }),
+      steel: M('#c3c4c4', { metalness: 0.85, roughness: 0.28 }), black: M('#1f1d1b', { roughness: 0.35 }), tvs: M('#0d0e10', { roughness: 0.12, metalness: 0.3 }),
+      ceramic: M('#fbfaf7', { roughness: 0.15 }), mirror: M('#e6eaeb', { metalness: 1, roughness: 0.03, envMapIntensity: 1.3 }),
+      lamp: M('#fff3dc', { emissive: '#ffd49a', emissiveIntensity: 1.2, roughness: 0.8 }), brass: M('#b8925a', { metalness: 0.8, roughness: 0.3 }),
+      olive: M('#8f9b78', { roughness: 0.85 }), leaf: M('#4f6a3c', { roughness: 0.8 }), leaf2: M('#6f8450', { roughness: 0.8 }), trunk: M('#5a4636'), pot: M('#c2b39f', { roughness: 0.9 }), soil: M('#4a3a2c'),
+      panel: M('#1b2430', { metalness: 0.5, roughness: 0.25 }), alu: M('#c9ccce', { metalness: 0.7, roughness: 0.35 }),
+      teak: M('#9a7656', { roughness: 0.7 }), ofab: M('#e9e3d8', { map: X.fabric, roughness: 0.95 }), canopy: M('#efe9dd', { roughness: 0.95, side: T.DoubleSide }),
+      ground: M('#ffffff', { map: X.pave, roughness: 0.9 }), road: M('#ffffff', { map: X.asph, roughness: 0.95 }), kerb: M('#cfc9be'), grass: M('#ffffff', { map: X.grass }),
+      ghost: M('#ece8e1', { roughness: 0.95 }), ghostwin: M('#76838b', { roughness: 0.12, metalness: 0.45, envMapIntensity: 0.9 }), ghostrail: M('#4f4a44', { metalness: 0.5, roughness: 0.5 }), tileroof: M('#b06c50', { roughness: 0.85 }), plinth: M('#ffffff', { map: X.render, roughness: 0.92 }), stoneb: M('#e2d3ba', { map: X.render, roughness: 0.9 }),
+      lid: M('#f3eee6', { transparent: true, opacity: 0.32, depthWrite: false, roughness: 0.6 }), lidedge: M('#c9a24a', { roughness: 0.5 }),
+      car1: M('#b9bcbe', { metalness: 0.7, roughness: 0.25, envMapIntensity: 1 }), car2: M('#2a2f36', { metalness: 0.7, roughness: 0.25, envMapIntensity: 1 }), car3: M('#7c2a26', { metalness: 0.7, roughness: 0.25, envMapIntensity: 1 }), car4: M('#ecebe7', { metalness: 0.5, roughness: 0.25, envMapIntensity: 1 }), tyre: M('#1a1a1a', { roughness: 0.9 }), white: M('#f7f7f5'), paint: M('#f4f1ea', { roughness: 0.9 })
+    };
+    const clay = {};
+    for (const k in mat) {
+      if (k === 'glass' || k === 'railglass' || k === 'lid') clay[k] = M('#dfe6e8', { transparent: true, opacity: 0.3, roughness: 0.1, depthWrite: false });
+      else if (k === 'lamp') clay[k] = M('#fff8ec', { emissive: '#ffe9c4', emissiveIntensity: 0.6 });
+      else if (k === 'wash' || k === 'sheer') clay[k] = mat[k];
+      else clay[k] = M(k === 'road' ? '#cfc8bd' : k === 'ground' || k === 'grass' ? '#e6e1d8' : k === 'ghost' || k === 'ghostwin' ? '#e2ddd4' : ['frame', 'rail', 'black', 'tvs', 'panel'].includes(k) ? '#bdb6ab' : k === 'leaf' || k === 'leaf2' ? '#d9d6cf' : '#f2eee7');
+    }
+    this.mats = { Material: mat, Clay: clay };
+    this.selMat = M('#d8b25a', { emissive: '#6b4f14', emissiveIntensity: 0.35, roughness: 0.6 });
+    this.outMat = M('#c9a24a', { transparent: true, opacity: 0.6, emissive: '#6b4f14', emissiveIntensity: 0.35, depthWrite: false });
+  }
+
+  build() {
+    const T = this.T, scene = this.scene, D = this.DATA, reg = [], RBG = this.RBG;
+    this.reg = reg; this.floors = []; this.outs = []; this.labels = [];
+    const D2R = Math.PI / 180;
+    const mk = (geo, role, grp, o = {}) => {
+      const m = new T.Mesh(geo, role === 'out' ? this.outMat : this.mats.Material[role]);
+      m.userData.role = role; m.castShadow = o.cast !== false && !['glass', 'railglass', 'out', 'rug', 'lamp', 'lid', 'wash', 'sheer'].includes(role); m.receiveShadow = true;
+      if (o.keep) m.userData.keep = true;
+      grp.add(m); reg.push(m); return m;
+    };
+    const V2 = p => new T.Vector2(p[0], p[1]);
+    const shape = (poly, holes) => { const s = new T.Shape(poly.map(V2)); (holes || []).forEach(h => s.holes.push(new T.Path(h.map(V2)))); return s; };
+    const slab = (poly, y0, th, role, grp, holes, o) => { const g = new T.ExtrudeGeometry(shape(poly, holes), { depth: th, bevelEnabled: false }); g.rotateX(-Math.PI / 2); const m = mk(g, role, grp, o); m.position.y = y0; return m; };
+    const box = (cx, cy, w, d, h, rot, y0, role, grp, o) => { const m = mk(new T.BoxGeometry(w, h, d), role, grp, o); m.position.set(cx, y0 + h / 2, -cy); m.rotation.y = rot || 0; return m; };
+    const seg = (x1, y1, x2, y2, y0, h, t, role, grp, o) => box((x1 + x2) / 2, (y1 + y2) / 2, Math.hypot(x2 - x1, y2 - y1), t, h, Math.atan2(y2 - y1, x2 - x1), y0, role, grp, o);
+    const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+    const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+    const len = a => Math.hypot(a[0], a[1]);
+    const nrm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l]; };
+    const dirOf = deg => [Math.cos(deg * D2R), Math.sin(deg * D2R)];
+
+    // piece in plan-local coords: lx across, ly forward (front = +ly)
+    const piece = (grp, x, y, frontDeg) => { const g = new T.Group(); g.position.set(x, 0, -y); g.rotation.y = (frontDeg - 90) * D2R; grp.add(g); return g; };
+    const pb = (g, lx, ly, w, d, h, y, role, o = {}) => { const m = mk(new T.BoxGeometry(w, h, d), role, g, o); m.position.set(lx, y + h / 2, -ly); return m; };
+    const prb = (g, lx, ly, w, d, h, y, role, rad = 0.04, o = {}) => { const rr = Math.min(rad, w / 2 - 0.001, d / 2 - 0.001, h / 2 - 0.001); const m = mk(new RBG(w, h, d, 3, rr), role, g, o); m.position.set(lx, y + h / 2, -ly); return m; };
+    const pcy = (g, lx, ly, r1, r2, h, y, role, n = 20, o = {}) => { const m = mk(new T.CylinderGeometry(r1, r2, h, n), role, g, o); m.position.set(lx, y + h / 2, -ly); return m; };
+    const psp = (g, lx, ly, r, y, role, sx = 1, sy = 1, sz = 1, det = 1) => { const m = mk(new T.IcosahedronGeometry(r, det), role, g); m.position.set(lx, y, -ly); m.scale.set(sx, sy, sz); return m; };
+
+    // ---------- furniture builders ----------
+    const legs4 = (g, w, d, h, inset, role, r = 0.018) => { [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => pcy(g, a * (w / 2 - inset), b * (d / 2 - inset), r, r * 0.8, h, 0, role, 10)); };
+    const F = {};
+    F.sofa = (grp, x, y, f, o) => {
+      const L = o.len || 2.1, Dd = o.dep || 0.92, g = piece(grp, x, y, f), n = o.seats || (L > 2.0 ? 3 : 2), fab = o.fab || 'fabric';
+      if (o.legs) legs4(g, L - 0.1, Dd - 0.1, 0.1, 0.06, o.legs, 0.02); else pb(g, 0, 0, L - 0.12, Dd - 0.12, 0.1, 0, 'black');
+      prb(g, 0, 0, L, Dd, 0.26, 0.1, fab, 0.05);
+      const aw = 0.16, sw = (L - 2 * aw) / n;
+      for (let i = 0; i < n; i++) {
+        const cx = -L / 2 + aw + sw * (i + 0.5);
+        prb(g, cx, 0.07, sw - 0.015, Dd - 0.26, 0.15, 0.36, fab, 0.06);
+        const bc = prb(g, cx, -Dd / 2 + 0.16, sw - 0.02, 0.2, 0.42, 0.36, fab, 0.08); bc.rotation.x = -0.12;
+      }
+      prb(g, -L / 2 + aw / 2, 0, aw, Dd, 0.36, 0.26, fab, 0.05); prb(g, L / 2 - aw / 2, 0, aw, Dd, 0.36, 0.26, fab, 0.05);
+      if (o.pillows !== false) { const p1 = prb(g, -L / 2 + aw + 0.26, -Dd / 2 + 0.33, 0.42, 0.13, 0.4, 0.48, 'fabric2', 0.06); p1.rotation.y = 0.25; p1.rotation.x = -0.25;
+        const p2 = prb(g, L / 2 - aw - 0.26, -Dd / 2 + 0.33, 0.42, 0.13, 0.4, 0.48, 'linen', 0.06); p2.rotation.y = -0.25; p2.rotation.x = -0.25;
+        const th = prb(g, L / 2 - aw - 0.3, 0.12, 0.45, 0.6, 0.04, 0.52, 'throw', 0.015); th.rotation.y = 0.2; }
+    };
+    F.arm = (grp, x, y, f, o = {}) => F.sofa(grp, x, y, f, { len: 0.86, dep: 0.86, seats: 1, pillows: false, fab: o.fab || 'fabric2', legs: o.legs });
+    F.bed = (grp, x, y, f, o) => {
+      const W = o.w || 1.6, L = o.l || 2.0, g = piece(grp, x, y, f);
+      prb(g, 0, 0.02, W + 0.06, L + 0.04, 0.28, 0.06, 'oakf', 0.02);
+      prb(g, 0, 0.02, W, L, 0.22, 0.32, 'linen', 0.06);
+      const du = prb(g, 0, 0.18, W + 0.08, L * 0.7, 0.08, 0.5, 'linen2', 0.04); du.scale.y = 1;
+      prb(g, 0, L / 2 - 0.32, W + 0.1, 0.42, 0.05, 0.57, 'throw', 0.02);
+      const n = W > 1.2 ? 2 : 1, pw = (W - 0.12) / n - 0.04;
+      for (let i = 0; i < n; i++) { const p = prb(g, -W / 2 + 0.08 + (pw + 0.04) * (i + 0.5), -L / 2 + 0.3, pw, 0.36, 0.14, 0.54, 'linen', 0.07); p.rotation.x = -0.35; }
+      const p3 = prb(g, 0, -L / 2 + 0.5, 0.45, 0.14, 0.32, 0.56, 'fabric2', 0.06); p3.rotation.x = -0.3;
+      const HW = W + 0.95, nch = Math.round(HW / 0.3); for (let i = 0; i < nch; i++) prb(g, -HW / 2 + HW * (i + 0.5) / nch, -L / 2 - 0.07, HW / nch - 0.012, 0.09, 1.0, 0.2, 'taupe', 0.035);
+      pb(g, 0, -L / 2 - 0.13, HW + 0.1, 0.03, 0.02, 1.24, 'lamp', { cast: false });
+    };
+    F.ns = (grp, x, y, f, o, H) => {
+      const g = piece(grp, x, y, f), Hc = H || 2.6;
+      prb(g, 0, -0.02, 0.5, 0.38, 0.2, 0.36, 'cab', 0.01); pb(g, 0, 0.17, 0.46, 0.005, 0.004, 0.46, 'black');
+      pcy(g, 0, 0.02, 0.004, 0.004, Hc - 1.05, 1.05, 'black', 6); const sh = mk(new T.SphereGeometry(0.12, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), 'cab', g); sh.position.set(0, 1.05, -0.02); psp(g, 0, 0.02, 0.05, 1.02, 'lamp', 1, 1, 1, 1);
+      pb(g, -0.12, 0.02, 0.16, 0.22, 0.03, 0.56, 'fabric3'); pcy(g, 0.13, 0, 0.04, 0.035, 0.1, 0.56, 'ceramic', 12); psp(g, 0.13, 0, 0.06, 0.72, 'leaf2', 1, 1.2, 1, 0);
+    };
+    const proj = (g0, x, y, f, p) => { const a = (f - 90) * D2R, ux = [Math.cos(a), Math.sin(a)], uy = [-Math.sin(a), Math.cos(a)], d = [p[0] - x, p[1] - y]; return [d[0] * ux[0] + d[1] * ux[1], d[0] * uy[0] + d[1] * uy[1]]; };
+    F.kitchen = (grp, x, y, f, o) => {
+      const L = o.len, g = piece(grp, x, y, f), dp = 0.6;
+      pb(g, 0, -0.02, L, dp - 0.06, 0.1, 0, 'black');
+      pb(g, 0, -0.01, L, dp - 0.02, 0.78, 0.1, 'cab');
+      const nmod = Math.max(1, Math.round(L / 0.6)), mw = L / nmod;
+      for (let i = 1; i < nmod; i++) pb(g, -L / 2 + mw * i, dp / 2 - 0.02, 0.006, 0.01, 0.78, 0.1, 'black');
+      pb(g, 0, dp / 2 - 0.02, L, 0.01, 0.006, 0.6, 'black');
+      pb(g, 0, dp / 2 - 0.01, L, 0.01, 0.035, 0.84, 'black');
+      pb(g, 0, 0, L + 0.02, dp + 0.02, 0.04, 0.88, 'quartz');
+      if (o.upper !== false) {
+        pb(g, 0, -dp / 2 + 0.01, L, 0.02, 0.56, 0.92, 'quartz');
+        pb(g, 0, -dp / 2 + 0.18, L, 0.34, 0.9, 1.5, 'cab');
+        for (let i = 1; i < nmod; i++) pb(g, -L / 2 + mw * i, -dp / 2 + 0.355, 0.006, 0.01, 0.9, 1.5, 'black');
+        pb(g, 0, -dp / 2 + 0.3, L - 0.04, 0.04, 0.012, 1.485, 'lamp', { cast: false });
+      }
+      if (o.hob) { const [lx] = proj(g, x, y, f, o.hob); pb(g, lx, 0.02, 0.58, 0.5, 0.008, 0.92, 'black'); pb(g, lx, dp / 2 - 0.01, 0.58, 0.02, 0.58, 0.18, 'tvs'); pb(g, lx, dp / 2, 0.45, 0.02, 0.015, 0.7, 'steel');
+        [[-0.14, -0.1], [0.14, -0.1], [-0.14, 0.12], [0.14, 0.12]].forEach(([a, b]) => { const t = mk(new T.TorusGeometry(0.075, 0.004, 6, 24), 'steel', g); t.rotation.x = Math.PI / 2; t.position.set(lx + a, 0.93, -(0.02 + b)); });
+        if (o.upper !== false) { pb(g, lx, -dp / 2 + 0.25, 0.6, 0.48, 0.04, 1.46, 'steel'); }
+      }
+      if (o.sink) { const [lx] = proj(g, x, y, f, o.sink); pb(g, lx, 0.03, 0.5, 0.4, 0.006, 0.917, 'steel'); pb(g, lx, 0.03, 0.44, 0.34, 0.004, 0.921, 'black');
+        pcy(g, lx, -0.22, 0.022, 0.025, 0.28, 0.92, 'steel', 12);
+        const sp = mk(new T.TorusGeometry(0.1, 0.012, 8, 16, Math.PI), 'steel', g); sp.position.set(lx, 1.2, 0.22 - 0.1); sp.rotation.y = Math.PI / 2;
+      }
+    };
+    F.tall = (grp, x, y, f, o) => { const w = o.w || 0.6, g = piece(grp, x, y, f); pb(g, 0, 0, w, 0.6, 2.4, 0, 'cab'); pb(g, 0, 0.0, w - 0.06, 0.62, 1.85, 0.05, 'tvs'); pb(g, w / 2 - 0.08, 0.32, 0.015, 0.02, 0.6, 1.0, 'steel'); };
+    F.dtable = (grp, x, y, f, o) => {
+      const g = piece(grp, x, y, f);
+      if (o.rect) { prb(g, 0, 0, o.w, o.d, 0.04, 0.72, 'oakf', 0.01); legs4(g, o.w, o.d, 0.72, 0.06, 'walnut', 0.02); }
+      else { const s = o.s || 0.8; const top = mk(new T.CylinderGeometry(s * 0.62, s * 0.62, 0.035, 48), 'oakf', g); top.position.y = 0.74;
+        for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, l = mk(new T.CylinderGeometry(0.022, 0.016, 0.76, 8), 'oakf', g); l.position.set(Math.cos(a) * 0.16, 0.37, Math.sin(a) * 0.16); l.rotation.set(Math.sin(a) * 0.32, 0, -Math.cos(a) * 0.32); }
+        pcy(g, 0.05, 0.02, 0.07, 0.05, 0.16, 0.76, 'ceramic', 16); psp(g, 0.05, 0.02, 0.07, 0.98, 'leaf2', 1, 0.8, 1, 0); }
+    };
+    F.chair = (grp, x, y, f, o) => {
+      const face = o.face != null ? o.face : Math.atan2(o.at[1] - y, o.at[0] - x) / D2R, g = piece(grp, x, y, face);
+      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => { const l = pcy(g, a * 0.18, b * 0.17, 0.016, 0.011, 0.45, 0, 'oakf', 8); l.rotation.z = a * 0.08; l.rotation.x = -b * 0.08; });
+      prb(g, 0, 0.02, 0.48, 0.46, 0.09, 0.43, 'boucle', 0.04);
+      const sh = mk(new T.CylinderGeometry(0.25, 0.235, 0.36, 28, 1, true, -1.9, 3.8), 'boucle', g); sh.position.set(0, 0.66, 0.02);
+      const sh2 = mk(new T.CylinderGeometry(0.22, 0.205, 0.36, 28, 1, true, -1.9, 3.8), 'boucle', g); sh2.position.set(0, 0.66, 0.02);
+    };
+    F.pendant = (grp, x, y, f, o, H) => { const g = piece(grp, x, y, 0); pcy(g, 0, 0, 0.004, 0.004, H - 1.62, 1.62, 'black', 6); pcy(g, 0, 0, 0.3, 0.3, 0.012, 1.6, 'cab', 40); pcy(g, 0, 0, 0.015, 0.015, 0.05, 1.56, 'black', 8); psp(g, 0, 0, 0.09, 1.5, 'lamp', 1, 1, 1, 2); };
+    F.coffee = (grp, x, y, f, o) => { const g = piece(grp, x, y, f); prb(g, 0, 0, o.w, o.d, 0.05, 0.36, 'oakf', 0.02); pb(g, 0, 0, o.w - 0.1, o.d - 0.1, 0.02, 0.1, 'walnut'); legs4(g, o.w, o.d, 0.36, 0.05, 'walnut', 0.018);
+      pb(g, -0.18, 0, 0.26, 0.2, 0.05, 0.41, 'fabric3'); pcy(g, 0.22, 0.04, 0.06, 0.08, 0.12, 0.41, 'ceramic', 16); };
+    F.tv = (grp, x, y, f, o, H) => { const L = o.len || 1.6, dd = o.d || 0.4, g = piece(grp, x, y, f);
+      prb(g, 0, 0, L, dd, 0.42, 0.12, 'walnut', 0.015); legs4(g, L - 0.1, dd - 0.06, 0.12, 0.04, 'black', 0.012);
+      for (let i = 1; i < 3; i++) pb(g, -L / 2 + L * i / 3, dd / 2, 0.004, 0.006, 0.38, 0.14, 'black');
+      pb(g, 0, -dd / 2 + 0.03, Math.min(1.3, L - 0.2), 0.04, 0.74, 0.95, 'tvs');
+      { const SW = Math.min(L + 0.3, 2.2), ns = Math.round(SW / 0.06); for (let i = 0; i < ns; i++) pb(g, -SW / 2 + SW * (i + 0.5) / ns, -dd / 2 - 0.02, 0.035, 0.03, Math.max(2.3, (H || 2.6) - 0.05), 0, 'slat');
+        pb(g, 0, -dd / 2 - 0.045, SW, 0.012, Math.max(2.3, (H || 2.6) - 0.05), 0, 'black'); }
+      pb(g, L / 2 - 0.22, 0, 0.22, 0.16, 0.05, 0.54, 'fabric3'); pcy(g, -L / 2 + 0.2, 0, 0.06, 0.05, 0.28, 0.54, 'ceramic', 14); psp(g, -L / 2 + 0.2, 0, 0.09, 0.9, 'leaf', 1, 1.2, 1, 0);
+    };
+    F.ward = (grp, x, y, f, o, Hc) => { const L = o.len, H = o.h || Math.min(2.6, (Hc || 2.6) - 0.02), g = piece(grp, x, y, f); pb(g, 0, 0, L, 0.6, H, 0, 'cab');
+      const n = Math.max(1, Math.round(L / 0.5)), w = L / n;
+      for (let i = 1; i < n; i++) pb(g, -L / 2 + w * i, 0.301, 0.006, 0.004, H - 0.12, 0.08, 'black');
+      pb(g, 0, 0.29, L, 0.02, 0.08, 0, 'black'); };
+    F.wc = (grp, x, y, f) => { const g = piece(grp, x, y, f); pb(g, 0, -0.08, 0.62, 0.14, 1.1, 0, 'marble');
+      pb(g, 0, -0.005, 0.24, 0.01, 0.15, 0.92, 'black');
+      const b = mk(new T.SphereGeometry(0.2, 24, 16), 'ceramic', g); b.scale.set(0.9, 0.55, 1.35); b.position.set(0, 0.36, -0.2);
+      const s = mk(new T.CylinderGeometry(0.18, 0.18, 0.025, 24), 'ceramic', g); s.scale.set(1, 1, 1.3); s.position.set(0, 0.425, -0.21); };
+    F.vanity = (grp, x, y, f, o) => { const w = o.w || 0.6, g = piece(grp, x, y, f);
+      const W2 = w + 0.2; prb(g, 0, 0, W2, 0.45, 0.4, 0.42, 'cab', 0.01); pb(g, 0, 0.226, W2 - 0.04, 0.004, 0.006, 0.62, 'black'); pb(g, 0, 0.226, 0.004, 0.004, 0.36, 0.44, 'black');
+      pb(g, 0, 0, W2 + 0.02, 0.47, 0.03, 0.82, 'quartz'); pb(g, 0, -0.05, W2, 0.4, 0.02, 0.4, 'lamp', { cast: false });
+      const bs = mk(new T.CylinderGeometry(0.2, 0.15, 0.14, 32), 'marble', g); bs.position.set(0, 0.92, -0.02);
+      pb(g, 0, -0.205, 0.04, 0.02, 0.04, 1.1, 'black'); pb(g, 0, -0.14, 0.02, 0.14, 0.02, 1.12, 'black');
+      pb(g, 0, -0.215, W2, 0.025, 0.75, 1.25, 'black'); pb(g, 0, -0.2, W2 - 0.04, 0.012, 0.71, 1.27, 'mirror');
+      pb(g, 0, -0.218, W2 + 0.3, 0.02, 1.6, 0.85, 'marble', { cast: false });
+      pcy(g, W2 / 2 - 0.1, 0.05, 0.035, 0.04, 0.16, 0.835, 'ceramic', 10); psp(g, W2 / 2 - 0.1, 0.05, 0.08, 1.08, 'lavender', 1, 0.9, 1, 0); };
+    F.shower = (grp, x, y, f, o) => { const w = o.w, d = o.d, g = piece(grp, x, y, f);
+      pb(g, 0, 0, w, d, 0.04, 0, 'ceramic');
+      pb(g, 0, 0, w * 0.5, 0.04, 0.005, 0.04, 'black');
+      if (o.side) { pb(g, w / 2 - 0.004, 0.1, 0.01, d * 0.7, 2.0, 0.04, 'glass'); pb(g, w / 2 - 0.004, 0.1 + d * 0.35, 0.025, 0.025, 2.0, 0.04, 'black'); }
+      else { pb(g, -w * 0.15, d / 2 - 0.004, w * 0.7, 0.01, 2.0, 0.04, 'glass'); pb(g, -w * 0.15 + w * 0.35, d / 2 - 0.004, 0.025, 0.025, 2.0, 0.04, 'black'); pb(g, -w * 0.15 - w * 0.35, d / 2 - 0.004, 0.02, 0.02, 2.0, 0.04, 'black'); pb(g, 0, d / 2 - 0.004, w, 0.02, 0.02, 2.0, 'black'); }
+      pcy(g, 0, -d / 2 + 0.3, 0.13, 0.13, 0.015, 2.1, 'black', 24); pb(g, 0, -d / 2 + 0.15, 0.02, 0.3, 0.02, 2.13, 'black'); pb(g, 0, -d / 2 + 0.02, 0.12, 0.04, 0.2, 1.0, 'black');
+      pb(g, 0, -d / 2 - 0.005, w, 0.02, 2.2, 0.04, 'marble', { cast: false }); pb(g, -w / 2 - 0.005, 0, 0.02, d, 2.2, 0.04, 'marble', { cast: false });
+      pb(g, 0.15, -d / 2 + 0.03, 0.5, 0.1, 0.02, 1.2, 'marble'); [0, 0.08, 0.16].forEach((dx, i) => pcy(g, -0.0 + dx, -d / 2 + 0.05, 0.022, 0.022, 0.14 + i * 0.02, 1.22, i % 2 ? 'black' : 'cab2', 10)); };
+    F.bath = (grp, x, y, f, o) => { const g = piece(grp, x, y, f); prb(g, 0, 0, o.w, o.l, 0.55, 0, 'ceramic', 0.06); prb(g, 0, 0.04, o.w - 0.14, o.l - 0.2, 0.02, 0.535, 'tile', 0.01);
+      pb(g, 0, 0, o.w - 0.16, o.l - 0.22, 0.01, 0.54, 'mirror'); pb(g, o.w / 2 - 0.12, -o.l / 2 + 0.05, 0.05, 0.05, 0.25, 0.55, 'steel'); };
+    F.rug = (grp, x, y, f, o) => { const g = piece(grp, x, y, f); prb(g, 0, 0, o.w, o.d, 0.012, 0.01, 'rug', 0.005, { cast: false }); };
+    F.plant = (grp, x, y, f, o) => { const s = o.s || 1, g = piece(grp, x, y, 0); pcy(g, 0, 0, 0.2 * s, 0.15 * s, 0.42 * s, 0, 'pot', 20); pcy(g, 0, 0, 0.18 * s, 0.18 * s, 0.02, 0.4 * s, 'soil', 16);
+      const R = this.rnd(Math.round(x * 100 + y * 7));
+      for (let i = 0; i < 7; i++) { const a = R() * 6.28, rr = R() * 0.18 * s; psp(g, Math.cos(a) * rr, Math.sin(a) * rr, (0.16 + R() * 0.1) * s, (0.75 + R() * 0.7) * s, R() > 0.5 ? 'leaf' : 'leaf2', 1, 1.3, 1, 1); }
+      pcy(g, 0, 0, 0.012, 0.012, 0.8 * s, 0.4 * s, 'trunk', 6); };
+    // outdoor
+    F.oarm = (grp, x, y, f) => F.sofa(grp, x, y, f, { len: 0.82, dep: 0.82, seats: 1, pillows: false, fab: 'ofab', legs: 'teak' });
+    F.osofa = (grp, x, y, f, o) => F.sofa(grp, x, y, f, { len: o.len || 1.8, dep: 0.85, fab: 'ofab', legs: 'teak' });
+    F.otable = (grp, x, y, f, o) => { const g = piece(grp, x, y, f); prb(g, 0, 0, o.w, o.d, 0.04, 0.38, 'teak', 0.01); legs4(g, o.w, o.d, 0.38, 0.05, 'teak', 0.025); pcy(g, 0, 0, 0.08, 0.06, 0.12, 0.42, 'pot', 14); psp(g, 0, 0, 0.1, 0.6, 'leaf2', 1, 0.8, 1, 0); };
+    F.cafe = (grp, x, y, f, o) => { const g = piece(grp, x, y, f), ts = o.two ? 0.6 : 0.75; pb(g, 0, 0, ts, ts, 0.035, 0.72, 'teak'); pcy(g, 0, 0, 0.03, 0.03, 0.72, 0, 'rail', 8); pcy(g, 0, 0, 0.22, 0.24, 0.02, 0, 'rail', 20);
+      (o.two ? [[0.62, 0], [-0.62, 0]] : [[0, 0.62], [0, -0.62], [0.62, 0], [-0.62, 0]]).forEach(([a, b]) => { const c = piece(g, a, b, Math.atan2(-b, -a) / D2R); pb(c, 0, 0, 0.46, 0.44, 0.04, 0.44, 'teak'); legs4(c, 0.42, 0.4, 0.44, 0.03, 'rail', 0.012); pb(c, 0, -0.2, 0.44, 0.03, 0.36, 0.48, 'teak'); prb(c, 0, 0.02, 0.42, 0.4, 0.04, 0.48, 'ofab', 0.015); });
+      if (o.parasol) { pcy(g, 0, 0, 0.022, 0.022, 2.4, 0, 'alu', 8); const cn = mk(new T.ConeGeometry(1.25, 0.35, 8, 1, true), 'canopy', g); cn.position.y = 2.45; } };
+    F.bbqtable = (grp, x, y, f, o) => { const g = piece(grp, x, y, f), L = o.len || 2.4; pb(g, 0, 0, L, 0.9, 0.05, 0.72, 'teak'); legs4(g, L, 0.9, 0.72, 0.08, 'rail', 0.03);
+      pb(g, 0, 0.75, L - 0.1, 0.38, 0.04, 0.44, 'teak'); pb(g, 0, -0.75, L - 0.1, 0.38, 0.04, 0.44, 'teak'); legs4(g, L - 0.2, 1.9, 0.44, 0.0, 'rail', 0.02);
+      pcy(g, -0.5, 0, 0.12, 0.09, 0.03, 0.77, 'ceramic', 18); pcy(g, 0.4, 0, 0.12, 0.09, 0.03, 0.77, 'ceramic', 18); };
+    F.bbq = (grp, x, y, f, o) => { const L = o.len, g = piece(grp, x, y, f); pb(g, 0, 0, L, 0.65, 0.86, 0, 'steel'); pb(g, 0, 0, L + 0.02, 0.67, 0.04, 0.86, 'quartz');
+      pb(g, -L / 2 + 0.55, 0.0, 0.8, 0.55, 0.12, 0.9, 'black'); const lid = pb(g, -L / 2 + 0.55, -0.12, 0.8, 0.12, 0.45, 1.0, 'steel'); lid.rotation.x = 0.3;
+      pb(g, L / 2 - 0.5, 0.05, 0.45, 0.38, 0.01, 0.9, 'black'); pcy(g, L / 2 - 0.5, -0.24, 0.02, 0.02, 0.28, 0.9, 'steel', 10); };
+    F.solar = (grp, x, y, f) => { const g = piece(grp, x, y, f); const p = pb(g, 0, 0, 2.0, 1.0, 0.06, 0.7, 'panel'); p.rotation.x = -0.6; pb(g, 0, -0.32, 2.0, 0.05, 0.05, 0.4, 'alu');
+      for (let i = -1; i <= 1; i += 2) { pb(g, i * 0.9, 0.25, 0.04, 0.04, 0.5, 0, 'alu'); pb(g, i * 0.9, -0.3, 0.04, 0.04, 1.0, 0, 'alu'); }
+      const tk = mk(new T.CylinderGeometry(0.25, 0.25, 1.9, 20), 'alu', g); tk.rotation.z = Math.PI / 2; tk.position.set(0, 1.35, 0.55); };
+    F.hp = (grp, x, y, f) => { const g = piece(grp, x, y, f); prb(g, 0, 0, 0.9, 0.35, 0.7, 0.1, 'white', 0.02); const fan = mk(new T.CylinderGeometry(0.22, 0.22, 0.01, 24), 'black', g); fan.rotation.x = Math.PI / 2; fan.position.set(-0.12, 0.45, -0.176); pb(g, 0, 0, 0.8, 0.3, 0.1, 0, 'alu'); };
+    F.planter = (grp, x, y, f, o) => { const L = o.len, g = piece(grp, x, y, f); pb(g, 0, 0, L, o.d || 0.45, 0.5, 0, 'pot'); pb(g, 0, 0, L - 0.06, (o.d || 0.45) - 0.06, 0.02, 0.49, 'soil');
+      prb(g, 0, 0, L - 0.04, (o.d || 0.45) - 0.02, 0.42, 0.5, 'leaf', 0.12); };
+    F.tree = (grp, x, y, f, o) => { const s = o.s || 1, g = piece(grp, x, y, 0), R = this.rnd(Math.round(x * 13 + y * 29));
+      pcy(g, 0, 0, 0.09 * s, 0.14 * s, 2.6 * s, 0, 'trunk', 8);
+      for (let i = 0; i < 14; i++) { const a = R() * 6.28, rr = (0.3 + R() * 0.9) * s; psp(g, Math.cos(a) * rr, Math.sin(a) * rr, (0.45 + R() * 0.35) * s, (2.9 + R() * 1.4) * s, R() > 0.35 ? 'leaf' : 'leaf2', 1, 0.8, 1, 2); } };
+
+    F.olive = (grp, x, y, f, o) => { const s = o.s || 1, g = piece(grp, x, y, 0), R = this.rnd(Math.round(x * 17 + y * 3));
+      const t1 = pcy(g, 0, 0, 0.07 * s, 0.11 * s, 1.1 * s, 0, 'trunk', 8); t1.rotation.z = 0.12;
+      const t2 = pcy(g, 0.05, 0, 0.05 * s, 0.07 * s, 0.9 * s, 0.95 * s, 'trunk', 8); t2.rotation.z = -0.25; const t3 = pcy(g, -0.05, 0.03, 0.045 * s, 0.06 * s, 0.8 * s, 0.95 * s, 'trunk', 8); t3.rotation.z = 0.35;
+      for (let i = 0; i < 9; i++) { const a = R() * 6.28, rr = (0.2 + R() * 0.55) * s; psp(g, Math.cos(a) * rr, Math.sin(a) * rr, (0.32 + R() * 0.18) * s, (1.75 + R() * 0.6) * s, 'olive', 1.2, 0.7, 1.2, 2); } };
+    F.lav = (grp, x, y, f, o) => { const g = piece(grp, x, y, 0), R = this.rnd(Math.round(x * 41 + y * 13)); psp(g, 0, 0, 0.22, 0.18, 'leaf2', 1.2, 0.7, 1.2, 1); for (let i = 0; i < 7; i++) { const a = R() * 6.28, rr = R() * 0.16; psp(g, Math.cos(a) * rr, Math.sin(a) * rr, 0.07, 0.36 + R() * 0.1, 'lavender', 1, 1.6, 1, 0); } };
+    const washPlane = (grp, p, nOut, y0, w, h, down) => { const m = mk(new T.PlaneGeometry(w, h), 'wash', grp, { cast: false }); m.position.set(p[0], y0 + h / 2, -p[1]); m.rotation.y = Math.atan2(nOut[0], -nOut[1]); if (down) m.rotation.z = Math.PI; return m; };
+    const sconces = (opens, grp, yh) => { for (let i = 0; i < opens.length - 1; i++) { const o1 = opens[i], o2 = opens[i + 1]; if (o1.n[0] * o2.n[0] + o1.n[1] * o2.n[1] < 0.99) continue; if (len(sub(o2.a, o1.b)) < 0.45) continue;
+      const m = lerp(o1.b, o2.a, 0.5), out = [-o1.n[0], -o1.n[1]], p = add(m, out, 0.06), ang = Math.atan2(o1.n[1], o1.n[0]) + Math.PI / 2;
+      box(p[0], p[1], 0.08, 0.08, 0.26, ang, yh - 0.13, 'bronze', grp); pb(piece(grp, p[0], p[1], 0), 0, 0, 0.05, 0.05, 0.01, yh + 0.13, 'lamp');
+      washPlane(grp, add(m, out, 0.012), out, yh, 0.7, 1.1, false); washPlane(grp, add(m, out, 0.012), out, yh - 1.0, 0.7, 1.0, true); } };
+    const awning = (a, b, grp, yTop) => { const u = nrm(sub(b, a)), L = len(sub(b, a)), out = [u[1], -u[0]], c = add(lerp(a, b, 0.5), out, 0.52), ang = Math.atan2(u[1], u[0]);
+      const m = mk(new T.BoxGeometry(L, 0.012, 1.25), 'awning', grp); m.position.set(c[0], yTop - 0.37, -c[1]); m.rotation.order = 'YXZ'; m.rotation.y = ang; m.rotation.x = 0.62;
+      const v = add(lerp(a, b, 0.5), out, 1.04); box(v[0], v[1], L, 0.012, 0.2, ang, yTop - 0.95, 'awning', grp); box(v[0], v[1], L, 0.04, 0.04, ang, yTop - 0.76, 'bronze', grp);
+      const w0 = add(lerp(a, b, 0.5), out, 0.03); box(w0[0], w0[1], L + 0.1, 0.08, 0.1, ang, yTop - 0.05, 'bronze', grp); };
+    const car = (grp, x, y, f, col) => { const g = piece(grp, x, y, f);
+      prb(g, 0, 0, 1.78, 4.25, 0.62, 0.28, col, 0.12); prb(g, 0, -0.3, 1.6, 2.2, 0.55, 0.86, col, 0.14);
+      pb(g, 0, -0.3, 1.62, 2.0, 0.38, 0.95, 'tvs');
+      [[-0.82, 1.35], [0.82, 1.35], [-0.82, -1.35], [0.82, -1.35]].forEach(([a, b]) => { const w = mk(new T.CylinderGeometry(0.33, 0.33, 0.22, 18), 'tyre', g); w.rotation.z = Math.PI / 2; w.position.set(a, 0.33, -b); });
+      pb(g, -0.55, 2.11, 0.3, 0.04, 0.1, 0.62, 'lamp'); pb(g, 0.55, 2.11, 0.3, 0.04, 0.1, 0.62, 'lamp'); };
+    const place = (list, grp, H) => list.forEach(([k, x, y, f, o]) => F[k](grp, x, y, f, o || {}, H));
+
+    // ---------- shared building helpers ----------
+    const wallsOf = (polys, H, grp, role = 'wall') => polys.forEach(w => slab(w.p, 0, H, role, grp, w.h));
+    const doorFill = (d, H, grp, fgrp, ext) => {
+      const c = d.c, b = d.b, t = d.t || 0.12, w = len(sub(b, c));
+      seg(...c, ...b, 2.2, H - 2.2, t + 0.002, 'wall', grp);
+      // frame
+      const u = nrm(sub(b, c)), n = [-u[1], u[0]];
+      [1, -1].forEach(sg => { const o = add(c, n, sg * (t / 2 + 0.006)), p = add(b, n, sg * (t / 2 + 0.006));
+        seg(...o, ...p, 2.17, 0.06, 0.012, 'door', grp); seg(...add(o, u, 0.03), ...add(o, u, -0.03), 0, 2.2, 0.012, 'door', grp); seg(...add(p, u, 0.03), ...add(p, u, -0.03), 0, 2.2, 0.012, 'door', grp); });
+      // leaf, open as drawn (90°)
+      const hg = d.hinge || c, a = d.a, ua = nrm(sub(a, hg));
+      const lf = add(hg, ua, w - 0.02);
+      seg(...add(hg, ua, 0.02), ...lf, 0.01, 2.15, 0.04, ext ? 'door2' : 'door', fgrp || grp);
+      const hp = add(hg, ua, w - 0.1); box(hp[0], hp[1], 0.14, 0.02, 0.02, Math.atan2(ua[1], ua[0]), 1.0, 'steel', fgrp || grp);
+    };
+    const opening = (o, H, grp, sill, head, depth = 0.3, kind = 'win', cg) => {
+      const a = o.a, b = o.b, n = o.n, ca = add(a, n, depth / 2), cb = add(b, n, depth / 2), L = len(sub(b, a)), u = nrm(sub(b, a));
+      if (sill > 0) { seg(...ca, ...cb, 0, sill - 0.03, depth, 'ext', grp); seg(...add(ca, n, -0.03), ...add(cb, n, -0.03), sill - 0.03, 0.03, depth + 0.08, 'edge', grp); }
+      seg(...ca, ...cb, head, H - head, depth, 'ext', grp);
+      const g0 = add(ca, n, 0.02), g1 = add(cb, n, 0.02), sy = Math.max(sill, 0.02);
+      seg(...g0, ...g1, sy, head - sy, 0.02, 'glass', grp);
+      seg(...g0, ...g1, sy, 0.05, 0.06, 'frame', grp); seg(...g0, ...g1, head - 0.05, 0.05, 0.06, 'frame', grp);
+      const nm = Math.max(1, Math.round(L / (kind === 'door' ? 0.95 : 1.25)));
+      for (let i = 0; i <= nm; i++) { const p = lerp(g0, g1, i / nm); box(p[0], p[1], 0.05, 0.06, head - sy, Math.atan2(u[1], u[0]), sy, 'frame', grp); }
+      if (kind === 'win' && head - sill > 2) seg(...add(g0, n, 0), ...add(g1, n, 0), sill + (head - sill) * 0.78, 0.04, 0.06, 'frame', grp);
+      if (cg && L > 0.8) { const ct = Math.min(H - 0.06, head + 0.25), cw = Math.min(0.5, L * 0.22);
+        [[0, 1], [L, -1]].forEach(([t0, sg]) => { const base = add(add(a, u, t0), n, depth + 0.14); for (let k = 0; k < 6; k++) { const p0 = add(add(base, u, sg * k * cw / 6), n, (k % 2) * 0.05), p1 = add(add(base, u, sg * (k + 1) * cw / 6), n, ((k + 1) % 2) * 0.05); seg(...p0, ...p1, 0.02, ct - 0.02, 0.012, 'sheer', cg, { cast: false }); } });
+        seg(...add(add(a, n, depth + 0.16), u, -0.1), ...add(add(b, n, depth + 0.16), u, 0.1), ct, 0.03, 0.03, 'black', cg); }
+    };
+    const floorsOf = (rooms, grp, lvl, comHoles) => rooms.forEach(rm => {
+      const role = rm.k === 'bath' ? 'tile' : rm.k === 'com' || rm.k === 'lift' ? 'stone' : 'floor';
+      const m = slab(rm.p, 0, 0.02, role, grp, rm.u === 'C' ? comHoles : null, { cast: false, keep: true });
+      if (rm.u !== 'C') { m.userData.unit = rm.u; m.userData.lvl = lvl; m.userData.base = role; this.floors.push(m); }
+    });
+    const labelsOf = (rooms, lvl) => {
+      const best = {};
+      rooms.forEach(rm => { if (rm.u === 'C') return; if (!best[rm.u] || rm.a > best[rm.u].a) best[rm.u] = rm; });
+      Object.values(best).forEach(rm => { let x = 0, y = 0; rm.p.forEach(p => { x += p[0]; y += p[1]; }); this.mkLabel(rm.u, lvl, x / rm.p.length, y / rm.p.length); });
+    };
+
+    // common stair (U-shape, stacked)
+    const flight = (grp, x0, x1, ys, ye, h0, h1, n, role = 'stone') => {
+      const run = (ye - ys) / n, rr = (h1 - h0) / n;
+      for (let i = 0; i < n; i++) { const yc = ys + run * (i + 0.5), top = h0 + rr * (i + 1); box((x0 + x1) / 2, yc, x1 - x0, Math.abs(run) + 0.01, 0.2, 0, top - 0.2, role, grp); box((x0 + x1) / 2, ys + run * (i + 1), x1 - x0 + 0.002, 0.012, 0.012, 0, top - 0.012, 'black', grp); }
+      const L = Math.hypot(ye - ys, h1 - h0), m = mk(new T.BoxGeometry(x1 - x0, 0.15, L), 'slab', grp); m.position.set((x0 + x1) / 2, (h0 + h1) / 2 - 0.2, -(ys + ye) / 2); m.rotation.x = Math.atan2(h1 - h0, ye - ys);
+    };
+    const STAIRHOLE = [[0.55, 5.7], [2.85, 5.7], [2.85, 8.75], [0.55, 8.75]];
+    const stairCore = (grp, H, nA, nB, ysA) => {
+      const r = H / (nA + nB);
+      flight(grp, 0.55, 1.62, ysA, 7.75, 0, nA * r, nA);
+      box(1.7, 8.25, 2.3, 1.0, 0.2, 0, nA * r - 0.2, 'stone', grp);
+      flight(grp, 1.78, 2.85, 7.75, 7.75 - 2.4 * (nB / 9), nA * r, H, nB);
+      // handrail
+      seg(1.70, ysA, 1.70, 7.75, 0.9, 0.04, 0.04, 'rail', grp);
+      const ys2 = 7.75 - 2.4 * (nB / 9);
+      [[1.70, ysA, 0, 1.70, 7.75, nA * r]].forEach(([xa, ya, ha, xb, yb, hb]) => { const L = Math.hypot(yb - ya, hb - ha); const m = mk(new T.BoxGeometry(0.04, 0.04, L), 'rail', grp); m.position.set(xa, (ha + hb) / 2 + 0.9, -(ya + yb) / 2); m.rotation.x = Math.atan2(hb - ha, yb - ya); });
+      const L2 = Math.hypot(7.75 - ys2, H - nA * r), m2 = mk(new T.BoxGeometry(0.04, 0.04, L2), 'rail', grp); m2.position.set(1.70, (nA * r + H) / 2 + 0.9, -(7.75 + ys2) / 2); m2.rotation.x = -Math.atan2(H - nA * r, 7.75 - ys2);
+    };
+
+    this.groups = [0, 1, 2].map(() => { const g = new T.Group(); scene.add(g); return g; });
+    const RAISE = 1.05; this.RAISE = RAISE;
+    this.base = [RAISE, RAISE + 4.17, RAISE + 7.44];
+    this.furn = []; this.context = new T.Group(); scene.add(this.context); this.neigh = new T.Group(); scene.add(this.neigh);
+
+    // Armatolon frame
+    const C = [5.52, 17.26], U = nrm([17.75 - 5.52, 3.31 - 17.26]), NO = [-U[1], U[0]]; // outward normal (NE)
+    const Bp = (s, d) => [C[0] + U[0] * s + NO[0] * d, C[1] + U[1] * s + NO[1] * d];
+    const SL1 = [[0, 0], [1.05, 0], [1.05, -1.15], [18.05, -1.15], [18.85, 3.62], Bp(0.88, 1.15), Bp(0.88, 0), C, [0.36, 12.49]];
+    const RAIL = [[1.05, 0], [1.05, -1.15], [18.05, -1.15], [18.85, 3.62], Bp(0.88, 1.15), Bp(0.88, 0)];
+    const rail = (pts, grp, h = 1.05) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], L = len(sub(b, a)), n = Math.max(1, Math.round(L / 1.25)), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      seg(...a, ...b, h - 0.05, 0.05, 0.07, 'rail', grp); [0.36, 0.7].forEach(y => seg(...a, ...b, y, 0.03, 0.03, 'rail', grp)); seg(...a, ...b, 0.06, 0.03, 0.03, 'rail', grp);
+      for (let k = 0; k <= n; k++) { const p = lerp(a, b, k / n); box(p[0], p[1], 0.045, 0.045, h, ang, 0, 'rail', grp); } } };
+
+    // ===== Ground =====
+    const L0 = D['0'], g0 = this.groups[0], f0 = new T.Group(); g0.add(f0); this.furn.push(f0);
+    const H0 = 3.92;
+    // raised ground floor: podium + street-level entrance lobby with 6 steps up
+    const gLow = new T.Group(); gLow.position.y = -RAISE; g0.add(gLow);
+    const LOBBYLOW = [[0.45, 0.55], [1.38, 0.55], [1.38, -0.01], [2.38, -0.01], [2.38, 0.55], [2.95, 0.55], [2.95, 2.9], [1.7, 2.9], [1.7, 4.1], [0.45, 4.1]];
+    slab(L0.hull, -RAISE - 0.75, RAISE + 0.45, 'plinth', g0, [LOBBYLOW]);
+    { const hc = L0.hull.reduce((q, p) => [q[0] + p[0] / L0.hull.length, q[1] + p[1] / L0.hull.length], [0, 0]); slab(L0.hull.map(p => lerp(hc, p, 1.003)), -RAISE - 0.75, 0.6, 'stoneb', g0, [LOBBYLOW]); }
+    slab(L0.hull, -0.3, 0.3, 'slab', g0, [LOBBYLOW]);
+    slab(LOBBYLOW, -RAISE - 0.02, 0.02, 'stone', g0, null, { cast: false });
+    flight(g0, 0.47, 1.68, 2.9, 4.1, -RAISE, 0, 6);
+    seg(1.72, 2.92, 2.95, 2.92, 0.9, 0.04, 0.04, 'rail', g0); seg(1.72, 2.92, 2.95, 2.92, 0, 0.9, 0.015, 'railglass', g0);
+    floorsOf(L0.rooms, g0, 0, [LOBBYLOW]); labelsOf(L0.rooms, 0);
+    wallsOf(L0.walls, H0, g0);
+    L0.doors.forEach(d => { const ent = Math.abs(d.c[1] - 0.53) < 0.1 && d.c[0] < 3; doorFill(d, ent ? H0 + RAISE : H0, ent ? gLow : g0, ent ? gLow : f0, ent); });
+    L0.open.forEach(o => { const ent = o.a[1] < 0.05 && o.b[1] < 0.05 && Math.max(o.a[0], o.b[0]) < 3;
+      if (ent) { seg(...add(o.a, o.n, 0.15), ...add(o.b, o.n, 0.15), 1.65, H0 - 1.65, 0.3, 'ext', g0); seg(...add(o.a, o.n, 0.04), ...add(o.b, o.n, 0.04), 1.15, 0.5, 0.02, 'glass', g0); seg(...add(o.a, o.n, -0.15), ...add(o.b, o.n, -0.15), 1.62, 0.08, 1.0, 'frame', g0); }
+      else opening(o, H0, g0, 0.9, 3.0, 0.3, 'win', f0); });
+    stairCore(g0, 4.17, 14, 10, 4.15);
+    // lobby details
+    { const g = piece(gLow, 0.6, 1.6, 0); pb(g, 0, 0, 0.5, 0.12, 0.6, 1.1, 'walnut'); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) pb(g, -0.16 + i * 0.16, 0.061, 0.14, 0.004, 0.26, 1.13 + j * 0.29, 'black'); }
+    F.plant(gLow, 2.65, 1.0, 0, { s: 1.1 });
+    ['G1', 'G2', 'G3', 'G4'].forEach(k => place(this.UNITF[k], f0, H0));
+    // ground-floor façade plinth & slab band
+
+    // ===== First =====
+    const L1 = D['1'], g1 = this.groups[1], f1 = new T.Group(); g1.add(f1); this.furn.push(f1);
+    const H1 = 3.02;
+    slab(SL1, -0.25, 0.25, 'slab', g1, [STAIRHOLE]);
+    slab(SL1, -0.005, 0.015, 'stone', g1, [STAIRHOLE], { cast: false });
+    floorsOf(L1.rooms, g1, 1); labelsOf(L1.rooms, 1);
+    wallsOf(L1.walls, H1, g1);
+    L1.doors.forEach(d => doorFill(d, H1, g1, f1, false));
+    L1.open.forEach(o => { const lobby = o.a[1] < 0.05 && Math.max(o.a[0], o.b[0]) < 3; opening(o, H1, g1, lobby ? 0.9 : 0, 2.45, 0.3, lobby ? 'win' : 'door', lobby ? null : f1); });
+    stairCore(g1, 3.27, 10, 9, 5.45);
+    rail(RAIL, g1);
+    for (let i = 0; i < RAIL.length - 1; i++) seg(...RAIL[i], ...RAIL[i + 1], -0.42, 0.44, 0.1, 'edge', g1);
+    const soffit = (grp) => { for (let i = 0; i < RAIL.length - 1; i++) { const a = RAIL[i], b = RAIL[i + 1], u = nrm(sub(b, a)), inn = [-u[1], u[0]], L = len(sub(b, a)), n = Math.max(1, Math.floor(L / 2.0));
+      for (let k = 0; k < n; k++) { const p = add(add(a, u, (k + 0.5) * L / n), inn, 0.5); const d = mk(new T.CylinderGeometry(0.05, 0.05, 0.012, 14), 'lamp', grp, { cast: false }); d.position.set(p[0], -0.256, -p[1]); } } };
+    soffit(g1);
+    sconces(L0.open, g0, 2.35); sconces(L1.open, g1, 2.25);
+    [[[5.1, 0], [8.1, 0]], [[8.35, 0], [11.35, 0]], [[11.6, 0], [13.25, 0]], [[13.65, 0], [16.75, 0]], [Bp(10.5, 0), Bp(7.6, 0)], [Bp(7.4, 0), Bp(4.9, 0)], [Bp(4.4, 0), Bp(1.4, 0)]].forEach(([a, b]) => awning(a, b, g1, 2.85));
+    [[6.6, -0.98], [10.0, -0.98], [15.2, -0.98]].forEach(([x, y]) => { F.planter(f1, x, y, 90, { len: 1.1, d: 0.3 }); const g = piece(f1, x, y - 0.3, 0); [-0.35, 0, 0.35].forEach(dx => psp(g, dx, 0, 0.13, -0.15, 'leaf', 1, 2.4, 0.7, 0)); });
+    [3.0, 8.9, 13.2].forEach(sv => { const p = Bp(sv, 0.98), q = Bp(sv, 1.28); F.planter(f1, p[0], p[1], 41.2, { len: 1.1, d: 0.3 }); const g = piece(f1, q[0], q[1], 41.2); [-0.35, 0, 0.35].forEach(dx => psp(g, dx, 0, 0.13, -0.15, 'leaf', 1, 2.4, 0.7, 0)); });
+    F.olive(f1, ...Bp(12.0, 0.6), 0, { s: 0.65 }); F.olive(f1, 17.4, -0.55, 0, { s: 0.65 });
+    // plinth uplights
+    { const kI0 = 0.5 / 17, kA0 = 0.5 / 18.5; for (let x = 2.9; x < 17; x += 2.1) { const y0 = -kI0 * x - RAISE; box(x, -0.06, 0.12, 0.08, 0.06, 0, y0, 'bronze', g0); washPlane(g0, [x, -0.012], [0, -1], y0, 0.75, 1.35, false); }
+      for (let sv = 6.5; sv < 18.4; sv += 2.2) { const y0 = -0.5 + kA0 * (18.5 - sv) - RAISE, p = Bp(sv, 0.012); washPlane(g0, p, NO, y0, 0.75, 1.35, false); const q = Bp(sv, 0.06); box(q[0], q[1], 0.12, 0.08, 0.06, Math.atan2(U[1], U[0]), y0, 'bronze', g0); } }
+    // balcony privacy screens
+    [[Bp(4.67, 0.05), Bp(4.67, 1.15)], [Bp(10.86, 0.05), Bp(10.86, 1.15)], [[13.4, -0.05], [13.4, -1.15]], [[4.95, -0.05], [4.95, -1.15]]].forEach(([a, b]) => { seg(...a, ...b, 0, 1.6, 0.03, 'frost', g1); seg(...a, ...b, 1.6, 0.04, 0.05, 'rail', g1); });
+    // balcony furniture
+    const bal = (s, dd) => Bp(s, dd);
+    [2.6, 7.6, 13.2].forEach(s => { const p = bal(s, 0.58); F.cafe(f1, p[0], p[1], 41.8, { two: true }); });
+    F.cafe(f1, 15.7, -0.58, -90, { two: true }); F.cafe(f1, 9.2, -0.58, -90, { two: true }); F.plant(f1, ...bal(9.9, 0.6), 0, { s: 0.8 }); F.plant(f1, 17.9, -0.6, 0, { s: 0.9 }); F.plant(f1, 12.9, -0.65, 0, { s: 0.8 });
+    ['G1', 'G3', 'G4'].forEach(k => place(this.UNITF[k], f1, H1));
+    place(this.UNITF.A2, f1, H1);
+    // A2 internal stair (oak floating treads)
+    const S2 = [9.27, 6.94], E2 = [11.77, 9.21], d2 = nrm(sub(E2, S2)), n2 = [-d2[1], d2[0]], L2s = len(sub(E2, S2)), ang2 = Math.atan2(d2[1], d2[0]);
+    { const n = 14, run = L2s / (n - 1), rr = 3.27 / n;
+      for (let i = 0; i < n - 1; i++) { const p = add(S2, d2, run * (i + 0.5)); box(p[0], p[1], run + 0.03, 0.85, 0.05, ang2, rr * (i + 1) - 0.05, 'oakf', g1); }
+      const sl = Math.hypot(L2s, 3.27), mS = mk(new T.BoxGeometry(sl, 0.25, 0.06), 'walnut', g1); const mid = add(add(S2, d2, L2s / 2), n2, -0.45);
+      mS.position.set(mid[0], 3.27 / 2 - 0.1, -mid[1]); mS.rotation.order = 'YZX'; mS.rotation.y = ang2; mS.rotation.z = Math.atan2(3.27, L2s);
+      const gl = mk(new T.BoxGeometry(sl, 0.9, 0.015), 'railglass', g1); const mid2 = add(add(S2, d2, L2s / 2), n2, 0.43); gl.position.set(mid2[0], 3.27 / 2 + 0.5, -mid2[1]); gl.rotation.order = 'YZX'; gl.rotation.y = ang2; gl.rotation.z = Math.atan2(3.27, L2s); }
+
+    // ===== Roof =====
+    const L2 = D['2'], g2 = this.groups[2], f2 = new T.Group(); g2.add(f2); this.furn.push(f2);
+    const A2HOLE = [add(add(S2, d2, 1.2), n2, -0.48), add(add(E2, d2, 0.15), n2, -0.48), add(add(E2, d2, 0.15), n2, 0.48), add(add(S2, d2, 1.2), n2, 0.48)];
+    slab(SL1, -0.25, 0.25, 'slab', g2, [STAIRHOLE, A2HOLE]);
+    slab(SL1, 0, 0.03, 'deck', g2, [STAIRHOLE, A2HOLE], { cast: false });
+    rail(RAIL, g2);
+    for (let i = 0; i < RAIL.length - 1; i++) seg(...RAIL[i], ...RAIL[i + 1], -0.42, 0.44, 0.1, 'edge', g2);
+    soffit(g2);
+    L2.parapet.forEach(w => slab(w.p, 0, 1.1, 'ext', g2, w.h));
+    L2.core.forEach(w => slab(w.p, 0, 2.75, 'ext', g2, w.h));
+    slab([[0.2, 3.3], [3.2, 3.25], [3.3, 8.9], [0.3, 9.05]], 2.75, 0.22, 'slab', g2);
+    slab([[0.4, 3.6], [2.9, 3.55], [3.0, 8.6], [0.45, 8.65]], 0.031, 0.01, 'stone', g2, [STAIRHOLE], { cast: false });
+    L2.box.forEach(w => slab(w.p, 0, 2.6, 'ext', g2, w.h));
+    for (let i = 0; i < 4; i++) { const a = L2.boxq[i], b = L2.boxq[(i + 1) % 4]; seg(...a, ...b, 2.6, 0.06, 0.24, 'edge', g2); }
+    { const cq = L2.boxq.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]); slab(L2.boxq.map(p => lerp(p, cq, 0.1)), 0.031, 0.015, 'floor', g2, [A2HOLE], { cast: false }); }
+    L2.doors.forEach(d => doorFill(d, d.c[0] < 4 ? 2.75 : 2.6, g2, f2, d.c[0] < 4));
+    L2.open.forEach(o => opening(o, 2.6, g2, 0, 2.25, 0.2, 'door'));
+    // lift overrun
+    box(3.9, 1.38, 1.9, 1.7, 1.3, 0, 0, 'ext', g2); box(3.9, 1.38, 2.0, 1.8, 0.06, 0, 1.3, 'edge', g2);
+    // roof furniture
+    const RF = [
+      ['osofa', 1.5, 2.75, -90, { len: 1.75 }], ['otable', 1.5, 1.47, 90, { w: 1.1, d: 0.6 }], ['oarm', 1.98, -0.05, 90, {}],
+      ['oarm', 6.05, 1.27, -90, {}], ['oarm', 5.3, -0.55, 45, {}], ['otable', 6.1, 0.1, 90, { w: 0.6, d: 1.1 }],
+      ['oarm', 7.93, 1.29, -60, {}], ['oarm', 9.47, 1.29, -120, {}], ['otable', 8.7, -0.4, 90, { w: 1.1, d: 0.6 }],
+      ['oarm', 11.0, 1.29, -60, {}], ['oarm', 12.65, 1.29, -120, {}], ['otable', 11.8, -0.4, 90, { w: 1.1, d: 0.6 }],
+      ['osofa', 14.0, 1.7, 0, { len: 2.4 }], ['oarm', 15.3, 0.0, 90, {}], ['oarm', 17.1, 0.0, 90, {}], ['osofa', 17.1, 3.2, -90, { len: 1.8 }],
+      ['otable', 15.3, 1.7, 90, { w: 0.6, d: 1.1 }], ['otable', 17.15, 1.7, 90, { w: 1.1, d: 0.6 }],
+      ['cafe', 13.38, 4.75, 45, { parasol: true }], ['cafe', 14.47, 6.71, 45, { parasol: true }], ['cafe', 8.0, 7.33, 45, {}],
+      ['bbqtable', 6.11, 6.11, -48.2 + 90, { len: 2.6 }], ['bbq', 3.55, 7.05, 0, { len: 2.6 }],
+      ['solar', 1.9, 11.3, -90, {}], ['solar', 3.2, 12.6, -90, {}], ['solar', 4.5, 13.9, -90, {}],
+      ['hp', 1.15, 9.55, 90, {}], ['hp', 2.25, 9.55, 90, {}],
+      ['planter', 7.2, 1.15, 0, { len: 3.6, d: 0.35 }], ['planter', 10.23, 1.15, 0, { len: 3.6, d: 0.35 }], ['planter', 13.3, 1.6, 0, { len: 2.8, d: 0.35 }],
+      ['plant', 18.2, -0.6, 0, { s: 1.1 }], ['plant', 17.9, 3.4, 0, { s: 1.0 }], ['plant', 12.8, 8.9, 0, { s: 1.1 }], ['plant', 7.8, 14.2, 0, { s: 1.0 }]
+    ];
+    RF.forEach(([k, x, y, f, o]) => F[k](f2, x, y, f, o));
+    // roof box interior (A2 bedroom 2)
+    F.bed(f2, 9.40, 9.50, 41.8, { w: 0.95, l: 2.0 }); F.ns(f2, 10.45, 10.62, 41.8, {}); F.plant(f2, 8.35, 8.55, 0, { s: 0.7 });
+    // Outdoor highlights
+    const OUT = {
+      G1: [2, [[0.45, -1.1], [2.9, -1.1], [2.9, 3.3], [0.45, 3.3]]], G2: [2, [[4.8, -1.1], [7.55, -1.1], [7.55, 3.3], [4.8, 3.3]]],
+      G3: [2, [[7.65, -1.1], [10.45, -1.1], [10.45, 3.3], [7.65, 3.3]]], G4: [2, [[10.55, -1.1], [13.4, -1.1], [13.4, 3.3], [10.55, 3.3]]],
+      A1: [1, [Bp(0.88, 0), Bp(4.67, 0), Bp(4.67, 1.15), Bp(0.88, 1.15)]],
+      A2: [1, [Bp(4.67, 0), Bp(10.86, 0), Bp(10.86, 1.15), Bp(4.67, 1.15)]],
+      A3: [1, [Bp(10.86, 0), [17.75, 3.31], [17.09, 0], [13.4, 0], [13.4, -1.15], [18.05, -1.15], [18.85, 3.62], Bp(10.86, 1.15)]],
+      A4: [1, [[4.95, 0], [13.4, 0], [13.4, -1.15], [4.95, -1.15]]]
+    };
+    for (const id in OUT) { const [lvl, poly] = OUT[id]; const m = slab(poly, 0.035, 0.02, 'out', this.groups[lvl], null, { cast: false, keep: true }); m.visible = false; m.userData.unit = id; this.outs.push(m); }
+    { const A2T = [[5.9, 9.3], [9.6, 12.7], [14.2, 8.4], [9.9, 4.6]]; const m = slab(A2T, 0.04, 0.02, 'out', g2, [L2.boxq], { cast: false, keep: true }); m.visible = false; m.userData.unit = 'A2'; this.outs.push(m); }
+    { const m = slab(L2.boxq, 0.05, 0.02, 'out', g2, null, { cast: false, keep: true }); m.visible = false; m.userData.unit = 'A2'; this.outs.push(m); }
+
+    // ===== Context (street levels, neighbours and street furniture from Street View / satellite) =====
+    const cx = this.context;
+    const kI = 0.5 / 17, kA = 0.5 / 18.5;                 // Oitis falls ~0.5 m to the corner; Armatolon rises away from it
+    const hI = x => -kI * x, hA = s => -0.5 + kA * (18.5 - s);
+    const gp = mk(new T.PlaneGeometry(260, 260), 'ground', cx, { cast: false }); gp.rotation.x = -Math.PI / 2; gp.position.set(9, -1.2, -8);
+    const tilt = (m, k) => { m.rotation.z = -Math.atan(k); return m; };
+    // Oitis (plan south side)
+    tilt(box(9, -1.2, 80, 2.4, 0.6, 0, hI(9) - 0.6, 'ground', cx, { cast: false }), kI);
+    tilt(box(9, -2.45, 80, 0.14, 0.62, 0, hI(9) - 0.6, 'kerb', cx, { cast: false }), kI);
+    tilt(box(9, -5.6, 80, 6.4, 0.6, 0, hI(9) - 0.75, 'road', cx, { cast: false }), kI);
+    tilt(box(9, -10.0, 80, 2.4, 0.6, 0, hI(9) - 0.6, 'ground', cx, { cast: false }), kI);
+    // Armatolon (plan north-east side)
+    { const ang = Math.atan2(U[1], U[0]), at = (s, d, h, w, dd, y0, role) => { const p = Bp(s, d); return tilt(box(p[0], p[1], w, dd, h, ang, y0, role, cx, { cast: false }), kA); };
+      at(9.3, 1.25, 0.6, 80, 2.5, hA(9.3) - 0.6, 'ground'); at(9.3, 2.55, 0.62, 80, 0.14, hA(9.3) - 0.6, 'kerb');
+      at(9.3, 6.2, 0.6, 80, 7.2, hA(9.3) - 0.75, 'road'); at(9.3, 11.0, 0.6, 80, 2.4, hA(9.3) - 0.6, 'ground');
+      [2.0, 7.5, 13.0].forEach(sv => { const p = Bp(sv, 2.0), w = new T.Group(); w.position.y = hA(sv); cx.add(w); F.tree(w, p[0], p[1], 0, { s: 0.75 }); });
+      [[4, 'car2'], [10.5, 'car1'], [16.5, 'car4']].forEach(([sv, c]) => { const p = Bp(sv, 3.6), w = new T.Group(); w.position.y = hA(sv) - 0.15; cx.add(w); car(w, p[0], p[1], ang / D2R, c); });
+      [[6, 'car3'], [21, 'car1']].forEach(([sv, c]) => { const p = Bp(sv, 8.8), w = new T.Group(); w.position.y = hA(sv) - 0.15; cx.add(w); car(w, p[0], p[1], ang / D2R + 180, c); }); }
+    [3.0, 9.5, 15.5].forEach(x => { const w = new T.Group(); w.position.y = hI(x); cx.add(w); F.tree(w, x, -2.0, 0, { s: 0.8 }); });
+    [[-3, 'car4'], [6.2, 'car1'], [12.0, 'car2']].forEach(([x, c]) => { const w = new T.Group(); w.position.y = hI(x) - 0.15; cx.add(w); car(w, x, -3.5, 0, c); });
+    { const w = new T.Group(); w.position.y = hI(18); cx.add(w); const g = piece(w, 18.6, -1.9, 0); pcy(g, 0, 0, 0.11, 0.15, 9, 0, 'kerb', 10); pb(g, 0, 0, 1.4, 0.1, 0.1, 8.2, 'kerb'); }
+    { const w = new T.Group(); w.position.y = hI(15.6) - 0.05; cx.add(w); box(15.55, -0.8, 3.7, 0.85, 0.55, 0, 0, 'ext', w); box(15.55, -0.8, 3.5, 0.65, 0.02, 0, 0.53, 'soil', w);
+      F.olive(w, 15.3, -0.8, 0, { s: 1.0 }); [13.95, 14.4, 14.85, 16.0, 16.45, 16.9, 17.25].forEach((x, i) => F.lav(w, x, -0.8 + (i % 2 ? 0.12 : -0.12), 0, {})); }
+    // neighbours: Athens polykatoikies with balcony bands and window strips
+    const nb = (x, y, w, d, ang, fl, roof) => {
+      const H = fl * 3.1 + 0.4, g = new T.Group(); g.position.set(x, -1.0, -y); g.rotation.y = ang; this.neigh.add(g);
+      pb(g, 0, 0, w, d, H + 1.0, 0, 'ghost');
+      for (let i = 0; i < fl; i++) { const y0 = 1.0 + i * 3.1;
+        [[w, d / 2, 0], [w, -d / 2, 0], [d, w / 2, 1], [d, -w / 2, 1]].forEach(([fw, off, side]) => { const n = Math.max(1, Math.floor(fw / 2.7));
+          for (let k = 0; k < n; k++) { const t = -fw / 2 + fw * (k + 0.5) / n; side ? pb(g, off, t, 0.04, 1.3, 1.65, y0 + 0.75, 'ghostwin') : pb(g, t, off, 1.3, 0.04, 1.65, y0 + 0.75, 'ghostwin'); } });
+        if (i > 0) { pb(g, 0, d / 2 + 0.6, w, 1.2, 0.16, y0 - 0.08, 'ghost'); pb(g, 0, d / 2 + 1.18, w, 0.03, 0.04, y0 + 0.92, 'ghostrail'); pb(g, 0, d / 2 + 1.18, w, 0.015, 0.95, y0 + 0.02, 'ghostrail');
+          pb(g, 0, -d / 2 - 0.6, w, 1.2, 0.16, y0 - 0.08, 'ghost'); pb(g, 0, -d / 2 - 1.18, w, 0.03, 0.04, y0 + 0.92, 'ghostrail'); } }
+      if (roof === 'tile') { const c = mk(new T.ConeGeometry(Math.SQRT1_2, 1, 4), 'tileroof', g); c.geometry.rotateY(Math.PI / 4); c.scale.set(w + 0.5, 1.5, d + 0.5); c.position.y = H + 1.0 + 0.75; }
+      else { pb(g, 0, 0, w + 0.1, d + 0.1, 0.5, H + 1.0, 'ghost'); [[-w / 4, 0], [w / 5, -d / 5]].forEach(([a, b]) => { pb(g, a, b, 2.0, 1.0, 0.08, H + 1.6, 'panel'); pcy(g, a, b + 0.8, 0.25, 0.25, 0.5, H + 1.05, 'alu', 12); }); }
+    };
+    nb(-5.6, 6.25, 11, 12.6, 0, 3, 'tile');
+    { const P = [[-11, 12.6], [0.3, 12.6], [5.45, 17.35], [2.0, 22.5], [-11, 22.5]]; slab(P, -1.0, 12.3, 'ghost', this.neigh); for (let i = 1; i <= 3; i++) slab(P.map(p => lerp([-4, 17], p, 1.03)), -1.0 + i * 3.1 + 0.9, 0.16, 'ghost', this.neigh); }
+    nb(-5.5, -16.5, 11, 10, 0, 4, 'flat'); nb(6.5, -16.5, 11.5, 10, 0, 3, 'tile'); nb(18.8, -17, 11.5, 11, 0, 5, 'flat'); nb(31, -16.5, 11, 10, 0, 3, 'tile');
+    { const ang = Math.atan2(U[1], U[0]); [[0.5, 3, 'tile'], [12.5, 4, 'flat'], [24.5, 3, 'tile']].forEach(([sv, fl, rf]) => { const p = Bp(sv, 18); nb(p[0], p[1], 11.2, 11, ang, fl, rf); }); }
+
+    // merge static geometry per role for speed
+    this.mergeStatic();
+  }
+
+  mergeStatic() {
+    const T = this.T, BGU = this.BGU;
+    const targets = [...this.groups, ...this.furn, this.context, this.neigh];
+    const newReg = this.reg.filter(m => m.userData.keep);
+    for (const tg of targets) {
+      tg.updateMatrixWorld(true);
+      const inv = new T.Matrix4().copy(tg.matrixWorld).invert();
+      const buckets = {};
+      const owned = [];
+      tg.traverse(o => {
+        if (!o.isMesh || o.userData.keep || o.userData.merged) return;
+        // only meshes whose nearest target ancestor is tg
+        let p = o.parent; while (p && !targets.includes(p)) p = p.parent;
+        if (p !== tg) return;
+        owned.push(o);
+      });
+      for (const o of owned) {
+        const role = o.userData.role;
+        let g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+        for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+        if (!g.attributes.uv) g.setAttribute('uv', new T.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+        g.clearGroups();
+        g.applyMatrix4(new T.Matrix4().multiplyMatrices(inv, o.matrixWorld));
+        const key = role + '|' + (o.castShadow ? 1 : 0);
+        (buckets[key] = buckets[key] || []).push(g);
+        o.geometry.dispose();
+      }
+      for (const o of owned) o.parent.remove(o);
+      for (const key in buckets) {
+        const [role, cs] = key.split('|');
+        const geo = BGU.mergeGeometries(buckets[key], false);
+        if (!geo) continue;
+        const m = new T.Mesh(geo, this.mats.Material[role]);
+        m.userData.role = role; m.userData.merged = true; m.castShadow = cs === '1'; m.receiveShadow = true;
+        tg.add(m); newReg.push(m);
+      }
+    }
+    // drop empty helper groups
+    this.reg = newReg;
+  }
+
+  mkLabel(id, lvl, x, y) {
+    const host = this.labelRef.current; if (!host) return;
+    const el = document.createElement('div');
+    el.textContent = id;
+    Object.assign(el.style, { position: 'absolute', left: '0', top: '0', padding: '4px 9px', borderRadius: '999px', font: "600 12px 'DM Sans',sans-serif", letterSpacing: '0.04em', background: '#1f1b17', color: '#f3ede2', cursor: 'pointer', pointerEvents: 'auto', display: 'none', boxShadow: '0 2px 8px rgba(31,27,23,0.25)', whiteSpace: 'nowrap' });
+    el.addEventListener('click', () => this.pick(id, true));
+    host.appendChild(el);
+    this.labels.push({ id, lvl, x, y, el });
+  }
+
+  applyStyle() {
+    const st = this.mats[this.props.renderStyle === 'Clay' ? 'Clay' : 'Material'];
+    this.reg.forEach(m => { const r = m.userData.role; if (r !== 'out' && st[r]) m.material = st[r]; });
+    this.applySel();
+  }
+  applyLight() {
+    const T = this.T, gold = (this.props.light ?? 'Golden hour') === 'Golden hour';
+    const sky = (top, mid, hor) => { const c = document.createElement('canvas'); c.width = 4; c.height = 512; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, top); gr.addColorStop(0.55, mid); gr.addColorStop(1, hor); g.fillStyle = gr; g.fillRect(0, 0, 4, 512); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+    if (gold) {
+      this.sun.position.set(9 + 40, 16, -8 + 26); this.sun.color.set('#ffcf9e'); this.sun.intensity = 3.8;
+      this.hemi.color.set('#bcd2ea'); this.hemi.groundColor.set('#8c7b66'); this.hemi.intensity = 0.75;
+      this.scene.background = sky('#7fa6cf', '#c3d3e0', '#f2d9b8'); this.scene.fog = new T.Fog('#e9dac6', 70, 260); this.renderer.toneMappingExposure = 1.1;
+    } else {
+      this.sun.position.set(9 + 14, 48, -8 + 20); this.sun.color.set('#fffaf2'); this.sun.intensity = 3.3;
+      this.hemi.color.set('#d7e4f2'); this.hemi.groundColor.set('#8d877d'); this.hemi.intensity = 0.9;
+      this.scene.background = sky('#6f9fd3', '#b9cfe3', '#e6ecf0'); this.scene.fog = new T.Fog('#e3e8ec', 70, 260); this.renderer.toneMappingExposure = 1.05;
+    }
+  }
+  showFu() { return this.state.fu ?? (this.props.showFurniture !== false); }
+  showCtx() { return this.state.ctx ?? (this.props.showContext !== false); }
+  applyVis() {
+    this.furn.forEach(f => { f.visible = this.showFu(); });
+    this.context.visible = this.showCtx();
+    if (this.neigh) this.neigh.visible = this.state.nb;
+  }
+  applyLevels(snap) {
+    const { cut, explode } = this.state;
+    this.targetY = this.base.map((b, i) => b + (explode ? i * 5.5 : 0));
+    this.groups.forEach((g, i) => { g.visible = explode || i <= cut; if (snap) g.position.y = this.targetY[i]; });
+  }
+  applySel() {
+    if (!this.floors) return;
+    const st = this.mats[this.props.renderStyle === 'Clay' ? 'Clay' : 'Material'], sel = this.state.sel;
+    this.floors.forEach(m => { m.material = m.userData.unit === sel ? this.selMat : st[m.userData.base]; });
+    this.outs.forEach(m => { m.visible = m.userData.unit === sel; });
+    const SC = { Available: ['#1f1b17', '#f3ede2'], Reserved: ['#b7791f', '#fff8ea'], Sold: ['#8d8372', '#f3ede2'] };
+    this.labels.forEach(L => { const st = (this.state.avail[L.id] || {}).status || 'Available', c = SC[st] || SC.Available; L.el.textContent = st === 'Available' ? L.id : L.id + ' · ' + st; L.el.style.background = L.id === sel ? '#c9a24a' : c[0]; L.el.style.color = L.id === sel ? '#1f1b17' : c[1]; });
+  }
+
+  setView(name, snap) {
+    if (!this.T) { this.setState({ view: name }); return; }
+    const T = this.T;
+    const V = {
+      axon: [[46, 35, 26], [9.5, 3.5, -7.5]],
+      plan: [[9.5, 58, -7.49], [9.5, 0, -7.5]],
+      street: [[27, 1.2, 9], [9, 5, -5]],
+      inside: [[15.5, 7.0, 5.5], [8.0, 1.4, -4.2]],
+      roof: [[22, 17, 2], [9.5, 8.3, -9.5]]
+    }[name];
+    const p1 = new T.Vector3(...V[0]), c1 = new T.Vector3(...V[1]);
+    if (name === 'inside' && !this.state.explode) this.setState({ cut: 0 });
+    if (name === 'roof' && !this.state.explode) this.setState({ cut: 2 });
+    if (snap) { this.cam.position.copy(p1); this.ctr.target.copy(c1); this.tw = null; }
+    else this.tw = { p0: this.cam.position.clone(), p1, c0: this.ctr.target.clone(), c1 };
+    this.setState({ view: name });
+  }
+
+  pick(id, fromScene) {
+    const sel = this.state.sel === id && fromScene ? null : id;
+    const u = this.UNITS.find(x => x.id === id);
+    const next = { sel };
+    if (sel && !this.state.explode) next.cut = u.lvl;
+    this.setState(next);
+  }
+
+  save() {
+    if (!this.renderer) return;
+    const a = document.createElement('a');
+    a.href = this.renderer.domElement.toDataURL('image/png');
+    a.download = `oitis22-${this.state.view}.png`; a.click();
+  }
+
+  renderVals() {
+    const { cut, explode, sel, view, loading } = this.state;
+    const LV = [{ k: 2, name: 'Roof terrace', el: '+7.44' }, { k: 1, name: 'First floor', el: '+4.17' }, { k: 0, name: 'Ground floor', el: '±0.00' }];
+    const levels = LV.map(l => {
+      const active = l.k === cut, on = explode || l.k <= cut;
+      return { ...l, bg: active ? '#c9a24a' : 'transparent', fg: active ? '#1f1b17' : on ? '#efe8db' : '#6f665a', sub: active ? '#3a2f1c' : '#8d8372', border: active ? '#c9a24a' : '#3a332b', dot: active ? '#1f1b17' : on ? '#c9a24a' : '#4a4237', onClick: () => this.setState({ cut: l.k, explode: false }) };
+    });
+    const STC = { Available: '#c9a24a', Reserved: '#e0a03a', Sold: '#a79c8b' };
+    const units = this.UNITS.map(x => this.unitInfo(x)).map(x => ({ ...x, label: x.label || x.id, shown: x.status === 'Available' ? x.price : x.status, bg: x.id === sel ? '#c9a24a' : '#26211c', fg: x.id === sel ? '#1f1b17' : '#efe8db', sub: x.id === sel ? '#3a2f1c' : '#a79c8b', border: x.id === sel ? '#c9a24a' : '#332d26', onClick: () => this.pick(x.id, false) }));
+    const u0 = this.UNITS.find(x => x.id === sel), u = u0 ? this.unitInfo(u0) : null;
+    const VN = { axon: 'Axonometric', plan: 'Plan', street: 'Street corner', inside: 'Interior', roof: 'Roof room' };
+    const TG = [['Neighbouring buildings', this.state.nb, () => this.setState({ nb: !this.state.nb })], ['Streets, trees & cars', this.showCtx(), () => this.setState({ ctx: !this.showCtx() })], ['Furniture', this.showFu(), () => this.setState({ fu: !this.showFu() })]];
+    const toggles = TG.map(([name, on, fn]) => ({ name, state: on ? 'On' : 'Off', bg: on ? '#2f2922' : 'transparent', fg: on ? '#efe8db' : '#8d8372', dot: on ? '#c9a24a' : '#4a4237', border: on ? '#4a4237' : '#332d26', onClick: fn }));
+    const views = ['axon', 'plan', 'inside', 'roof', 'street'].map(k => ({ name: VN[k], bg: view === k ? '#efe8db' : 'transparent', fg: view === k ? '#1f1b17' : '#efe8db', onClick: () => this.setView(k) }));
+    return {
+      hostRef: this.hostRef, labelRef: this.labelRef, loading, hasErr: !!this.state.err,
+      levels, units, views, toggles,
+      hasSel: !!u, s: u ? { ...u, label: u.label || u.id, statusUp: u.status.toUpperCase(), statusColor: STC[u.status] || '#c9a24a' } : {},
+      availNote: this.state.availDate ? 'Availability updated ' + this.state.availDate : 'Availability as listed',
+      explodeLabel: explode ? 'Exploded' : 'Explode', explodeBg: explode ? '#efe8db' : 'transparent', explodeFg: explode ? '#1f1b17' : '#cfc5b4', explodeBorder: explode ? '#efe8db' : '#4a4237',
+      onExplode: () => this.setState({ explode: !explode }),
+      clearSel: () => this.setState({ sel: null }),
+      onSave: () => this.save(),
+      captionTop: (VN[view] + ' view').toUpperCase(),
+      captionMain: explode ? 'Exploded levels' : LV.find(l => l.k === cut).name + (cut < 2 ? ' — cut' : ' — full building')
+    };
+  }
+}
+
+
+</script>
+<script>
+(function(){
+  const tpl=document.getElementById('tpl'); const root=document.getElementById('app');
+  const C=new Component(); let H=[];
+  const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+  const expr=(s,sc)=>{s=s.trim(); if(s==='true')return true; if(s==='false')return false; return get(sc,s);};
+  const sub=(str,sc)=>str.replace(/\{\{([^}]+)\}\}/g,(_,e)=>{const v=expr(e,sc);return v==null?'':String(v);});
+  function build(node,sc,parent){
+    if(node.nodeType===3){parent.appendChild(document.createTextNode(sub(node.nodeValue,sc)));return;}
+    if(node.nodeType!==1)return;
+    const tag=node.tagName.toLowerCase();
+    if(tag==='sc-for'){const list=expr(node.getAttribute('list').replace(/[{}]/g,''),sc)||[];const as=node.getAttribute('as');
+      list.forEach(it=>node.childNodes.forEach(ch=>build(ch,{...sc,[as]:it},parent)));return;}
+    if(tag==='sc-if'){if(expr(node.getAttribute('value').replace(/[{}]/g,''),sc))node.childNodes.forEach(ch=>build(ch,sc,parent));return;}
+    const el=document.createElement(tag);
+    for(const a of node.attributes){const n=a.name,v=a.value;
+      if(n==='onclick'){const f=expr(v.replace(/[{}]/g,''),sc);if(f)el.addEventListener('click',f);continue;}
+      if(n==='ref'){const r=expr(v.replace(/[{}]/g,''),sc);if(r){if(r.current){parent.appendChild(r.current);return;}r.current=el;}continue;}
+      el.setAttribute(n,sub(v,sc));}
+    node.childNodes.forEach(ch=>build(ch,sc,el)); parent.appendChild(el);
+  }
+  function render(){const v=C.renderVals();const frag=document.createDocumentFragment();
+    // keep ref'd elements alive: they are re-attached, never recreated
+    tpl.content.childNodes.forEach(ch=>build(ch,v,frag)); root.replaceChildren(frag);}
+  let q=false; C.__r=()=>{if(q)return;q=true;requestAnimationFrame(()=>{q=false;render();});};
+  render(); C.componentDidMount&&C.componentDidMount();
+})();
+</script>
+</body>
+</html>
