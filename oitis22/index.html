@@ -48,6 +48,8 @@
   const SITE = { lat: num('lat', 37.948205), lng: num('lng', 23.753870) };
   const HEADING = num('h', 96);      // model rotation so plan axes match the real street grid
   const ALT = num('alt', 0);
+  const GROUND = 183.5;               // site ground level above sea (m); camera altitudes are absolute
+  const SCALE = num('s', 1.06);       // slightly larger than 1 so the new building covers Google's existing one
   const status = document.getElementById('status');
   const say = (t) => { status.textContent = t; status.style.display = t ? 'flex' : 'none'; };
   window.gm_authFailure = () => say('Google rejected the map key from this page (' + location.origin + '). The key settings need this address added.');
@@ -69,10 +71,10 @@
     try {
       const { Map3DElement, Model3DElement } = await google.maps.importLibrary('maps3d');
       const VIEWS = {
-        aerial: { center: { ...SITE, altitude: 12 }, range: 230, tilt: 62, heading: 30 },
-        corner: { center: { ...SITE, altitude: 7 }, range: 60, tilt: 76, heading: 330 },
-        sea: (() => { const c = dest(232, 400); return { center: { ...c, altitude: 0 }, range: 401, tilt: 88.6, heading: 232 }; })(),
-        hymettus: (() => { const c = dest(95, 400); return { center: { ...c, altitude: 30 }, range: 400, tilt: 86, heading: 95 }; })()
+        aerial: { center: { ...SITE, altitude: GROUND + 8 }, range: 190, tilt: 60, heading: 50 },
+        corner: { center: { ...SITE, altitude: GROUND + 6 }, range: 70, tilt: 72, heading: 45 },
+        sea: (() => { const c = dest(232, 400); return { center: { ...c, altitude: GROUND + 3 }, range: 401, tilt: 88.6, heading: 232 }; })(),
+        hymettus: (() => { const c = dest(95, 400); return { center: { ...c, altitude: GROUND + 25 }, range: 400, tilt: 86, heading: 95 }; })()
       };
       const map = new Map3DElement({ ...VIEWS.aerial, mode: 'SATELLITE', defaultUIHidden: false });
       document.getElementById('map').appendChild(map);
@@ -80,8 +82,8 @@
         src: new URL('./oitis22-' + p + '.glb', location.href).href,
         position: { ...SITE, altitude: ALT },
         altitudeMode: 'RELATIVE_TO_GROUND',
-        orientation: { heading: HEADING, tilt: 0, roll: 0 },
-        scale: 1
+        orientation: { heading: HEADING, tilt: 270, roll: 0 },
+        scale: SCALE
       })));
       say('');
       document.getElementById('tune').textContent = '';
