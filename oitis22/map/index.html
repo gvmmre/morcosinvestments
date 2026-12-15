@@ -142,7 +142,7 @@
       document.getElementById('map').appendChild(map);
       for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
         models.push({ lvl, kind, el: new Model3DElement({
-          src: new URL('../oitis22-l' + lvl + '-' + kind + '.glb', location.href).href,
+          src: new URL('../oitis22-l' + lvl + '-' + kind + '.glb?v=3', location.href).href,
           position: { ...SITE, altitude: 0 }, altitudeMode: 'RELATIVE_TO_GROUND',
           orientation: { heading: HEADING, tilt: 270, roll: 0 }, scale: SCALE }) });
       }
