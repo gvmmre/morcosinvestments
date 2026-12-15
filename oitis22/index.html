@@ -14,11 +14,32 @@ a{color:#c9a24a}
 a:hover{color:#e2c27a}
 </style>
 
+<style>
+.o22-top,.o22-vbtn{display:none}
+@media (max-width: 760px){
+  html,body{overflow:hidden;height:100%}
+  .o22-main{position:fixed!important;inset:0!important;height:auto!important;min-height:0!important}
+  .o22-caption{display:none!important}
+  .o22-top{display:flex;position:fixed;z-index:30;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:12px;background:rgba(31,27,23,0.94);box-shadow:0 8px 30px rgba(0,0,0,0.3);font-family:'DM Sans',sans-serif;color:#efe8db}
+  .o22-top .t{flex:1;min-width:0}
+  .o22-top .e{font-size:10px;letter-spacing:0.22em;font-weight:600;color:#c9a24a}
+  .o22-top .n{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1;font-weight:600;color:#f6f0e4}
+  .o22-top button,.o22-vbtn{border:1px solid #4a4237;background:#2a251f;color:#efe8db;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer}
+  .o22-aside{display:none!important;position:fixed!important;z-index:29;top:calc(76px + env(safe-area-inset-top))!important;left:10px!important;right:10px!important;max-width:none!important;height:auto!important;max-height:calc(100% - 170px)!important;border-radius:12px;background:rgba(31,27,23,0.97)!important;box-shadow:0 8px 30px rgba(0,0,0,0.35);padding:16px!important;box-sizing:border-box}
+  body.o22-menu .o22-aside{display:flex!important}
+  .o22-aside > div:first-child{display:none!important}
+  .o22-views{display:none!important}
+  body.o22-vopen .o22-views{display:flex!important;flex-direction:column;align-items:stretch;left:10px!important;right:10px!important;transform:none!important;bottom:calc(70px + env(safe-area-inset-bottom))!important;border-radius:18px!important}
+  body.o22-vopen .o22-views > span{display:none!important}
+  body.o22-vopen .o22-views button,body.o22-vopen .o22-views a{text-align:center!important;padding:11px 16px!important;font-size:14px!important}
+  .o22-vbtn{display:block;position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));background:#efe8db;color:#1f1b17;border:none;padding:11px 20px;font-size:14px}
+}
+</style>
 </head>
 <body>
 <template id="tpl">
 <div style="display:flex;flex-wrap:wrap;min-height:100vh;width:100%;background:#1f1b17;font-family:'DM Sans',sans-serif;color:#efe8db">
-  <aside style="flex:1 1 300px;max-width:360px;box-sizing:border-box;padding:30px 26px 26px;display:flex;flex-direction:column;gap:26px;height:100vh;overflow-y:auto">
+  <aside class="o22-aside" style="flex:1 1 300px;max-width:360px;box-sizing:border-box;padding:30px 26px 26px;display:flex;flex-direction:column;gap:26px;height:100vh;overflow-y:auto">
     <div style="display:flex;flex-direction:column;gap:8px">
       <div style="font-size:11px;letter-spacing:0.22em;font-weight:600;color:#c9a24a">ILIOUPOLI · ATHENS</div>
       <div style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1;font-weight:600;color:#f6f0e4">Oitis 22</div>
@@ -32,7 +53,7 @@ a:hover{color:#e2c27a}
       </div>
       <div style="display:flex;flex-direction:column;gap:4px">
         <sc-for list="{{ levels }}" as="lv" hint-placeholder-count="3">
-          <button onClick="{{ lv.onClick }}" style="display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:6px;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;border:1px solid {{ lv.border }};background:{{ lv.bg }};color:{{ lv.fg }}">
+          <button class="o22-lv" onClick="{{ lv.onClick }}" style="display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:6px;cursor:pointer;text-align:left;font-family:'DM Sans',sans-serif;border:1px solid {{ lv.border }};background:{{ lv.bg }};color:{{ lv.fg }}">
             <span style="width:8px;height:8px;border-radius:50%;flex-shrink:0;background:{{ lv.dot }}"></span>
             <span style="flex:1;font-size:14px;font-weight:500">{{ lv.name }}</span>
             <span style="font-size:12px;font-variant-numeric:tabular-nums;color:{{ lv.sub }}">{{ lv.el }}</span>
@@ -58,7 +79,7 @@ a:hover{color:#e2c27a}
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><div style="font-size:11px;letter-spacing:0.18em;font-weight:600;color:#8d8372">RESIDENCES</div><div style="font-size:11px;color:#6f665a">{{ availNote }}</div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px">
         <sc-for list="{{ units }}" as="u" hint-placeholder-count="8">
-          <button onClick="{{ u.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid {{ u.border }};background:{{ u.bg }};color:{{ u.fg }}">
+          <button class="o22-unit" onClick="{{ u.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border-radius:6px;cursor:pointer;font-family:'DM Sans',sans-serif;border:1px solid {{ u.border }};background:{{ u.bg }};color:{{ u.fg }}">
             <span style="font-size:15px;font-weight:600">{{ u.label }}</span>
             <span style="font-size:12px;color:{{ u.sub }}">{{ u.int }} m² · {{ u.shown }}</span>
           </button>
@@ -87,11 +108,11 @@ a:hover{color:#e2c27a}
     <div style="margin-top:auto;font-size:11px;line-height:1.5;color:#6f665a">Walls, doors, windows and furniture placed from the R TECO plans; raised ground floor, street levels and neighbours from Street View and satellite imagery. Finishes follow the Oitis 22 presentation renders.</div>
   </aside>
 
-  <main style="flex:999 1 480px;position:relative;min-height:520px;height:100vh;background:#c9d6e2;overflow:hidden">
+  <main class="o22-main" style="flex:999 1 480px;position:relative;min-height:520px;height:100vh;background:#c9d6e2;overflow:hidden">
     <div ref="{{ hostRef }}" style="position:absolute;inset:0"></div>
     <div ref="{{ labelRef }}" style="position:absolute;inset:0;pointer-events:none;overflow:hidden"></div>
 
-    <div style="position:absolute;top:20px;left:22px;right:22px;display:flex;flex-direction:column;gap:4px;pointer-events:none">
+    <div class="o22-caption" style="position:absolute;top:20px;left:22px;right:22px;display:flex;flex-direction:column;gap:4px;pointer-events:none">
       <div style="font-size:11px;letter-spacing:0.2em;font-weight:600;color:#7a6a4f">{{ captionTop }}</div>
       <div style="font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;color:#1f1b17">{{ captionMain }}</div>
     </div>
@@ -103,7 +124,7 @@ a:hover{color:#e2c27a}
       <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-size:13px;line-height:1.5;color:#5c4f3a">The 3D model couldn't load here. Try reloading the page.</div>
     </sc-if>
 
-    <div style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:#1f1b17;box-shadow:0 6px 24px rgba(31,27,23,0.25)">
+    <div class="o22-views" style="position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:999px;background:#1f1b17;box-shadow:0 6px 24px rgba(31,27,23,0.25)">
       <sc-for list="{{ views }}" as="v" hint-placeholder-count="3">
         <button onClick="{{ v.onClick }}" style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:9px 16px;border:none;border-radius:999px;cursor:pointer;white-space:nowrap;background:{{ v.bg }};color:{{ v.fg }}">{{ v.name }}</button>
       </sc-for>
@@ -115,6 +136,22 @@ a:hover{color:#e2c27a}
 </div>
 </template>
 <div id="app"></div>
+<div class="o22-top"><div class="t"><div class="e">ILIOUPOLI · ATHENS</div><div class="n">Oitis 22</div></div><button type="button" id="o22MenuBtn" aria-expanded="false">Menu</button></div>
+<button type="button" class="o22-vbtn" id="o22ViewsBtn" aria-expanded="false">Views</button>
+<script>
+(function(){
+  var B=document.body, mb=document.getElementById('o22MenuBtn'), vb=document.getElementById('o22ViewsBtn');
+  var phone=function(){return window.matchMedia('(max-width: 760px)').matches;};
+  function menu(o){B.classList.toggle('o22-menu',o);mb.textContent=o?'Close':'Menu';mb.setAttribute('aria-expanded',String(o)); if(o) views(false);}
+  function views(o){B.classList.toggle('o22-vopen',o);vb.textContent=o?'Close':'Views';vb.setAttribute('aria-expanded',String(o)); if(o) menu(false);}
+  mb.onclick=function(){menu(!B.classList.contains('o22-menu'));};
+  vb.onclick=function(){views(!B.classList.contains('o22-vopen'));};
+  // on phones, picking a residence or a level closes the menu so the model is visible; picking a view closes the view list
+  document.addEventListener('click',function(e){ if(!phone()) return; var t=e.target;
+    if(t.closest&&t.closest('.o22-unit, .o22-lv')) setTimeout(function(){menu(false);},120);
+    else if(t.closest&&t.closest('.o22-views button, .o22-views a')) setTimeout(function(){views(false);},120); }, true);
+})();
+</script>
 
 <script>
 // Minimal runtime for the Oitis 22 viewer component (template + state).
@@ -275,6 +312,7 @@ class Component extends DCLogic {
     const ctr = new OrbitControls(cam, r.domElement);
     ctr.enableDamping = true; ctr.maxPolarAngle = Math.PI * 0.495; ctr.minDistance = 3; ctr.maxDistance = 160;
     this.ctr = ctr;
+    ctr.addEventListener('start', () => { this.tw = null; }); // the user takes over: stop any camera glide
 
     this.hemi = new T.HemisphereLight(0xfff6ea, 0x8a8070, 0.5); scene.add(this.hemi);
     const sun = new T.DirectionalLight(0xffffff, 2.2);
