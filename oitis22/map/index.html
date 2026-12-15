@@ -51,7 +51,6 @@
   <div>
     <div class="sec">LEVELS</div>
     <div class="list" id="levels"></div>
-    <p style="margin-top:8px;font-size:11px;color:#8d8372">Google's map still shows today's building, so the cut floors are partly hidden. Open the detailed 3D model for interiors.</p>
   </div>
   <div>
     <div class="sec">SHOW</div>
@@ -76,10 +75,12 @@
   const q = new URLSearchParams(location.hash.slice(1));
   const num = (k, d) => (q.has(k) && isFinite(+q.get(k)) ? +q.get(k) : d);
   // Placement of the model on the real site (tuned against Google's 3D buildings)
-  const SITE = { lat: num('lat', 37.948203), lng: num('lng', 23.753878) };
-  const HEADING = num('h', 86);
-  const SCALE = num('s', 1.06);      // a touch larger than 1 so the renovated building covers Google's current one
-  const GROUND = 183.5;              // ground level above sea at the site (m); camera altitudes are absolute
+  const SITE = { lat: num('lat', 37.9481985), lng: num('lng', 23.7538694) };
+  const HEADING = num('h', 86.69);   // fitted to the real building's corners
+  const SCALE = num('s', 1);         // true plan dimensions (the old building is removed below)
+  const GROUND = 176;                // street level at the site in Google's altitude datum (m); camera altitudes are absolute
+  // Footprint of today's building, measured on Google's 3D map; flattened so only the renovated building shows
+  const OLD_BUILDING = '37.9482777,23.7537671,400 37.9482837,23.7539369,400 37.9482302,23.7540043,400 37.9480945,23.7538392,400 37.9481208,23.7537821,400';
   const status = document.getElementById('status');
   const say = (t) => { status.textContent = t; status.style.display = t ? 'block' : 'none'; };
   window.gm_authFailure = () => say('Google rejected the map key from this page (' + location.origin + ').');
@@ -111,9 +112,10 @@
   fetch('../availability.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j) drawUnits(j.units, j.updated); }).catch(() => {});
 
   // ---------- map ----------
-  let map, models = [];
+  let map, models = [], flattener = null;
   function apply() {
     drawPanel();
+    if (flattener) { if (state.building && !flattener.isConnected) map.append(flattener); if (!state.building && flattener.isConnected) flattener.remove(); }
     models.forEach(m => { const show = state.building && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture);
       if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
   }
@@ -134,13 +136,14 @@
     try {
       const { Map3DElement, Model3DElement } = await google.maps.importLibrary('maps3d');
       const VIEWS = {
-        aerial: { center: { ...SITE, altitude: GROUND + 8 }, range: 170, tilt: 60, heading: 50 },
-        corner: { center: { ...SITE, altitude: GROUND + 6 }, range: 70, tilt: 72, heading: 45 },
-        sea: (() => { const c = dest(232, 400); return { center: { ...c, altitude: GROUND + 3 }, range: 401, tilt: 88.6, heading: 232 }; })(),
-        hymettus: (() => { const c = dest(95, 400); return { center: { ...c, altitude: GROUND + 25 }, range: 400, tilt: 86, heading: 95 }; })()
+        aerial: { center: { ...SITE, altitude: GROUND + 6 }, range: 110, tilt: 58, heading: 20 },
+        corner: { center: { ...SITE, altitude: GROUND + 6 }, range: 70, tilt: 72, heading: 30 },
+        sea: (() => { const c = dest(232, 400); return { center: { ...c, altitude: GROUND + 10.5 }, range: 401, tilt: 88.6, heading: 232 }; })(),
+        hymettus: (() => { const c = dest(95, 400); return { center: { ...c, altitude: GROUND + 32.5 }, range: 400, tilt: 86, heading: 95 }; })()
       };
       map = new Map3DElement({ ...VIEWS.aerial, mode: 'SATELLITE', defaultUIHidden: false });
       document.getElementById('map').appendChild(map);
+      flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
       for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
         models.push({ lvl, kind, el: new Model3DElement({
           src: new URL('../oitis22-l' + lvl + '-' + kind + '-v4.glb', location.href).href,
