@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Oitis 22 — Real location in Google 3D · Morcos Investments</title>
 <meta name="description" content="Oitis 22, Ilioupoli: the renovated building placed on its real corner in Google's photorealistic 3D Athens, with the view to the sea.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -60,7 +60,7 @@
   .viewsBtn { display: none; }
 
   /* ---------- roof (first-person) mode ---------- */
-  #look { position: absolute; inset: 0; z-index: 2; display: none; cursor: grab; touch-action: none; }
+  #look { position: absolute; inset: 0; z-index: 2; display: none; cursor: grab; touch-action: none; outline: none; }
   #look.on { display: block; }
   #look:active { cursor: grabbing; }
   .roofbar { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 999px; background: rgba(31,27,23,0.92); font-size: 13px; color: #efe8db; box-shadow: 0 6px 24px rgba(0,0,0,0.35); white-space: nowrap; }
@@ -95,7 +95,7 @@
 </head>
 <body>
 <div id="map" aria-label="Photorealistic 3D map of Oitis 22 and its surroundings"></div>
-<div id="look" aria-label="Drag to look around from the roof terrace"></div>
+<div id="look" tabindex="0" aria-label="3D view. Drag to turn around the building, pinch or scroll to zoom. Arrow keys also turn."></div>
 <div id="status">Loading the real 3D setting…</div>
 
 <div class="panel" id="panel">
@@ -107,7 +107,7 @@
     <button type="button" class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="pbody">Menu</button>
   </div>
   <div class="pbody" id="pbody">
-    <p>The renovated building on its real corner of Oitis and Armatolon, in Google's photorealistic 3D Athens. Drag to move, use two fingers or right-drag to turn.</p>
+    <p>The renovated building on its real corner of Oitis and Armatolon, in Google's photorealistic 3D Athens. Drag to turn around the building, pinch or scroll to zoom.</p>
     <a class="cta" href="../">Open the detailed 3D model</a>
     <div id="cardBox"></div>
     <div>
@@ -130,7 +130,7 @@
 
 <div class="chip" id="chip"><span class="t" id="chipText"></span><button type="button" id="chipMore">Details</button><button type="button" id="chipClear" aria-label="Clear selection">✕</button></div>
 
-<div class="roofbar" id="roofbar"><span>Drag to look around</span><button type="button" id="roofExit">Exit roof view</button></div>
+<div class="roofbar" id="roofbar"><span>On the roof terrace · drag to look around</span><button type="button" id="roofExit">Exit roof view</button></div>
 
 <div class="views" id="views" role="group" aria-label="Camera views">
   <div class="opts" id="viewOpts">
@@ -195,8 +195,8 @@
     b.children[1].textContent = name; b.children[2].textContent = sub; b.onclick = onClick; return b;
   }
   function drawPanel() {
-    $('levels').replaceChildren(...LV.map(l => rowBtn('row lv', state.cut === l.k, l.name, l.sub, () => { state.cut = l.k; state.building = true; if (state.sel && UNITS.find(u => u.id === state.sel).lvl !== l.k) state.sel = null; apply(); })));
-    $('toggles').replaceChildren(...TG.map(t => rowBtn('row', state[t.k], t.name, state[t.k] ? 'On' : 'Off', () => { state[t.k] = !state[t.k]; if (t.k === 'building' && !state.building) state.sel = null; apply(); })));
+    $('levels').replaceChildren(...LV.map(l => rowBtn('row lv', state.cut === l.k, l.name, l.sub, () => { state.cut = l.k; state.building = true; if (state.sel && UNITS.find(u => u.id === state.sel).lvl !== l.k) { state.sel = null; focus = { ...BUILDING_FOCUS }; } apply(); })));
+    $('toggles').replaceChildren(...TG.map(t => rowBtn('row', state[t.k], t.name, state[t.k] ? 'On' : 'Off', () => { state[t.k] = !state[t.k]; if (t.k === 'building' && !state.building) { state.sel = null; focus = { ...BUILDING_FOCUS }; } apply(); })));
     $('units').replaceChildren(...UNITS.map(u0 => { const u = unitInfo(u0);
       const b = document.createElement('button'); b.type = 'button'; b.className = 'unit' + (u.status !== 'Available' ? ' muted' : ''); b.setAttribute('aria-pressed', String(state.sel === u.id));
       b.innerHTML = '<b></b><span></span>'; b.children[0].textContent = u.label || u.id; b.children[1].textContent = u.int + ' m² · ' + (u.status === 'Available' ? u.price : u.status);
@@ -231,11 +231,15 @@
   drawPanel();
 
   // ---------------- map ----------------
-  let map, M3D, models = [], flattener = null, polys = [], orbiting = false, roofMode = null;
+  let map, models = [], flattener = null, polys = [], roofMode = null, auto = null;
   const lib = {};
+  // The camera always turns around a focus point: the building (or the selected residence).
+  const BUILDING_FOCUS = { ...SITE, altitude: GROUND + 5 };
+  let focus = { ...BUILDING_FOCUS };
+  const LIM = { tiltMin: 15, tiltMax: 80, rangeMin: 22, rangeMax: 650 };
   const VIEWS = {
-    aerial: { center: { ...SITE, altitude: GROUND }, range: 120, tilt: 55, heading: 25 },
-    corner: { center: { ...SITE, altitude: GROUND }, range: 65, tilt: 68, heading: 40 }
+    aerial: () => ({ center: { ...BUILDING_FOCUS }, range: 120, tilt: 55, heading: 25 }),
+    corner: () => ({ center: { ...BUILDING_FOCUS }, range: 62, tilt: 70, heading: 40 })
   };
 
   function apply() {
@@ -247,11 +251,10 @@
     drawUnitShapes();
   }
 
-  // Apartment outlines: clickable outlines for the floor that is cut open; the selected one is filled gold.
+  // Apartment outlines on the floor that is cut open; the selected residence is filled gold and labelled.
   function drawUnitShapes() {
     polys.forEach(p => p.remove()); polys = [];
-    const Poly = lib.Polygon3DInteractiveElement || lib.Polygon3DElement;
-    if (!map || !SHAPES || !Poly || !state.building) return;
+    if (!map || !SHAPES || !lib.Polygon3DElement || !state.building) return;
     const set = SHAPES[state.fit ? 'fit' : 'plans'];
     UNITS.forEach(u => {
       const g = set[u.id]; if (!g) return;
@@ -259,9 +262,8 @@
       if (!selected && !onLevel) return;
       const alt = g.floor + (selected ? 0.3 : 0.15);
       const mk = (pts, fill, stroke) => {
-        const el = new Poly({ path: pts.map(p => ({ lat: p[0], lng: p[1], altitude: alt })), altitudeMode: 'RELATIVE_TO_GROUND',
+        const el = new lib.Polygon3DElement({ path: pts.map(p => ({ lat: p[0], lng: p[1], altitude: alt })), altitudeMode: 'RELATIVE_TO_GROUND',
           fillColor: fill, strokeColor: stroke, strokeWidth: selected ? 6 : 2, drawsOccludedSegments: selected });
-        el.addEventListener('gmp-click', () => select(state.sel === u.id ? null : u.id));
         map.append(el); polys.push(el);
       };
       mk(g.path, selected ? 'rgba(255,196,64,0.72)' : 'rgba(201,162,74,0.12)', selected ? '#ffcf4a' : 'rgba(201,162,74,0.9)');
@@ -271,8 +273,24 @@
   }
 
   // ---------------- camera ----------------
-  function stopCamera() { if (map && map.stopCameraAnimation) map.stopCameraAnimation(); orbiting = false; }
-  function flyTo(cam, ms = 1800) { stopCamera(); exitRoof(false); map.flyCameraTo({ endCamera: cam, durationMillis: ms }); }
+  const ctl = $('look');
+  const D2R = Math.PI / 180;
+  function stopAll() { if (auto) { cancelAnimationFrame(auto); auto = null; } if (map && map.stopCameraAnimation) map.stopCameraAnimation(); }
+  function flyTo(cam, ms = 1700) { stopAll(); exitRoof(false); map.flyCameraTo({ endCamera: cam, durationMillis: ms }); }
+  // Orbit parameters about the focus point that keep the camera exactly where it is now (no jump when a gesture starts).
+  function orbitFromCamera() {
+    const p = map.cameraPosition;
+    if (!p) return { heading: map.heading || 0, tilt: map.tilt || 55, range: map.range || 120 };
+    const kx = 111320 * Math.cos(focus.lat * D2R), ky = 110574;
+    const E = (focus.lng - p.lng) * kx, N = (focus.lat - p.lat) * ky, U = focus.altitude - p.altitude, hz = Math.hypot(E, N);
+    return { heading: (Math.atan2(E, N) / D2R + 360) % 360, tilt: Math.atan2(hz, -U) / D2R, range: Math.hypot(hz, U) };
+  }
+  function setOrbit(o) {
+    o.tilt = Math.max(LIM.tiltMin, Math.min(LIM.tiltMax, o.tilt));
+    o.range = Math.max(LIM.rangeMin, Math.min(LIM.rangeMax, o.range));
+    o.heading = ((o.heading % 360) + 360) % 360;
+    map.center = { ...focus }; map.range = o.range; map.heading = o.heading; map.tilt = o.tilt;
+  }
   function setViewButtons(v) {
     state.view = v;
     document.querySelectorAll('#viewOpts .v').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v)));
@@ -281,51 +299,94 @@
   }
   function goView(v) {
     setViewButtons(v); $('views').classList.remove('open'); $('viewsBtn').setAttribute('aria-expanded', 'false');
-    if (v === 'orbit') { flyTo(VIEWS.aerial, 1200); setTimeout(() => { orbiting = true; map.flyCameraAround({ camera: VIEWS.aerial, durationMillis: 50000, repeatCount: 1 }); }, 1300); return; }
     if (v === 'sea' || v === 'hymettus') { enterRoof(v); return; }
-    flyTo(VIEWS[v]);
+    if (state.sel) { state.sel = null; state.cut = 2; apply(); }
+    focus = { ...BUILDING_FOCUS };
+    if (v === 'orbit') {
+      flyTo(VIEWS.aerial(), 1200);
+      const once = () => { map.removeEventListener('gmp-animationend', once); if (state.view === 'orbit') startAuto(); };
+      map.addEventListener('gmp-animationend', once);
+      return;
+    }
+    flyTo(VIEWS[v]());
+  }
+  function startAuto() {
+    const o = orbitFromCamera(); let last = performance.now();
+    const step = (t) => { o.heading += (t - last) * 0.006; last = t; setOrbit(o); auto = requestAnimationFrame(step); };
+    auto = requestAnimationFrame(step);
   }
 
-  // Roof terrace mode: the camera stands at eye height on the roof terrace; dragging turns the view in place.
-  const look = $('look');
-  function roofFov() { const aspect = innerWidth / Math.max(1, innerHeight); return Math.max(40, Math.min(80, 2 * Math.atan(Math.tan(32 * Math.PI / 180) / aspect) * 180 / Math.PI)); }
-  // Point the camera from a fixed eye position: the orbit centre is placed 20 m ahead along the line of sight,
-  // so Google's camera (centre + range + heading + tilt) lands exactly on the eye point.
-  function destPoint(lat, lng, bearing, dist) { const R = 6378137, br = bearing * Math.PI / 180, la = lat * Math.PI / 180, lo = lng * Math.PI / 180, dr = dist / R;
+  // Roof terrace mode: the camera stands at eye height on the roof terrace and turns in place.
+  function destPoint(lat, lng, bearing, dist) { const R = 6378137, br = bearing * D2R, la = lat * D2R, lo = lng * D2R, dr = dist / R;
     const la2 = Math.asin(Math.sin(la) * Math.cos(dr) + Math.cos(la) * Math.sin(dr) * Math.cos(br));
     const lo2 = lo + Math.atan2(Math.sin(br) * Math.sin(dr) * Math.cos(la), Math.cos(dr) - Math.sin(la) * Math.sin(la2));
-    return { lat: la2 * 180 / Math.PI, lng: lo2 * 180 / Math.PI }; }
-  function placeRoofCamera() {
-    const d = 20, t = roofMode.tilt * Math.PI / 180, c = destPoint(roofMode.lat, roofMode.lng, roofMode.heading, d * Math.sin(t));
+    return { lat: la2 / D2R, lng: lo2 / D2R }; }
+  function roofFov() { const aspect = innerWidth / Math.max(1, innerHeight); return Math.max(40, Math.min(80, 2 * Math.atan(Math.tan(32 * D2R) / aspect) / D2R)); }
+  function placeRoofCamera() {   // centre 20 m ahead on the line of sight, so the camera sits exactly on the eye point
+    const d = 20, t = roofMode.tilt * D2R, c = destPoint(roofMode.lat, roofMode.lng, roofMode.heading, d * Math.sin(t));
     map.heading = roofMode.heading; map.tilt = roofMode.tilt; map.range = d;
     map.center = { lat: c.lat, lng: c.lng, altitude: ROOF_EYE - d * Math.cos(t) };
   }
   function enterRoof(v) {
-    stopCamera();
+    stopAll();
     const s = ROOF_SPOTS[v];
     roofMode = { lat: s.lat, lng: s.lng, heading: s.heading, tilt: 88 };
-    if (state.cut !== 2) { state.cut = 2; state.sel = null; apply(); }
+    if (state.cut !== 2 || state.sel) { state.cut = 2; state.sel = null; apply(); }
     map.maxTilt = 90; map.fov = roofFov();
     placeRoofCamera();
-    look.classList.add('on'); $('roofbar').classList.add('on');
+    $('roofbar').classList.add('on');
   }
   function exitRoof(toAerial) {
     if (!roofMode) return;
-    roofMode = null; look.classList.remove('on'); $('roofbar').classList.remove('on');
+    roofMode = null; $('roofbar').classList.remove('on');
     map.fov = 35; map.maxTilt = LIMITS.maxTilt;
-    if (toAerial) { setViewButtons('aerial'); map.flyCameraTo({ endCamera: VIEWS.aerial, durationMillis: 1600 }); }
+    if (toAerial) { setViewButtons('aerial'); focus = { ...BUILDING_FOCUS }; map.flyCameraTo({ endCamera: VIEWS.aerial(), durationMillis: 1500 }); }
   }
   $('roofExit').onclick = () => exitRoof(true);
-  { let drag = null;
-    look.addEventListener('pointerdown', (e) => { if (!roofMode) return; drag = { x: e.clientX, y: e.clientY, h: roofMode.heading, t: roofMode.tilt }; look.setPointerCapture(e.pointerId); });
-    look.addEventListener('pointermove', (e) => { if (!drag || !roofMode) return;
-      const k = 70 / Math.max(320, innerWidth);
-      roofMode.heading = (drag.h - (e.clientX - drag.x) * k * 1.6 + 360) % 360;
-      roofMode.tilt = Math.max(60, Math.min(90, drag.t - (e.clientY - drag.y) * k));
-      placeRoofCamera(); });
-    const end = () => { drag = null; };
-    look.addEventListener('pointerup', end); look.addEventListener('pointercancel', end);
-    look.addEventListener('wheel', (e) => { if (!roofMode) return; e.preventDefault(); map.fov = Math.max(25, Math.min(80, map.fov + Math.sign(e.deltaY) * 4)); placeRoofCamera(); }, { passive: false });
+
+  // One set of gestures for mouse, trackpad and touch:
+  //   drag = turn around the building (or look around on the roof) · pinch / scroll = zoom · two-finger twist = turn
+  { const ptrs = new Map(); let g0 = null, raf = 0, pending = null;
+    const commit = () => { raf = 0; if (!pending) return; if (roofMode) placeRoofCamera(); else setOrbit(pending); pending = null; };
+    const queue = (o) => { pending = o; if (!raf) raf = requestAnimationFrame(commit); };
+    const snapshot = () => { const pts = [...ptrs.values()];
+      const base = roofMode ? { heading: roofMode.heading, tilt: roofMode.tilt } : (pending ? { ...pending } : orbitFromCamera());
+      const g = { ...base, pts: pts.map(p => ({ ...p })), fov: map.fov };
+      if (pts.length >= 2) { g.d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y); g.a = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x); g.my = (pts[0].y + pts[1].y) / 2; }
+      return g; };
+    ctl.addEventListener('pointerdown', (e) => {
+      if (!map) return; stopAll(); if (!roofMode && state.view !== 'custom') setViewButtons('custom');
+      ctl.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); g0 = snapshot(); });
+    ctl.addEventListener('pointermove', (e) => {
+      if (!ptrs.has(e.pointerId) || !g0) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pts = [...ptrs.values()], k = 180 / Math.max(360, innerWidth);
+      if (roofMode) {
+        if (pts.length === 1) { roofMode.heading = (g0.heading - (pts[0].x - g0.pts[0].x) * k * 0.9 + 360) % 360; roofMode.tilt = Math.max(60, Math.min(90, g0.tilt - (pts[0].y - g0.pts[0].y) * k * 0.6)); }
+        else if (pts.length >= 2 && g0.d) { const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y); map.fov = Math.max(25, Math.min(80, g0.fov * g0.d / Math.max(1, d))); }
+        queue({});
+        return;
+      }
+      if (pts.length === 1) queue({ heading: g0.heading - (pts[0].x - g0.pts[0].x) * k, tilt: g0.tilt - (pts[0].y - g0.pts[0].y) * k * 0.6, range: g0.range });
+      else if (pts.length >= 2 && g0.d) {
+        const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), a = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x), my = (pts[0].y + pts[1].y) / 2;
+        queue({ heading: g0.heading - (a - g0.a) / D2R, tilt: g0.tilt - (my - g0.my) * k * 0.6, range: g0.range * g0.d / Math.max(1, d) });
+      }
+    });
+    const up = (e) => { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); g0 = ptrs.size ? snapshot() : null; };
+    ctl.addEventListener('pointerup', up); ctl.addEventListener('pointercancel', up);
+    ctl.addEventListener('wheel', (e) => {
+      if (!map) return; e.preventDefault(); stopAll();
+      if (roofMode) { map.fov = Math.max(25, Math.min(80, map.fov * Math.exp(e.deltaY * 0.002))); placeRoofCamera(); return; }
+      if (state.view !== 'custom') setViewButtons('custom');
+      const o = pending ? { ...pending } : orbitFromCamera(); o.range *= Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); queue(o);
+    }, { passive: false });
+    ctl.addEventListener('keydown', (e) => {
+      if (!map) return; const o = roofMode ? null : orbitFromCamera(); let used = true;
+      if (roofMode) { if (e.key === 'ArrowLeft') roofMode.heading -= 5; else if (e.key === 'ArrowRight') roofMode.heading += 5; else if (e.key === 'ArrowUp') roofMode.tilt = Math.min(90, roofMode.tilt + 2); else if (e.key === 'ArrowDown') roofMode.tilt = Math.max(60, roofMode.tilt - 2); else used = false; if (used) { stopAll(); queue({}); } }
+      else { if (e.key === 'ArrowLeft') o.heading -= 6; else if (e.key === 'ArrowRight') o.heading += 6; else if (e.key === 'ArrowUp') o.tilt += 4; else if (e.key === 'ArrowDown') o.tilt -= 4; else if (e.key === '+' || e.key === '=') o.range /= 1.2; else if (e.key === '-') o.range *= 1.2; else used = false; if (used) { stopAll(); queue(o); } }
+      if (used) e.preventDefault();
+    });
+    ['gesturestart', 'gesturechange'].forEach(ev => ctl.addEventListener(ev, (e) => e.preventDefault()));
   }
 
   // Selecting a residence: cut the building open at its floor, outline it in gold and frame it from its street side.
@@ -336,8 +397,11 @@
       state.building = true; state.cut = u.lvl;
       if (isPhone()) setMenu(false);
       const g = SHAPES && SHAPES[state.fit ? 'fit' : 'plans'][id];
-      if (map && g) { setViewButtons('custom'); flyTo({ center: { lat: g.center[0], lng: g.center[1], altitude: GROUND + g.floor }, range: 42, tilt: 52, heading: g.heading }, 1600); }
-    } else if (state.cut !== 2) { state.cut = 2; }
+      if (map && g) { setViewButtons('custom'); focus = { lat: g.center[0], lng: g.center[1], altitude: GROUND + g.floor + 1.2 }; flyTo({ center: { ...focus }, range: 42, tilt: 52, heading: g.heading }, 1500); }
+    } else {
+      state.cut = 2;
+      if (map) { focus = { ...BUILDING_FOCUS }; setViewButtons('aerial'); flyTo(VIEWS.aerial(), 1500); }
+    }
     apply();
   }
 
@@ -354,8 +418,7 @@
     try {
       const m3 = await google.maps.importLibrary('maps3d');
       Object.assign(lib, m3);
-      M3D = m3;
-      map = new m3.Map3DElement({ ...VIEWS.aerial, mode: 'SATELLITE', defaultUIHidden: false, ...LIMITS });
+      map = new m3.Map3DElement({ ...VIEWS.aerial(), mode: 'SATELLITE', defaultUIHidden: true, ...LIMITS });
       $('map').appendChild(map);
       flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
       for (const set of ['fit', 'plans']) for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
@@ -366,10 +429,8 @@
           orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }) });
       }
       apply();
+      ctl.classList.add('on');
       say('');
-      // Any direct interaction stops a running orbit; the user is in control.
-      ['pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(ev => map.addEventListener(ev, () => { if (orbiting) stopCamera(); if (state.view !== 'custom' && !roofMode) setViewButtons('custom'); }, { passive: true }));
-      map.addEventListener('gmp-animationend', () => { orbiting = false; });
       document.querySelectorAll('#viewOpts .v').forEach(b => b.addEventListener('click', () => goView(b.dataset.v)));
       $('viewsBtn').onclick = () => { const o = !$('views').classList.contains('open'); $('views').classList.toggle('open', o); $('viewsBtn').setAttribute('aria-expanded', String(o)); };
     } catch (e) {
