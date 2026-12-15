@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oitis 22 — Real location in Google 3D · Morcos Investments</title>
+<meta name="description" content="Oitis 22, Ilioupoli: the renovated building placed on its real corner in Google's photorealistic 3D Athens, with the view to the sea.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #1f1b17; color: #efe8db; font-family: 'DM Sans', sans-serif; }
+  #map { position: absolute; inset: 0; }
+  .panel { position: absolute; top: 16px; left: 16px; width: 300px; max-height: calc(100% - 110px); overflow-y: auto; box-sizing: border-box; padding: 20px; border-radius: 10px; background: rgba(31, 27, 23, 0.92); backdrop-filter: blur(6px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 18px; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.22em; font-weight: 600; color: #c9a24a; }
+  h1 { margin: 6px 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 36px; line-height: 1; font-weight: 600; color: #f6f0e4; }
+  p { margin: 0; font-size: 13px; line-height: 1.5; color: #b3a894; }
+  .sec { font-size: 11px; letter-spacing: 0.18em; font-weight: 600; color: #8d8372; margin-bottom: 8px; }
+  .list { display: flex; flex-direction: column; gap: 4px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 6px; cursor: pointer; text-align: left; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; border: 1px solid #332d26; background: transparent; color: #8d8372; }
+  .row .dot { width: 8px; height: 8px; border-radius: 50%; background: #4a4237; flex-shrink: 0; }
+  .row .nm { flex: 1; }
+  .row[aria-pressed="true"] { background: #2f2922; color: #efe8db; border-color: #4a4237; }
+  .row[aria-pressed="true"] .dot { background: #c9a24a; }
+  .lv[aria-pressed="true"] { background: #c9a24a; color: #1f1b17; border-color: #c9a24a; }
+  .lv[aria-pressed="true"] .dot { background: #1f1b17; }
+  .units { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .unit { padding: 9px 11px; border-radius: 6px; background: #26211c; border: 1px solid #332d26; }
+  .unit b { display: block; font-size: 14px; color: #efe8db; }
+  .unit span { font-size: 12px; color: #a79c8b; }
+  .cta { display: block; text-align: center; padding: 11px 14px; border-radius: 999px; background: #c9a24a; color: #1f1b17; font-weight: 600; font-size: 13px; text-decoration: none; }
+  .links { font-size: 12px; }
+  .links a { color: #c9a24a; }
+  .views { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 999px; background: #1f1b17; box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+  .views button { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 9px 16px; border: none; border-radius: 999px; cursor: pointer; background: transparent; color: #efe8db; white-space: nowrap; }
+  .views button[aria-pressed="true"] { background: #efe8db; color: #1f1b17; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #c9a24a; outline-offset: 2px; }
+  #status { position: absolute; top: 16px; right: 16px; max-width: 320px; padding: 10px 14px; border-radius: 8px; background: rgba(31,27,23,0.9); font-size: 12px; line-height: 1.5; color: #cfc5b4; }
+  @media (max-width: 700px) { .panel { width: auto; right: 16px; max-height: 42%; } .units { display: none; } }
+</style>
+</head>
+<body>
+<div id="map" aria-label="Photorealistic 3D map of Oitis 22 and its surroundings"></div>
+<div id="status">Loading the real 3D setting…</div>
+<div class="panel">
+  <div>
+    <div class="eyebrow">ILIOUPOLI · ATHENS</div>
+    <h1>Oitis 22</h1>
+    <p>The renovated building on its real corner of Oitis and Armatolon, in Google's photorealistic 3D Athens. Drag to look around, scroll to zoom.</p>
+  </div>
+  <a class="cta" href="../">Open the detailed 3D model</a>
+  <div>
+    <div class="sec">LEVELS</div>
+    <div class="list" id="levels"></div>
+  </div>
+  <div>
+    <div class="sec">SHOW</div>
+    <div class="list" id="toggles"></div>
+  </div>
+  <div>
+    <div class="sec" id="availNote">RESIDENCES</div>
+    <div class="units" id="units"></div>
+  </div>
+  <div class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query=37.948205,23.753870" target="_blank" rel="noopener">Open in Google Maps</a> · <a href="/">Morcos Investments</a></div>
+</div>
+<div class="views" role="group" aria-label="Camera views">
+  <button type="button" data-v="aerial" aria-pressed="true">Aerial</button>
+  <button type="button" data-v="corner">Street corner</button>
+  <button type="button" data-v="sea">Roof terrace · sea view</button>
+  <button type="button" data-v="hymettus">Towards Hymettus</button>
+  <button type="button" data-v="orbit">Orbit</button>
+</div>
+<script>
+(function () {
+  const KEY = 'AIzaSyCiwW51jgBe-hRgPzfPznqNnLjhNYJP3vM';
+  const q = new URLSearchParams(location.hash.slice(1));
+  const num = (k, d) => (q.has(k) && isFinite(+q.get(k)) ? +q.get(k) : d);
+  // Placement of the model on the real site (tuned against Google's 3D buildings)
+  const SITE = { lat: num('lat', 37.948205), lng: num('lng', 23.753870) };
+  const HEADING = num('h', 96);
+  const SCALE = num('s', 1.06);      // a touch larger than 1 so the renovated building covers Google's current one
+  const GROUND = 183.5;              // ground level above sea at the site (m); camera altitudes are absolute
+  const status = document.getElementById('status');
+  const say = (t) => { status.textContent = t; status.style.display = t ? 'block' : 'none'; };
+  window.gm_authFailure = () => say('Google rejected the map key from this page (' + location.origin + ').');
+
+  // ---------- panel state ----------
+  const state = { cut: 2, building: true, furniture: true };
+  const LV = [{ k: 2, name: 'Full building', sub: 'roof terrace' }, { k: 1, name: 'First floor', sub: 'cut' }, { k: 0, name: 'Ground floor', sub: 'cut' }];
+  const TG = [{ k: 'building', name: 'Renovated building', alt: 'Off: see the site today' }, { k: 'furniture', name: 'Furniture' }];
+  const lvBox = document.getElementById('levels'), tgBox = document.getElementById('toggles');
+  function drawPanel() {
+    lvBox.replaceChildren(...LV.map(l => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row lv'; b.setAttribute('aria-pressed', String(state.cut === l.k));
+      b.innerHTML = '<span class="dot"></span><span class="nm"></span><span style="font-size:12px"></span>'; b.children[1].textContent = l.name; b.children[2].textContent = l.sub;
+      b.onclick = () => { state.cut = l.k; state.building = true; apply(); }; return b; }));
+    tgBox.replaceChildren(...TG.map(t => { const b = document.createElement('button'); b.type = 'button'; b.className = 'row'; b.setAttribute('aria-pressed', String(state[t.k]));
+      b.innerHTML = '<span class="dot"></span><span class="nm"></span><span style="font-size:12px"></span>'; b.children[1].textContent = t.name; b.children[2].textContent = state[t.k] ? 'On' : 'Off';
+      b.onclick = () => { state[t.k] = !state[t.k]; apply(); }; return b; }));
+  }
+  // ---------- availability (same file as the 3D model) ----------
+  const UNITS = [['G1', '45.10', '€275,000'], ['G2', '40.70', '€265,000'], ['G3', '40.60', '€265,000'], ['G4', '40.29', '€265,000'], ['A1', '45.10', '€295,000'], ['A2 duplex', '52.74', '€349,000', 'A2'], ['A3', '40.60', '€280,000'], ['A4', '40.29', '€280,000']];
+  function drawUnits(av, date) {
+    const box = document.getElementById('units');
+    box.replaceChildren(...UNITS.map(([label, m2, price, id]) => { const a = (av || {})[id || label] || {}; const st = a.status || 'Available';
+      const d = document.createElement('div'); d.className = 'unit'; d.innerHTML = '<b></b><span></span>';
+      d.children[0].textContent = label; d.children[1].textContent = m2 + ' m² · ' + (st === 'Available' ? (a.price || price) : st);
+      if (st !== 'Available') d.style.opacity = '0.6'; return d; }));
+    if (date) document.getElementById('availNote').textContent = 'RESIDENCES · UPDATED ' + date.toUpperCase();
+  }
+  drawUnits(null);
+  fetch('../availability.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j) drawUnits(j.units, j.updated); }).catch(() => {});
+
+  // ---------- map ----------
+  let map, models = [];
+  function apply() {
+    drawPanel();
+    models.forEach(m => { const show = state.building && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture);
+      if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
+  }
+  drawPanel();
+  function dest(b, d) { const R = 6378137, br = b * Math.PI / 180, la = SITE.lat * Math.PI / 180, lo = SITE.lng * Math.PI / 180, dr = d / R;
+    const la2 = Math.asin(Math.sin(la) * Math.cos(dr) + Math.cos(la) * Math.sin(dr) * Math.cos(br));
+    const lo2 = lo + Math.atan2(Math.sin(br) * Math.sin(dr) * Math.cos(la), Math.cos(dr) - Math.sin(la) * Math.sin(la2));
+    return { lat: la2 * 180 / Math.PI, lng: lo2 * 180 / Math.PI }; }
+
+  const s = document.createElement('script');
+  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + KEY + '&v=beta&libraries=maps3d&language=en';
+  s.async = true;
+  s.onerror = () => say('The Google Maps script could not load.');
+  s.onload = start;
+  document.head.appendChild(s);
+
+  async function start() {
+    try {
+      const { Map3DElement, Model3DElement } = await google.maps.importLibrary('maps3d');
+      const VIEWS = {
+        aerial: { center: { ...SITE, altitude: GROUND + 8 }, range: 170, tilt: 60, heading: 50 },
+        corner: { center: { ...SITE, altitude: GROUND + 6 }, range: 70, tilt: 72, heading: 45 },
+        sea: (() => { const c = dest(232, 400); return { center: { ...c, altitude: GROUND + 3 }, range: 401, tilt: 88.6, heading: 232 }; })(),
+        hymettus: (() => { const c = dest(95, 400); return { center: { ...c, altitude: GROUND + 25 }, range: 400, tilt: 86, heading: 95 }; })()
+      };
+      map = new Map3DElement({ ...VIEWS.aerial, mode: 'SATELLITE', defaultUIHidden: false });
+      document.getElementById('map').appendChild(map);
+      for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
+        models.push({ lvl, kind, el: new Model3DElement({
+          src: new URL('../oitis22-l' + lvl + '-' + kind + '.glb', location.href).href,
+          position: { ...SITE, altitude: 0 }, altitudeMode: 'RELATIVE_TO_GROUND',
+          orientation: { heading: HEADING, tilt: 270, roll: 0 }, scale: SCALE }) });
+      }
+      apply();
+      say('');
+      const btns = [...document.querySelectorAll('.views button')];
+      btns.forEach(b => b.addEventListener('click', () => {
+        btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+        const v = b.dataset.v;
+        if (v === 'orbit') { map.flyCameraAround({ camera: VIEWS.aerial, durationMillis: 40000, rounds: 1 }); return; }
+        map.flyCameraTo({ endCamera: VIEWS[v], durationMillis: 2200 });
+      }));
+    } catch (e) {
+      say('The 3D map could not start: ' + (e && e.message ? e.message : e));
+    }
+  }
+})();
+</script>
+</body>
+</html>
