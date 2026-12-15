@@ -75,8 +75,8 @@
   const q = new URLSearchParams(location.hash.slice(1));
   const num = (k, d) => (q.has(k) && isFinite(+q.get(k)) ? +q.get(k) : d);
   // Placement of the model on the real site (tuned against Google's 3D buildings)
-  const SITE = { lat: num('lat', 37.948205), lng: num('lng', 23.753870) };
-  const HEADING = num('h', 96);
+  const SITE = { lat: num('lat', 37.948203), lng: num('lng', 23.753878) };
+  const HEADING = num('h', 86);
   const SCALE = num('s', 1.06);      // a touch larger than 1 so the renovated building covers Google's current one
   const GROUND = 183.5;              // ground level above sea at the site (m); camera altitudes are absolute
   const status = document.getElementById('status');
