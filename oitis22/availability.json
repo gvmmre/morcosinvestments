@@ -7,11 +7,11 @@
       "price": "€275,000"
     },
     "G2": {
-      "status": "Available",
+      "status": "Reserved",
       "price": "€265,000"
     },
     "G3": {
-      "status": "Available",
+      "status": "Reserved",
       "price": "€265,000"
     },
     "G4": {
@@ -23,7 +23,7 @@
       "price": "€295,000"
     },
     "A2": {
-      "status": "Available",
+      "status": "Reserved",
       "price": "€349,000"
     },
     "A3": {
