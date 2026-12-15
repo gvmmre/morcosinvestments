@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Investor portal — Morcos Investments</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin:0; min-height:100%; background:#1f1b17; color:#efe8db; font-family:'DM Sans',sans-serif; }
+  main { min-height:100vh; display:grid; place-items:center; padding:24px; box-sizing:border-box; }
+  .box { width:100%; max-width:380px; background:#26211c; border:1px solid #3a332b; border-radius:14px; padding:32px 28px; }
+  .eyebrow { font-size:11px; letter-spacing:.22em; font-weight:600; color:#c9a24a; }
+  h1 { font-family:'Cormorant Garamond',serif; font-size:36px; font-weight:600; color:#f6f0e4; margin:8px 0 6px; }
+  p { color:#b3a894; font-size:14px; line-height:1.5; margin:0 0 20px; }
+  label { font-size:13px; color:#b3a894; display:block; margin-bottom:6px; }
+  input[type=password] { width:100%; box-sizing:border-box; padding:12px 14px; border-radius:8px; border:1px solid #3a332b; background:#1f1b17; color:#f6f0e4; font:inherit; font-size:15px; }
+  input[type=password]:focus { outline:none; border-color:#c9a24a; }
+  .row { display:flex; align-items:center; gap:8px; margin:14px 0 18px; font-size:13px; color:#b3a894; }
+  button { width:100%; padding:12px; border:0; border-radius:8px; background:#c9a24a; color:#1f1b17; font:inherit; font-weight:600; font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .err { color:#e08b7a; font-size:13px; min-height:18px; margin-top:12px; }
+  a { color:#c9a24a; }
+</style>
+</head>
+<body>
+<main>
+  <form class="box" id="f">
+    <div class="eyebrow">MORCOS INVESTMENTS</div>
+    <h1>Investor portal</h1>
+    <p>Confidential project information for our investors. Enter the password you received from Morcos Investments.</p>
+    <label for="pw">Password</label>
+    <input type="password" id="pw" autocomplete="current-password" required autofocus>
+    <div class="row"><input type="checkbox" id="rem"><label for="rem" style="margin:0">Remember on this device</label></div>
+    <button id="go" type="submit">Open portal</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</main>
+<script>
+const B = __BLOB__;
+const K = "mi-investor-key";
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function keyFrom(pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(B.s), iterations: B.n, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, true, ["decrypt"]);
+}
+async function open_(key) {
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(B.i) }, key, b64(B.c));
+  const html = new TextDecoder().decode(pt);
+  document.open(); document.write(html); document.close();
+}
+async function tryStored() {
+  let raw = null;
+  try { raw = localStorage.getItem(K) || sessionStorage.getItem(K); } catch (e) {}
+  if (!raw) return;
+  try { const key = await crypto.subtle.importKey("raw", b64(raw), "AES-GCM", true, ["decrypt"]); await open_(key); }
+  catch (e) { try { localStorage.removeItem(K); sessionStorage.removeItem(K); } catch (_) {} }
+}
+document.getElementById("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = document.getElementById("go"), err = document.getElementById("err");
+  btn.disabled = true; err.textContent = "";
+  try {
+    const key = await keyFrom(document.getElementById("pw").value);
+    const raw = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey("raw", key))));
+    await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(B.i) }, key, b64(B.c));
+    try { (document.getElementById("rem").checked ? localStorage : sessionStorage).setItem(K, raw); } catch (_) {}
+    await open_(key);
+  } catch (ex) { err.textContent = "That password is not correct."; btn.disabled = false; }
+});
+tryStored();
+</script>
+</body>
+</html>
