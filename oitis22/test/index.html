@@ -1,8 +1,0 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body,#m{margin:0;height:100%}</style></head><body><div id="m"></div>
-<script>
-const S={lat:37.948205,lng:23.75387};
-window.go=async function(files){const {Map3DElement,Model3DElement}=await google.maps.importLibrary('maps3d');
-const map=new Map3DElement({center:{...S,altitude:189},range:70,tilt:65,heading:45,mode:'SATELLITE'});document.getElementById('m').appendChild(map);
-files.forEach(([f,dy,alt])=>map.append(new Model3DElement({src:new URL(f,location.href).href,position:{lat:S.lat+dy,lng:S.lng,altitude:alt},altitudeMode:'RELATIVE_TO_GROUND',orientation:{heading:96,tilt:270,roll:0},scale:1})));}
-const s=document.createElement('script');s.src='https://maps.googleapis.com/maps/api/js?key=AIzaSyCiwW51jgBe-hRgPzfPznqNnLjhNYJP3vM&v=beta&libraries=maps3d';s.onload=()=>{const f=new URLSearchParams(location.search).get('f'); go(JSON.parse(decodeURIComponent(f)));};document.head.appendChild(s);
-</script></body></html>
