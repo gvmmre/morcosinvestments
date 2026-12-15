@@ -234,7 +234,7 @@
   let map, M3D, models = [], flattener = null, polys = [], orbiting = false, roofMode = null;
   const lib = {};
   const VIEWS = {
-    aerial: { center: { ...SITE, altitude: GROUND }, range: 150, tilt: 55, heading: 25 },
+    aerial: { center: { ...SITE, altitude: GROUND }, range: 120, tilt: 55, heading: 25 },
     corner: { center: { ...SITE, altitude: GROUND }, range: 65, tilt: 68, heading: 40 }
   };
 
@@ -257,15 +257,16 @@
       const g = set[u.id]; if (!g) return;
       const selected = state.sel === u.id, onLevel = state.cut === u.lvl;
       if (!selected && !onLevel) return;
-      const alt = g.floor + 0.12;
+      const alt = g.floor + (selected ? 0.3 : 0.15);
       const mk = (pts, fill, stroke) => {
         const el = new Poly({ path: pts.map(p => ({ lat: p[0], lng: p[1], altitude: alt })), altitudeMode: 'RELATIVE_TO_GROUND',
-          fillColor: fill, strokeColor: stroke, strokeWidth: selected ? 4 : 2, drawsOccludedSegments: selected });
+          fillColor: fill, strokeColor: stroke, strokeWidth: selected ? 6 : 2, drawsOccludedSegments: selected });
         el.addEventListener('gmp-click', () => select(state.sel === u.id ? null : u.id));
         map.append(el); polys.push(el);
       };
-      mk(g.path, selected ? 'rgba(201,162,74,0.55)' : 'rgba(201,162,74,0.10)', selected ? '#f2c75c' : 'rgba(201,162,74,0.85)');
-      if (g.balcony && selected) mk(g.balcony, 'rgba(201,162,74,0.35)', '#f2c75c');
+      mk(g.path, selected ? 'rgba(255,196,64,0.72)' : 'rgba(201,162,74,0.12)', selected ? '#ffcf4a' : 'rgba(201,162,74,0.9)');
+      if (g.balcony && selected) mk(g.balcony, 'rgba(255,196,64,0.45)', '#ffcf4a');
+      if (selected && lib.Marker3DElement) { const mk3 = new lib.Marker3DElement({ position: { lat: g.center[0], lng: g.center[1], altitude: g.floor + 3.4 }, altitudeMode: 'RELATIVE_TO_GROUND', label: u.label || u.id, drawsWhenOccluded: true }); map.append(mk3); polys.push(mk3); }
     });
   }
 
@@ -288,14 +289,24 @@
   // Roof terrace mode: the camera stands at eye height on the roof terrace; dragging turns the view in place.
   const look = $('look');
   function roofFov() { const aspect = innerWidth / Math.max(1, innerHeight); return Math.max(40, Math.min(80, 2 * Math.atan(Math.tan(32 * Math.PI / 180) / aspect) * 180 / Math.PI)); }
-  function placeRoofCamera() { map.cameraPosition = { lat: roofMode.lat, lng: roofMode.lng, altitude: ROOF_EYE }; }
+  // Point the camera from a fixed eye position: the orbit centre is placed 20 m ahead along the line of sight,
+  // so Google's camera (centre + range + heading + tilt) lands exactly on the eye point.
+  function destPoint(lat, lng, bearing, dist) { const R = 6378137, br = bearing * Math.PI / 180, la = lat * Math.PI / 180, lo = lng * Math.PI / 180, dr = dist / R;
+    const la2 = Math.asin(Math.sin(la) * Math.cos(dr) + Math.cos(la) * Math.sin(dr) * Math.cos(br));
+    const lo2 = lo + Math.atan2(Math.sin(br) * Math.sin(dr) * Math.cos(la), Math.cos(dr) - Math.sin(la) * Math.sin(la2));
+    return { lat: la2 * 180 / Math.PI, lng: lo2 * 180 / Math.PI }; }
+  function placeRoofCamera() {
+    const d = 20, t = roofMode.tilt * Math.PI / 180, c = destPoint(roofMode.lat, roofMode.lng, roofMode.heading, d * Math.sin(t));
+    map.heading = roofMode.heading; map.tilt = roofMode.tilt; map.range = d;
+    map.center = { lat: c.lat, lng: c.lng, altitude: ROOF_EYE - d * Math.cos(t) };
+  }
   function enterRoof(v) {
     stopCamera();
     const s = ROOF_SPOTS[v];
     roofMode = { lat: s.lat, lng: s.lng, heading: s.heading, tilt: 88 };
     if (state.cut !== 2) { state.cut = 2; state.sel = null; apply(); }
     map.maxTilt = 90; map.fov = roofFov();
-    map.heading = roofMode.heading; map.tilt = roofMode.tilt; placeRoofCamera();
+    placeRoofCamera();
     look.classList.add('on'); $('roofbar').classList.add('on');
   }
   function exitRoof(toAerial) {
@@ -311,7 +322,7 @@
       const k = 70 / Math.max(320, innerWidth);
       roofMode.heading = (drag.h - (e.clientX - drag.x) * k * 1.6 + 360) % 360;
       roofMode.tilt = Math.max(60, Math.min(90, drag.t - (e.clientY - drag.y) * k));
-      map.heading = roofMode.heading; map.tilt = roofMode.tilt; placeRoofCamera(); });
+      placeRoofCamera(); });
     const end = () => { drag = null; };
     look.addEventListener('pointerup', end); look.addEventListener('pointercancel', end);
     look.addEventListener('wheel', (e) => { if (!roofMode) return; e.preventDefault(); map.fov = Math.max(25, Math.min(80, map.fov + Math.sign(e.deltaY) * 4)); placeRoofCamera(); }, { passive: false });
