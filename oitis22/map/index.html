@@ -397,7 +397,7 @@
       state.building = true; state.cut = u.lvl;
       if (isPhone()) setMenu(false);
       const g = SHAPES && SHAPES[state.fit ? 'fit' : 'plans'][id];
-      if (map && g) { setViewButtons('custom'); focus = { lat: g.center[0], lng: g.center[1], altitude: GROUND + g.floor + 1.2 }; flyTo({ center: { ...focus }, range: 42, tilt: 52, heading: g.heading }, 1500); }
+      if (map && g) { setViewButtons('custom'); focus = { lat: g.center[0], lng: g.center[1], altitude: GROUND + g.floor + 1.2 }; flyTo({ center: { ...focus }, range: 56, tilt: 40, heading: 40 }, 1500); }   // from above the open street corner, looking into the opened floor
     } else {
       state.cut = 2;
       if (map) { focus = { ...BUILDING_FOCUS }; setViewButtons('aerial'); flyTo(VIEWS.aerial(), 1500); }
