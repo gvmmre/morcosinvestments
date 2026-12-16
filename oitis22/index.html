@@ -1056,10 +1056,18 @@ class Component extends DCLogic {
     this.targetY = this.base.map((b, i) => b + (explode ? i * 5.5 : 0));
     this.groups.forEach((g, i) => { g.visible = explode || i <= cut; if (snap) g.position.y = this.targetY[i]; });
   }
+  // The selected residence keeps its real floor finish, warmed with a gold tint (a flat gold hid the finishes up close).
+  selFor(base) {
+    if (!base || !base.isMaterial) return this.selMat;
+    this._selC = this._selC || new Map();
+    let m = this._selC.get(base);
+    if (!m) { m = base.clone(); m.color = new this.T.Color('#f0cd80'); m.emissive = new this.T.Color('#6b4f14'); m.emissiveIntensity = 0.2; this._selC.set(base, m); }
+    return m;
+  }
   applySel() {
     if (!this.floors) return;
     const st = this.mats[this.props.renderStyle === 'Clay' ? 'Clay' : 'Material'], sel = this.state.sel;
-    this.floors.forEach(m => { m.material = m.userData.unit === sel ? this.selMat : st[m.userData.base]; });
+    this.floors.forEach(m => { m.material = m.userData.unit === sel ? this.selFor(st[m.userData.base]) : st[m.userData.base]; });
     this.outs.forEach(m => { m.visible = m.userData.unit === sel; });
     const SC = { Available: ['#1f1b17', '#f3ede2'], Reserved: ['#b7791f', '#fff8ea'], Sold: ['#8d8372', '#f3ede2'] };
     this.labels.forEach(L => { const st = (this.state.avail[L.id] || {}).status || 'Available', c = SC[st] || SC.Available; L.el.textContent = st === 'Available' ? L.id : L.id + ' · ' + st; L.el.style.background = L.id === sel ? '#c9a24a' : c[0]; L.el.style.color = L.id === sel ? '#1f1b17' : c[1]; });
