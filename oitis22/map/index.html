@@ -218,7 +218,8 @@
     if (u0 && isPhone() && !$('panel').classList.contains('open')) { const u = unitInfo(u0); $('chipText').textContent = (u.label || u.id) + ' · ' + u.int + ' m² · ' + (u.status === 'Available' ? u.price : u.status); chip.classList.add('on'); }
     else chip.classList.remove('on');
   }
-  function setMenu(open) { $('panel').classList.toggle('open', open); $('menuBtn').setAttribute('aria-expanded', String(open)); $('menuBtn').textContent = open ? 'Close' : 'Menu'; drawPanel(); }
+  function setViews(open) { $('views').classList.toggle('open', open); $('viewsBtn').setAttribute('aria-expanded', String(open)); }
+  function setMenu(open) { if (open) setViews(false); $('panel').classList.toggle('open', open); $('menuBtn').setAttribute('aria-expanded', String(open)); $('menuBtn').textContent = open ? 'Close' : 'Menu'; drawPanel(); }
   $('menuBtn').onclick = () => setMenu(!$('panel').classList.contains('open'));
   $('chipMore').onclick = () => setMenu(true);
   $('chipClear').onclick = () => select(null);
@@ -452,7 +453,7 @@
       ctl.classList.add('on');
       say('');
       document.querySelectorAll('#viewOpts .v').forEach(b => b.addEventListener('click', () => goView(b.dataset.v)));
-      $('viewsBtn').onclick = () => { const o = !$('views').classList.contains('open'); $('views').classList.toggle('open', o); $('viewsBtn').setAttribute('aria-expanded', String(o)); };
+      $('viewsBtn').onclick = () => { const o = !$('views').classList.contains('open'); if (o && $('panel').classList.contains('open')) setMenu(false); setViews(o); };
     } catch (e) {
       say('The 3D map could not start: ' + (e && e.message ? e.message : e));
     }
