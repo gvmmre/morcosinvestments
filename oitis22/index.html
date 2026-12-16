@@ -276,10 +276,10 @@ class Component extends DCLogic {
   sync() {
     if (!this.T || !this.reg) return;
     const p = this.props || {}, s = this.state, o = this._prev || {};
-    const cur = { rs: p.renderStyle, li: p.light, sf: p.showFurniture, sc: p.showContext, cut: s.cut, ex: s.explode, sel: s.sel, nb: s.nb, cx: s.ctx, fu: s.fu };
+    const cur = { rs: p.renderStyle, li: this.lightName(), sf: p.showFurniture, sc: p.showContext, cut: s.cut, ex: s.explode, sel: s.sel, nb: s.nb, cx: s.ctx, fu: s.fu };
     this._prev = cur;
     if (o.rs !== cur.rs) this.applyStyle();
-    if (o.li !== cur.li) this.applyLight();
+    if (o.li !== cur.li || !this._lit) { this._lit = true; this.applyLight(); }
     if (o.sf !== cur.sf || o.sc !== cur.sc || o.nb !== cur.nb || o.cx !== cur.cx || o.fu !== cur.fu) this.applyVis();
     if (o.cut !== cur.cut || o.ex !== cur.ex) this.applyLevels();
     if (o.sel !== cur.sel) this.applySel();
@@ -308,7 +308,7 @@ class Component extends DCLogic {
     this.maxAniso = Math.min(16, r.capabilities.getMaxAnisotropy() || 8);
     this.texScale = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 1 : 2;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
-    r.toneMapping = T.ACESFilmicToneMapping;
+    r.toneMapping = T.AgXToneMapping; // filmic response closer to a photograph than ACES
     r.outputColorSpace = T.SRGBColorSpace;
     r.domElement.style.cssText = 'display:block;width:100%;height:100%';
     host.appendChild(r.domElement);
@@ -581,7 +581,7 @@ class Component extends DCLogic {
       panel: M('#1b2430', { metalness: 0.5, roughness: 0.25 }), alu: M('#c9ccce', { metalness: 0.7, roughness: 0.35 }),
       teak: M('#a8825f', { map: X.grain, roughness: 0.7 }), ofab: P('#e9e3d8', { map: X.fabric }), canopy: M('#efe9dd', { roughness: 0.95, side: T.DoubleSide }),
       ground: M('#ffffff', { map: X.pave, roughness: 0.9 }), road: M('#ffffff', { map: X.asph, roughness: 0.95 }), kerb: M('#cfc9be'), grass: M('#ffffff', { map: X.grass }),
-      ghost: M('#ffffff', { map: X.stucco, roughness: 0.93 }), ghostwin: M('#76838b', { roughness: 0.12, metalness: 0.45, envMapIntensity: 0.9 }), ghostrail: M('#4f4a44', { metalness: 0.5, roughness: 0.5 }), tileroof: M('#ffffff', { map: X.rooftile, bumpMap: X.rooftile, bumpScale: 1.5, roughness: 0.82 }), plinth: M('#ffffff', { map: X.render, roughness: 0.92 }), stoneb: M('#e2d3ba', { map: X.render, roughness: 0.9 }),
+      ghost: M('#ffffff', { map: X.stucco, roughness: 0.93 }), ghostwin: M('#3e4a52', { roughness: 0.08, metalness: 0.25, envMapIntensity: 1.25 }), ghostrail: M('#4f4a44', { metalness: 0.5, roughness: 0.5 }), tileroof: M('#ffffff', { map: X.rooftile, bumpMap: X.rooftile, bumpScale: 1.5, roughness: 0.82 }), plinth: M('#ffffff', { map: X.render, roughness: 0.92 }), stoneb: M('#e2d3ba', { map: X.render, roughness: 0.9 }),
       lid: M('#f3eee6', { transparent: true, opacity: 0.32, depthWrite: false, roughness: 0.6 }), lidedge: M('#c9a24a', { roughness: 0.5 }),
       car1: CAR('#b9bcbe'), car2: CAR('#2a2f36'), car3: CAR('#7c2a26'), car4: CAR('#ecebe7'), tyre: M('#1a1a1a', { roughness: 0.9 }), white: M('#f7f7f5'), paint: M('#f4f1ea', { roughness: 0.9 })
     };
@@ -1096,22 +1096,22 @@ class Component extends DCLogic {
     this.applySel();
   }
   applyLight() {
-    const T = this.T, gold = (this.props.light ?? 'Golden hour') === 'Golden hour';
+    const T = this.T, gold = this.lightName() === 'Golden hour';
     const sky = (top, mid, hor) => { const c = document.createElement('canvas'); c.width = 4; c.height = 512; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, top); gr.addColorStop(0.55, mid); gr.addColorStop(1, hor); g.fillStyle = gr; g.fillRect(0, 0, 4, 512); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
     if (gold) {
       this.sun.position.set(9 + 40, 16, -8 + 26); this.sun.color.set('#ffcf9e'); this.sun.intensity = 3.8;
-      this.hemi.color.set('#bcd2ea'); this.hemi.groundColor.set('#8c7b66'); this.hemi.intensity = 0.75;
-      this.scene.background = sky('#7fa6cf', '#c3d3e0', '#f2d9b8'); this.scene.fog = new T.Fog('#e9dac6', 70, 260); this.renderer.toneMappingExposure = 1.1;
+      this.hemi.color.set('#dfe4ea'); this.hemi.groundColor.set('#8c7b66'); this.hemi.intensity = 0.8;
+      this.scene.background = sky('#7fa6cf', '#c3d3e0', '#f2d9b8'); this.scene.fog = new T.Fog('#e9dac6', 70, 260); this.renderer.toneMappingExposure = 1.35;
     } else {
       this.sun.position.set(9 + 14, 48, -8 + 20); this.sun.color.set('#fffaf2'); this.sun.intensity = 3.3;
-      this.hemi.color.set('#d7e4f2'); this.hemi.groundColor.set('#8d877d'); this.hemi.intensity = 0.9;
-      this.scene.background = sky('#6f9fd3', '#b9cfe3', '#e6ecf0'); this.scene.fog = new T.Fog('#e3e8ec', 70, 260); this.renderer.toneMappingExposure = 1.05;
+      this.hemi.color.set('#f1eee8'); this.hemi.groundColor.set('#9a8f80'); this.hemi.intensity = 0.95;
+      this.scene.background = sky('#6f9fd3', '#b9cfe3', '#e6ecf0'); this.scene.fog = new T.Fog('#e3e8ec', 70, 260); this.renderer.toneMappingExposure = 1.3;
     }
     // image-based light from an outdoor sky with the sun in it (bluer from above, warm bounce from the street), matching the light setting
     if (this.pm) {
       const es = new T.Scene(), sd = this.sun.position.clone().sub(this.sun.target.position).normalize(), C = (h, k) => new T.Color(h).multiplyScalar(k);
       const sm = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
-        uniforms: { top: { value: C(gold ? '#7196c6' : '#6593cf', this.skyK || 1.7) }, hor: { value: C(gold ? '#f2d6b4' : '#dde6ee', this.skyK || 1.7) }, gnd: { value: C(gold ? '#8a7663' : '#837d71', this.skyK || 1.7) }, sunC: { value: C(gold ? '#ffd2a1' : '#fff6e6', 1) }, sunD: { value: sd } },
+        uniforms: { top: { value: C(gold ? '#b7c6d8' : '#c9d3de', 1.85) }, hor: { value: C(gold ? '#f3dcc0' : '#f0ebe3', 1.85) }, gnd: { value: C(gold ? '#8a7663' : '#9d8f7e', 1.85) }, sunC: { value: C(gold ? '#ffd2a1' : '#fff6e6', 1) }, sunD: { value: sd } },
         vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
         fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; uniform vec3 sunC; uniform vec3 sunD; varying vec3 vD; void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = h > 0.0 ? mix(hor, top, pow(h, 0.5)) : mix(hor, gnd, pow(min(-h * 4.0, 1.0), 0.6)); float s = max(dot(d, sunD), 0.0); c += sunC * (pow(s, 1500.0) * 60.0 + pow(s, 24.0) * 0.8); gl_FragColor = vec4(c, 1.0); }' });
       es.add(new T.Mesh(new T.SphereGeometry(10, 48, 24), sm));
@@ -1119,6 +1119,7 @@ class Component extends DCLogic {
       sm.dispose(); this._dirty = true;
     }
   }
+  lightName() { const s = this.state.gold; return s === undefined ? (this.props.light || 'Midday') : (s ? 'Golden hour' : 'Midday'); }
   showFu() { return this.state.fu ?? (this.props.showFurniture !== false); }
   showCtx() { return this.state.ctx ?? (this.props.showContext !== false); }
   applyVis() {
@@ -1220,7 +1221,7 @@ class Component extends DCLogic {
     const units = this.UNITS.map(x => this.unitInfo(x)).map(x => ({ ...x, label: x.label || x.id, shown: x.status === 'Available' ? x.price : x.status, bg: x.id === sel ? '#c9a24a' : '#26211c', fg: x.id === sel ? '#1f1b17' : '#efe8db', sub: x.id === sel ? '#3a2f1c' : '#a79c8b', border: x.id === sel ? '#c9a24a' : '#332d26', onClick: () => this.pick(x.id, false) }));
     const u0 = this.UNITS.find(x => x.id === sel), u = u0 ? this.unitInfo(u0) : null;
     const VN = { axon: 'Axonometric', plan: 'Plan', street: 'Street corner', inside: 'Interior', roof: 'Roof room' };
-    const TG = [['Neighbouring buildings', this.state.nb, () => this.setState({ nb: !this.state.nb })], ['Streets, trees & cars', this.showCtx(), () => this.setState({ ctx: !this.showCtx() })], ['Furniture', this.showFu(), () => this.setState({ fu: !this.showFu() })]];
+    const TG = [['Neighbouring buildings', this.state.nb, () => this.setState({ nb: !this.state.nb })], ['Streets, trees & cars', this.showCtx(), () => this.setState({ ctx: !this.showCtx() })], ['Furniture', this.showFu(), () => this.setState({ fu: !this.showFu() })], ['Golden hour light', this.lightName() === 'Golden hour', () => this.setState({ gold: this.lightName() !== 'Golden hour' })]];
     const toggles = TG.map(([name, on, fn]) => ({ name, state: on ? 'On' : 'Off', bg: on ? '#2f2922' : 'transparent', fg: on ? '#efe8db' : '#8d8372', dot: on ? '#c9a24a' : '#4a4237', border: on ? '#4a4237' : '#332d26', onClick: fn }));
     const views = ['axon', 'plan', 'inside', 'roof', 'street'].map(k => ({ name: VN[k], bg: view === k ? '#efe8db' : 'transparent', fg: view === k ? '#1f1b17' : '#efe8db', onClick: () => this.setView(k) }));
     return {
