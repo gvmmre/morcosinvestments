@@ -439,7 +439,7 @@
       map = new m3.Map3DElement({ ...VIEWS.area(), mode: state.labels ? 'HYBRID' : 'SATELLITE', defaultUIHidden: true, ...LIMITS });
       $('map').appendChild(map);
       flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
-      apron = new m3.Model3DElement({ src: new URL('../oitis22-apron-v3.glb', location.href).href, position: { lat: 37.9482, lng: 23.75387, altitude: 170.0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: 0, tilt: 270, roll: 0 }, scale: 1 });
+      apron = new m3.Model3DElement({ src: new URL('../oitis22-apron-v4.glb', location.href).href, position: { lat: 37.9482, lng: 23.75387, altitude: 170.0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: 0, tilt: 270, roll: 0 }, scale: 1 });
       for (const set of ['fit', 'plans']) for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
         const P = PLACE[set];
         models.push({ set, lvl, kind, el: new m3.Model3DElement({
