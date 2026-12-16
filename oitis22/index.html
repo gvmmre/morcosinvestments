@@ -272,7 +272,7 @@ class Component extends DCLogic {
     if (this.ro) this.ro.disconnect();
     if (this.renderer) { this.renderer.dispose(); this.renderer.domElement.remove(); }
   }
-  componentDidUpdate() { this.sync(); if (this.renderNow) this.renderNow(); }
+  componentDidUpdate() { this._dirty = true; this.sync(); if (this.renderNow) this.renderNow(); }
   sync() {
     if (!this.T || !this.reg) return;
     const p = this.props || {}, s = this.state, o = this._prev || {};
@@ -294,11 +294,19 @@ class Component extends DCLogic {
       import(B + 'examples/jsm/geometries/RoundedBoxGeometry.js/+esm'),
       import(B + 'examples/jsm/utils/BufferGeometryUtils.js/+esm')
     ]);
+    // optional high-quality pass (ambient occlusion); the model works without it
+    let PP = null;
+    try {
+      const pp = await Promise.all(['EffectComposer', 'RenderPass', 'GTAOPass', 'OutputPass'].map(n => import(B + 'examples/jsm/postprocessing/' + n + '.js/+esm')));
+      PP = { EffectComposer: pp[0].EffectComposer, RenderPass: pp[1].RenderPass, GTAOPass: pp[2].GTAOPass, OutputPass: pp[3].OutputPass };
+    } catch (e) { PP = null; }
     if (this.dead || !this.hostRef.current) return;
     this.T = T; this.RBG = RoundedBoxGeometry; this.BGU = BGU;
     const host = this.hostRef.current;
     const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.maxAniso = Math.min(16, r.capabilities.getMaxAnisotropy() || 8);
+    this.texScale = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 1 : 2;
     r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
     r.toneMapping = T.ACESFilmicToneMapping;
     r.outputColorSpace = T.SRGBColorSpace;
@@ -308,11 +316,25 @@ class Component extends DCLogic {
     const scene = new T.Scene(); this.scene = scene;
     const pm = new T.PMREMGenerator(r);
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    const cam = new T.PerspectiveCamera(32, 1, 0.1, 600); this.cam = cam;
+    const cam = new T.PerspectiveCamera(32, 1, 0.05, 600); this.cam = cam;
     const ctr = new OrbitControls(cam, r.domElement);
-    ctr.enableDamping = true; ctr.maxPolarAngle = Math.PI * 0.495; ctr.minDistance = 3; ctr.maxDistance = 160;
+    ctr.enableDamping = true; ctr.maxPolarAngle = Math.PI * 0.495; ctr.minDistance = 0.5; ctr.maxDistance = 160; ctr.zoomToCursor = true; ctr.screenSpacePanning = true;
     this.ctr = ctr;
     ctr.addEventListener('start', () => { this.tw = null; }); // the user takes over: stop any camera glide
+    ctr.addEventListener('change', () => { this._dirty = true; });
+    // When the camera comes to rest, the frame is re-rendered with ambient occlusion (soft contact shadows).
+    if (PP && r.capabilities.isWebGL2) {
+      try {
+        const comp = new PP.EffectComposer(r, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
+        comp.addPass(new PP.RenderPass(scene, cam));
+        const ao = new PP.GTAOPass(scene, cam, 1, 1);
+        ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.6, thickness: 1.2, distanceFallOff: 1, scale: 1.15, samples: 16 });
+        ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+        ao.overrideVisibility = function () { const cache = this._visibilityCache; this.scene.traverse(o => { cache.set(o, o.visible); if (o.isPoints || o.isLine || (o.isMesh && o.material && (o.material.transparent || o.material.blending === T.AdditiveBlending))) o.visible = false; }); };
+        comp.addPass(ao); comp.addPass(new PP.OutputPass());
+        this.comp = comp; this.ao = ao;
+      } catch (e) { this.comp = null; }
+    }
 
     this.hemi = new T.HemisphereLight(0xfff6ea, 0x8a8070, 0.5); scene.add(this.hemi);
     const sun = new T.DirectionalLight(0xffffff, 2.2);
@@ -331,6 +353,8 @@ class Component extends DCLogic {
       const w = host.clientWidth, h = host.clientHeight;
       if (!w || !h) return;
       this._sz = w + 'x' + h; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+      if (this.comp) { this.comp.setPixelRatio(r.getPixelRatio()); this.comp.setSize(w, h); }
+      this._dirty = true;
     };
     this.resize = resize;
     this.ro = new ResizeObserver(resize); this.ro.observe(host); resize();
@@ -344,7 +368,20 @@ class Component extends DCLogic {
       ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
       ray.setFromCamera(ndc, cam);
       const hits = ray.intersectObjects(this.floors, false).filter(h => this.isShown(h.object));
-      if (hits.length) this.pick(hits[0].object.userData.unit, true);
+      clearTimeout(this._clickT);
+      if (hits.length) { const id = hits[0].object.userData.unit; this._clickT = setTimeout(() => this.pick(id, true), 260); }
+    });
+    // double-click: fly closer to the point under the cursor
+    r.domElement.addEventListener('dblclick', e => {
+      clearTimeout(this._clickT);
+      const b = r.domElement.getBoundingClientRect();
+      ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
+      ray.setFromCamera(ndc, cam);
+      const hit = ray.intersectObjects(scene.children, true).find(h => h.object.isMesh && !(h.object.material && h.object.material.transparent) && this.visDeep(h.object));
+      if (!hit) return;
+      const c1 = hit.point.clone(), d = cam.position.distanceTo(c1);
+      const p1 = c1.clone().add(cam.position.clone().sub(c1).normalize().multiplyScalar(Math.max(2.2, Math.min(d * 0.4, 9))));
+      this.tw = { p0: cam.position.clone(), p1, c0: ctr.target.clone(), c1 };
     });
 
     const v = new T.Vector3();
@@ -367,8 +404,13 @@ class Component extends DCLogic {
       this.sync();
       const dt = Math.min(1, (t - (this.lastT || t)) / 1000); this.lastT = t; const kk = 1 - Math.exp(-dt * 7);
       this.groups.forEach((g, i) => { g.position.y += (this.targetY[i] - g.position.y) * kk; });
-      ctr.update();
-      r.render(scene, cam);
+      const moved = ctr.update();
+      const busy = moved || !!this.tw || this._dirty || this.groups.some((g, i) => Math.abs(this.targetY[i] - g.position.y) > 0.002);
+      if (busy) { this._dirty = false; this._still = t; this._hq = false; r.render(scene, cam); }
+      else if (!this._hq && t - (this._still || 0) > 160) {
+        this._hq = true;
+        if (this.comp) { try { this.comp.render(); } catch (e) { this.comp = null; r.render(scene, cam); } }
+      }
       const w = r.domElement.clientWidth, h = r.domElement.clientHeight;
       for (const L of this.labels) {
         const g = this.groups[L.lvl];
@@ -388,18 +430,20 @@ class Component extends DCLogic {
 
   // ---------- procedural textures ----------
   ctex(size, metres, draw, color = true) {
-    const T = this.T, c = document.createElement('canvas'); c.width = c.height = size;
-    const g = c.getContext('2d'); draw(g, size);
+    // texScale 2 on desktop: textures are drawn at twice the resolution so close-ups stay sharp
+    const T = this.T, N = Math.round(size * (this.texScale || 1)), c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d'); draw(g, N);
     const t = new T.CanvasTexture(c);
     if (color) t.colorSpace = T.SRGBColorSpace;
     t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(1 / metres, 1 / metres);
-    t.anisotropy = 8;
+    t.anisotropy = this.maxAniso || 8;
     return t;
   }
+  visDeep(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
   rnd(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
   makeTextures() {
     const R = this.rnd(7);
-    const noise = (g, n, a, cols) => { for (let i = 0; i < a; i++) { g.fillStyle = cols[(R() * cols.length) | 0]; g.globalAlpha = 0.04 + R() * 0.06; g.fillRect(R() * n, R() * n, 1 + R() * 2, 1 + R() * 2); } g.globalAlpha = 1; };
+    const noise = (g, n, a, cols) => { for (let i = 0, A = Math.round(a * (this.texScale || 1) ** 2); i < A; i++) { g.fillStyle = cols[(R() * cols.length) | 0]; g.globalAlpha = 0.04 + R() * 0.06; g.fillRect(R() * n, R() * n, 1 + R() * 2, 1 + R() * 2); } g.globalAlpha = 1; };
     const oak = this.ctex(1024, 2.4, (g, n) => {
       const pw = n / 12; // 0.2 m planks
       for (let i = 0; i < 12; i++) {
@@ -469,12 +513,12 @@ class Component extends DCLogic {
     const T = this.T, X = this.makeTextures();
     const M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, envMapIntensity: 0.42, ...o });
     const mat = {
-      ext: M('#ffffff', { map: X.render, roughness: 0.9 }), wall: M('#efe8dd', { map: X.plaster }), slab: M('#efe5d3'), edge: M('#f2e7d3', { map: X.render, roughness: 0.85 }),
-      floor: M('#ffffff', { map: X.micro, roughness: 0.6 }), tile: M('#ffffff', { map: X.marble, roughness: 0.25 }), marble: M('#ffffff', { map: X.marble, roughness: 0.22 }), slat: M('#c8a57c', { roughness: 0.6 }),
+      ext: M('#ffffff', { map: X.render, bumpMap: X.render, bumpScale: 0.5, roughness: 0.9 }), wall: M('#efe8dd', { map: X.plaster }), slab: M('#efe5d3'), edge: M('#f2e7d3', { map: X.render, roughness: 0.85 }),
+      floor: M('#ffffff', { map: X.micro, bumpMap: X.micro, bumpScale: 0.3, roughness: 0.6 }), tile: M('#ffffff', { map: X.marble, roughness: 0.25 }), marble: M('#ffffff', { map: X.marble, roughness: 0.22 }), slat: M('#c8a57c', { roughness: 0.6 }),
       boucle: M('#f1ece3', { map: X.boucle, roughness: 1 }), taupe: M('#bdb0a0', { map: X.fabric, roughness: 0.95 }), sheer: M('#f6f1e7', { transparent: true, opacity: 0.55, roughness: 1, side: T.DoubleSide, depthWrite: false }),
       awning: M('#efe4cf', { map: X.fabric, roughness: 0.95, side: T.DoubleSide }), lavender: M('#8a78a8', { roughness: 0.9 }), bronze: M('#5f574d', { metalness: 0.6, roughness: 0.4 }),
-      wash: new T.MeshBasicMaterial({ map: X.wash, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.85 }), stone: M('#ffffff', { map: X.terr, roughness: 0.45 }),
-      deck: M('#ffffff', { map: X.deck, roughness: 0.75 }),
+      wash: new T.MeshBasicMaterial({ map: X.wash, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.85 }), stone: M('#ffffff', { map: X.terr, bumpMap: X.terr, bumpScale: 0.5, roughness: 0.45 }),
+      deck: M('#ffffff', { map: X.deck, bumpMap: X.deck, bumpScale: 0.8, roughness: 0.75 }),
       glass: new T.MeshPhysicalMaterial({ color: '#a9bcc2', roughness: 0.04, metalness: 0.1, transparent: true, opacity: 0.28, depthWrite: false, envMapIntensity: 1.2 }),
       railglass: new T.MeshPhysicalMaterial({ color: '#c8d6d8', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 1.1 }),
       frost: M('#eef1f1', { transparent: true, opacity: 0.7, roughness: 0.6 }),
@@ -1045,11 +1089,28 @@ class Component extends DCLogic {
     const next = { sel };
     if (sel && !this.state.explode) next.cut = u.lvl;
     this.setState(next);
+    if (sel) setTimeout(() => this.flyToUnit(sel, u.lvl), 60);
+  }
+
+  // Fly in over the selected residence, looking down into it from its street side.
+  flyToUnit(id, lvl) {
+    if (!this.T || !this.cam || !this.ctr) return;
+    const T = this.T, box = new T.Box3();
+    this.floors.forEach(m => { if (m.userData.unit === id && m.userData.lvl === lvl) { m.updateWorldMatrix(true, false); box.expandByObject(m); } });
+    if (box.isEmpty()) return;
+    const c = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3()), g = this.groups[lvl];
+    if (g && this.targetY) c.y += this.targetY[lvl] - g.position.y;
+    c.y += 0.3;
+    const out = new T.Vector3(c.x - 9.5, 0, c.z + 7.5); if (out.lengthSq() < 0.01) out.set(1, 0, 1); out.normalize();
+    const dist = Math.max(8, Math.hypot(size.x, size.z) * 1.15);
+    const p1 = c.clone().add(out.multiplyScalar(dist * 0.55)).add(new T.Vector3(0, dist * 0.85, 0));
+    this.tw = { p0: this.cam.position.clone(), p1, c0: this.ctr.target.clone(), c1: c };
   }
 
   save() {
     if (!this.renderer) return;
     const a = document.createElement('a');
+    if (this.comp) { try { this.comp.render(); } catch (e) { this.renderer.render(this.scene, this.cam); } } else this.renderer.render(this.scene, this.cam);
     a.href = this.renderer.domElement.toDataURL('image/png');
     a.download = `oitis22-${this.state.view}.png`; a.click();
   }
