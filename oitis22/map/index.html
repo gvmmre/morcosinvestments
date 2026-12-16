@@ -134,6 +134,7 @@
 
 <div class="views" id="views" role="group" aria-label="Camera views">
   <div class="opts" id="viewOpts">
+    <button type="button" class="v" data-v="coast">To the coast</button>
     <button type="button" class="v" data-v="athens">Athens</button>
     <button type="button" class="v" data-v="area" aria-pressed="true">Neighbourhood</button>
     <button type="button" class="v" data-v="aerial">Building</button>
@@ -153,18 +154,19 @@
   // ---------------- site data ----------------
   // Building centre and street level in Google's altitude datum (measured on the map).
   const SITE = { lat: 37.948205, lng: 23.753866 };
-  const GROUND = 176.3;
+  // Street level at the entrance (Google's datum; Oitis falls ~2 m to the corner). The model's lobby floor sits here.
+  const GROUND = 177.05;
   // Two placements of the model:
   //  fit   - geometry fitted so its slab outline lands on today's building outline measured on the map
   //  plans - the architect's exact plan dimensions, rotated/positioned to the measured walls
-  const PLACE = { fit: { lat: 37.9482, lng: 23.75387, h: 0, file: 'fit3' }, plans: { lat: 37.9482051, lng: 23.7538734, h: 86.84, file: 'v5' } };
+  const PLACE = { fit: { lat: 37.9482, lng: 23.75387, h: 0, file: 'fit4' }, plans: { lat: 37.9482051, lng: 23.7538734, h: 86.84, file: 'v6' } };
   // Footprint of today's building (measured), removed from Google's mesh so only the renovated building shows.
-  const OLD_BUILDING = '37.9482794,23.7537660,400 37.9482862,23.7539390,400 37.9482329,23.7540068,400 37.9480958,23.7538395,400 37.9481205,23.7537825,400';
+  const OLD_BUILDING = '37.9482862,23.7539390,400 37.9482329,23.7540068,400 37.9481049,23.7538505,400 37.9481033,23.7538549,400 37.9481007,23.7538577,400 37.9480976,23.7538591,400 37.9480942,23.7538588,400 37.9480904,23.7538560,400 37.9480885,23.7538525,400 37.9480879,23.7538484,400 37.9480885,23.7538442,400 37.9480904,23.7538407,400 37.9480922,23.7538390,400 37.9480967,23.7538376,400 37.9481205,23.7537825,400 37.9482794,23.7537660,400';
   // Roof terrace standing points (eye height 10.15 m above the street: deck +8.49 m, eyes +1.65 m).
   const ROOF_EYE = GROUND + 8.49 + 1.65;
   const ROOF_SPOTS = { sea: { lat: 37.9481349, lng: 23.7538252, heading: 228 }, hymettus: { lat: 37.9482271, lng: 23.7539634, heading: 95 } };
-  // Camera kept within ~10 km of the building, at least 2 m above ground.
-  const LIMITS = { bounds: { south: SITE.lat - 0.09, north: SITE.lat + 0.09, west: SITE.lng - 0.115, east: SITE.lng + 0.115 }, minAltitude: 2, maxAltitude: 9000, maxTilt: 80 };
+  // Camera kept within ~14 km of the building, at least 2 m above ground.
+  const LIMITS = { bounds: { south: SITE.lat - 0.13, north: SITE.lat + 0.13, west: SITE.lng - 0.17, east: SITE.lng + 0.17 }, minAltitude: 2, maxAltitude: 12000, maxTilt: 80 };
 
   const UNITS = [
     { id: 'G1', lvl: 0, floor: 'Ground', beds: 1, int: '45.10', out: 'Private roof lounge 11.40 m²', price: '€275,000' },
@@ -234,7 +236,7 @@
   drawPanel();
 
   // ---------------- map ----------------
-  let map, models = [], flattener = null, polys = [], roofMode = null, auto = null, pin = null;
+  let map, models = [], flattener = null, apron = null, polys = [], roofMode = null, auto = null, pin = null;
   // Distance from the camera to the building (Google reports range 0 after some flights, so measure from the camera itself).
   function camDist() {
     const p = map && map.cameraPosition; if (!p) return (map && map.range) || 0;
@@ -246,10 +248,11 @@
   // The camera always turns around a focus point: the building (or the selected residence).
   const BUILDING_FOCUS = { ...SITE, altitude: GROUND + 5 };
   let focus = { ...BUILDING_FOCUS };
-  const LIM = { tiltMin: 15, tiltMax: 80, rangeMin: 6, rangeMax: 9000 };
+  const LIM = { tiltMin: 15, tiltMax: 80, rangeMin: 6, rangeMax: 15000 };
   const VIEWS = {
     area: () => ({ center: { ...BUILDING_FOCUS }, range: 480, tilt: 52, heading: 20 }),
     athens: () => ({ center: { ...BUILDING_FOCUS }, range: 7200, tilt: 50, heading: 330 }),
+    coast: () => ({ center: { ...BUILDING_FOCUS }, range: 8200, tilt: 69, heading: 238 }),
     aerial: () => ({ center: { ...BUILDING_FOCUS }, range: 130, tilt: 55, heading: 25 }),
     corner: () => ({ center: { ...BUILDING_FOCUS }, range: 62, tilt: 70, heading: 40 })
   };
@@ -259,6 +262,7 @@
     if (!map) return;
     const mode = state.labels ? 'HYBRID' : 'SATELLITE'; if (map.mode !== mode) map.mode = mode;
     if (flattener) { if (state.building && !flattener.isConnected) map.append(flattener); if (!state.building && flattener.isConnected) flattener.remove(); }
+    if (apron) { if (state.building && !apron.isConnected) map.append(apron); if (!state.building && apron.isConnected) apron.remove(); }
     models.forEach(m => { const show = state.building && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture) && m.set === (state.fit ? 'fit' : 'plans');
       if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
     drawUnitShapes();
@@ -275,13 +279,13 @@
       if (!selected && !onLevel) return;
       const alt = g.floor + (selected ? 0.3 : 0.15);
       const mk = (pts, fill, stroke) => {
-        const el = new lib.Polygon3DElement({ path: pts.map(p => ({ lat: p[0], lng: p[1], altitude: alt })), altitudeMode: 'RELATIVE_TO_GROUND',
+        const el = new lib.Polygon3DElement({ path: pts.map(p => ({ lat: p[0], lng: p[1], altitude: GROUND + alt })), altitudeMode: 'ABSOLUTE',
           fillColor: fill, strokeColor: stroke, strokeWidth: selected ? 6 : 2, drawsOccludedSegments: selected });
         map.append(el); polys.push(el);
       };
       mk(g.path, selected ? 'rgba(255,196,64,0.72)' : 'rgba(201,162,74,0.12)', selected ? '#ffcf4a' : 'rgba(201,162,74,0.9)');
       if (g.balcony && selected) mk(g.balcony, 'rgba(255,196,64,0.45)', '#ffcf4a');
-      if (selected && lib.Marker3DElement) { const mk3 = new lib.Marker3DElement({ position: { lat: g.center[0], lng: g.center[1], altitude: g.floor + 3.4 }, altitudeMode: 'RELATIVE_TO_GROUND', label: u.label || u.id, drawsWhenOccluded: true }); map.append(mk3); polys.push(mk3); }
+      if (selected && lib.Marker3DElement) { const mk3 = new lib.Marker3DElement({ position: { lat: g.center[0], lng: g.center[1], altitude: GROUND + g.floor + 3.4 }, altitudeMode: 'ABSOLUTE', label: u.label || u.id, drawsWhenOccluded: true }); map.append(mk3); polys.push(mk3); }
     });
   }
 
@@ -435,11 +439,12 @@
       map = new m3.Map3DElement({ ...VIEWS.area(), mode: state.labels ? 'HYBRID' : 'SATELLITE', defaultUIHidden: true, ...LIMITS });
       $('map').appendChild(map);
       flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
+      apron = new m3.Model3DElement({ src: new URL('../oitis22-apron-v1.glb', location.href).href, position: { lat: 37.9482, lng: 23.75387, altitude: 170.0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: 0, tilt: 270, roll: 0 }, scale: 1 });
       for (const set of ['fit', 'plans']) for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
         const P = PLACE[set];
         models.push({ set, lvl, kind, el: new m3.Model3DElement({
           src: new URL('../oitis22-l' + lvl + '-' + kind + '-' + P.file + '.glb', location.href).href,
-          position: { lat: P.lat, lng: P.lng, altitude: 0 }, altitudeMode: 'RELATIVE_TO_GROUND',
+          position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE',
           orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }) });
       }
       apply();
