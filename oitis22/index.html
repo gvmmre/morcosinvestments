@@ -315,7 +315,7 @@ class Component extends DCLogic {
     this.renderer = r;
     const scene = new T.Scene(); this.scene = scene;
     const pm = new T.PMREMGenerator(r);
-    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; this.pm = pm;
     const cam = new T.PerspectiveCamera(32, 1, 0.05, 600); this.cam = cam;
     const ctr = new OrbitControls(cam, r.domElement);
     ctr.enableDamping = true; ctr.maxPolarAngle = Math.PI * 0.495; ctr.minDistance = 0.5; ctr.maxDistance = 160; ctr.zoomToCursor = true; ctr.screenSpacePanning = true; ctr.zoomSpeed = 1.6;
@@ -330,7 +330,7 @@ class Component extends DCLogic {
         const ao = new PP.GTAOPass(scene, cam, 1, 1);
         ao.updateGtaoMaterial({ radius: 0.55, distanceExponent: 1.6, thickness: 1.2, distanceFallOff: 1, scale: 1.15, samples: 16 });
         ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
-        ao.overrideVisibility = function () { const cache = this._visibilityCache; this.scene.traverse(o => { cache.set(o, o.visible); if (o.isPoints || o.isLine || (o.isMesh && o.material && (o.material.transparent || o.material.blending === T.AdditiveBlending))) o.visible = false; }); };
+        ao.overrideVisibility = function () { const cache = this._visibilityCache; this.scene.traverse(o => { cache.set(o, o.visible); if (o.isPoints || o.isLine || (o.isMesh && o.material && (o.material.transparent || o.material.alphaTest > 0 || o.material.blending === T.AdditiveBlending))) o.visible = false; }); };
         comp.addPass(ao); comp.addPass(new PP.OutputPass());
         this.comp = comp; this.ao = ao;
       } catch (e) { this.comp = null; }
@@ -506,16 +506,60 @@ class Component extends DCLogic {
     const render = this.ctex(512, 1.5, (g, n) => { g.fillStyle = '#f1e6d2'; g.fillRect(0, 0, n, n); noise(g, n, 22000, ['#fffaf0', '#d6c6aa', '#e8dac2']); });
     const wash = this.ctex(256, 1, (g, n) => { const gr = g.createRadialGradient(n / 2, n, 0, n / 2, n, n); gr.addColorStop(0, 'rgba(255,214,150,0.95)'); gr.addColorStop(0.35, 'rgba(255,200,130,0.35)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, n, n); });
     wash.repeat.set(1, 1); wash.wrapS = wash.wrapT = this.T.ClampToEdgeWrapping;
-    return { oak, tile, terr, deck, plaster, pave, asph, fabric, grass, micro, marble, boucle, render, wash };
+    // ---- realism pass: leafy masses, leaf cards with alpha, bark, furniture wood grain, roof tiles, weathered stucco ----
+    const Rf = this.rnd(11);
+    const leafyTex = (bg, cols, seed) => { const Rl = this.rnd(seed); return this.ctex(512, 0.6, (g, n) => {
+      const k = n / 512; g.fillStyle = bg; g.fillRect(0, 0, n, n);
+      for (let i = 0, A = Math.round(2800 * k * k); i < A; i++) {
+        const x = Rl() * n, y = Rl() * n, a = Rl() * Math.PI, L = (5 + Rl() * 8) * k, W = L * (0.38 + Rl() * 0.16);
+        g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = cols[(Rl() * cols.length) | 0]; g.beginPath(); g.ellipse(0, 0, L, W, 0, 0, 6.2832); g.fill();
+        g.fillStyle = 'rgba(255,255,235,0.10)'; g.beginPath(); g.ellipse(-L * 0.25, -W * 0.3, L * 0.5, W * 0.35, 0, 0, 6.2832); g.fill(); g.restore();
+      } }); };
+    const leafy = leafyTex('#263a1f', ['#35502a', '#44622f', '#527238', '#2c4224', '#62803f', '#738f4c'], 21);
+    const oleafy = leafyTex('#5d6b52', ['#7d8b6a', '#8e9c7c', '#a2ae90', '#6c7a5d', '#b4bea3'], 22);
+    const leafCard = (pal, narrow, seed) => { const Rl = this.rnd(seed); const t = this.ctex(512, 1, (g, n) => {
+      const k = n / 512, c = n / 2;
+      g.strokeStyle = 'rgba(78,62,46,0.95)'; g.lineCap = 'round';
+      for (let b = 0; b < 6; b++) { const a = -Math.PI / 2 + (Rl() - 0.5) * 2.6; g.lineWidth = (3.2 - b * 0.3) * k; g.beginPath(); g.moveTo(c, n * 0.92); g.quadraticCurveTo(c + Math.cos(a) * n * 0.18, c + Math.sin(a) * n * 0.1, c + Math.cos(a) * n * 0.36, c + Math.sin(a) * n * 0.36); g.stroke(); }
+      for (let i = 0, A = narrow ? 300 : 170; i < A; i++) {
+        const r = Math.sqrt(Rl()) * n * 0.43, a = Rl() * 6.2832, x = c + Math.cos(a) * r, y = c + Math.sin(a) * r * 0.92;
+        const L = (narrow ? 20 : 25) * k * (0.7 + Rl() * 0.6), W = L * (narrow ? 0.17 : 0.43);
+        g.save(); g.translate(x, y); g.rotate(a + (Rl() - 0.5) * 1.4);
+        g.fillStyle = pal[(Rl() * pal.length) | 0]; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, -W * 1.4, L, 0); g.quadraticCurveTo(0, W * 1.4, -L, 0); g.fill();
+        g.fillStyle = 'rgba(0,0,0,0.12)'; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, W * 1.4, L, 0); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255,255,220,0.2)'; g.lineWidth = 0.8 * k; g.beginPath(); g.moveTo(-L * 0.85, 0); g.lineTo(L * 0.85, 0); g.stroke();
+        g.restore();
+      } });
+      t.repeat.set(1, 1); t.wrapS = t.wrapT = this.T.ClampToEdgeWrapping; t.userData.alpha = true; return t; };
+    const card = leafCard(['#2c4622', '#38562a', '#476733', '#56783c', '#243b1c', '#688845'], false, 31);
+    const ocard = leafCard(['#7a8a68', '#8e9d7b', '#a3b090', '#68785a', '#b6c0a6'], true, 32);
+    const bark = this.ctex(256, 0.5, (g, n) => { const k = n / 256; g.fillStyle = '#5a4a3d'; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 150; i++) { g.strokeStyle = `rgba(${Rf() > 0.5 ? '34,27,21' : '146,131,114'},${0.25 + Rf() * 0.35})`; g.lineWidth = (1 + Rf() * 3) * k; let x = Rf() * n, y = -10; g.beginPath(); g.moveTo(x, y); while (y < n + 10) { y += (8 + Rf() * 18) * k; x += (Rf() - 0.5) * 6 * k; g.lineTo(x, y); } g.stroke(); }
+      noise(g, n, 3000, ['#2a221b', '#8a7a68']); });
+    bark.repeat.set(2, 3);
+    const grain = this.ctex(512, 1.2, (g, n) => { const k = n / 512; g.fillStyle = '#efe7dc'; g.fillRect(0, 0, n, n);
+      for (let i = 0; i < 260; i++) { const x = Rf() * n; g.strokeStyle = `rgba(${95 + Rf() * 40},${62 + Rf() * 30},${38 + Rf() * 20},${0.05 + Rf() * 0.13})`; g.lineWidth = (0.6 + Rf() * 2.6) * k; g.beginPath(); g.moveTo(x, -4); g.bezierCurveTo(x + (Rf() - 0.5) * 30 * k, n * 0.33, x + (Rf() - 0.5) * 30 * k, n * 0.66, x + (Rf() - 0.5) * 20 * k, n + 4); g.stroke(); } });
+    const rooftile = this.ctex(512, 1, (g, n) => { const rows = 8, cols = 8, rh = n / rows, cw = n / cols; g.fillStyle = '#5a2c1e'; g.fillRect(0, 0, n, n);
+      for (let r = 0; r < rows; r++) for (let c = -1; c < cols; c++) { const x = c * cw + (r % 2) * cw / 2, y = r * rh, l = 38 + Rf() * 12, s = 40 + Rf() * 14, h = 13 + Rf() * 8;
+        const gr = g.createLinearGradient(x, 0, x + cw, 0); gr.addColorStop(0, `hsl(${h},${s}%,${l - 15}%)`); gr.addColorStop(0.45, `hsl(${h},${s}%,${l + 7}%)`); gr.addColorStop(1, `hsl(${h},${s}%,${l - 17}%)`);
+        g.fillStyle = gr; g.fillRect(x + 1, y, cw - 2, rh - 3); g.fillStyle = 'rgba(30,14,8,0.35)'; g.fillRect(x + 1, y + rh - 6, cw - 2, 3); }
+      noise(g, n, 9000, ['#2b1a12', '#c9a48a', '#6e6a5e']); });
+    rooftile.repeat.set(28, 4);
+    const stucco = this.ctex(512, 3.0, (g, n) => { const k = n / 512; g.fillStyle = '#ebe5da'; g.fillRect(0, 0, n, n); noise(g, n, 16000, ['#fffdf8', '#cfc6b8', '#ddd5c8']);
+      for (let i = 0; i < 40; i++) { const x = Rf() * n, w = (4 + Rf() * 18) * k, gr = g.createLinearGradient(0, 0, 0, n); gr.addColorStop(0, 'rgba(120,110,95,0)'); gr.addColorStop(1, `rgba(120,110,95,${0.03 + Rf() * 0.05})`); g.fillStyle = gr; g.fillRect(x, 0, w, n); } });
+    return { oak, tile, terr, deck, plaster, pave, asph, fabric, grass, micro, marble, boucle, render, wash, leafy, oleafy, card, ocard, bark, grain, rooftile, stucco };
   }
 
   buildMats() {
     const T = this.T, X = this.makeTextures();
     const M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: 0.85, envMapIntensity: 0.42, ...o });
+    // fabrics get a soft cloth sheen; car paint gets a clear coat
+    const P = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.92, envMapIntensity: 0.42, sheen: 1, sheenRoughness: 0.65, sheenColor: new T.Color(c).lerp(new T.Color('#ffffff'), 0.4), ...o });
+    const CAR = c => new T.MeshPhysicalMaterial({ color: c, metalness: 0.45, roughness: 0.36, clearcoat: 1, clearcoatRoughness: 0.07, envMapIntensity: 1.1 });
     const mat = {
       ext: M('#ffffff', { map: X.render, bumpMap: X.render, bumpScale: 0.5, roughness: 0.9 }), wall: M('#efe8dd', { map: X.plaster }), slab: M('#efe5d3'), edge: M('#f2e7d3', { map: X.render, roughness: 0.85 }),
       floor: M('#ffffff', { map: X.micro, bumpMap: X.micro, bumpScale: 0.3, roughness: 0.6 }), tile: M('#ffffff', { map: X.marble, roughness: 0.25 }), marble: M('#ffffff', { map: X.marble, roughness: 0.22 }), slat: M('#c8a57c', { roughness: 0.6 }),
-      boucle: M('#f1ece3', { map: X.boucle, roughness: 1 }), taupe: M('#bdb0a0', { map: X.fabric, roughness: 0.95 }), sheer: M('#f6f1e7', { transparent: true, opacity: 0.55, roughness: 1, side: T.DoubleSide, depthWrite: false }),
+      boucle: P('#f1ece3', { map: X.boucle, roughness: 1 }), taupe: P('#bdb0a0', { map: X.fabric }), sheer: M('#f6f1e7', { transparent: true, opacity: 0.55, roughness: 1, side: T.DoubleSide, depthWrite: false }),
       awning: M('#efe4cf', { map: X.fabric, roughness: 0.95, side: T.DoubleSide }), lavender: M('#8a78a8', { roughness: 0.9 }), bronze: M('#5f574d', { metalness: 0.6, roughness: 0.4 }),
       wash: new T.MeshBasicMaterial({ map: X.wash, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: 0.85 }), stone: M('#ffffff', { map: X.terr, bumpMap: X.terr, bumpScale: 0.5, roughness: 0.45 }),
       deck: M('#ffffff', { map: X.deck, bumpMap: X.deck, bumpScale: 0.8, roughness: 0.75 }),
@@ -523,28 +567,30 @@ class Component extends DCLogic {
       railglass: new T.MeshPhysicalMaterial({ color: '#c8d6d8', roughness: 0.05, transparent: true, opacity: 0.22, depthWrite: false, envMapIntensity: 1.1 }),
       frost: M('#eef1f1', { transparent: true, opacity: 0.7, roughness: 0.6 }),
       frame: M('#2f2a25', { metalness: 0.55, roughness: 0.4 }), rail: M('#6a6157', { metalness: 0.6, roughness: 0.38 }),
-      door: M('#f1ede6', { roughness: 0.6 }), door2: M('#7a5a40', { roughness: 0.55 }),
-      fabric: M('#efe9df', { map: X.boucle, roughness: 1 }), fabric2: M('#d9cbb8', { map: X.fabric, roughness: 0.95 }), fabric3: M('#a89a86', { map: X.fabric, roughness: 0.95 }),
-      linen: M('#efe9e0', { map: X.fabric, roughness: 0.95 }), linen2: M('#cfc3b3', { map: X.fabric, roughness: 0.95 }), throw: M('#9f8f7c', { map: X.fabric, roughness: 0.95 }),
-      rug: M('#e6ddcf', { map: X.boucle, roughness: 1 }),
-      wood: M('#b58d65', { roughness: 0.55 }), walnut: M('#6e4f39', { roughness: 0.5 }), oakf: M('#c9a57c', { roughness: 0.55 }),
+      door: M('#f1ede6', { roughness: 0.6 }), door2: M('#86644a', { map: X.grain, roughness: 0.55 }),
+      fabric: P('#efe9df', { map: X.boucle, roughness: 1 }), fabric2: P('#d9cbb8', { map: X.fabric }), fabric3: P('#a89a86', { map: X.fabric }),
+      linen: P('#efe9e0', { map: X.fabric }), linen2: P('#cfc3b3', { map: X.fabric }), throw: P('#9f8f7c', { map: X.fabric }),
+      rug: P('#e6ddcf', { map: X.boucle, roughness: 1 }),
+      wood: M('#c2996f', { map: X.grain, roughness: 0.55 }), walnut: M('#7a5843', { map: X.grain, roughness: 0.5 }), oakf: M('#d5b086', { map: X.grain, roughness: 0.55 }),
       cab: M('#d3c9bb', { roughness: 0.55 }), cab2: M('#8b7d6b', { roughness: 0.55 }), quartz: M('#ffffff', { map: X.marble, roughness: 0.22 }),
       steel: M('#c3c4c4', { metalness: 0.85, roughness: 0.28 }), black: M('#1f1d1b', { roughness: 0.35 }), tvs: M('#0d0e10', { roughness: 0.12, metalness: 0.3 }),
       ceramic: M('#fbfaf7', { roughness: 0.15 }), mirror: M('#e6eaeb', { metalness: 1, roughness: 0.03, envMapIntensity: 1.3 }),
       lamp: M('#fff3dc', { emissive: '#ffd49a', emissiveIntensity: 1.2, roughness: 0.8 }), brass: M('#b8925a', { metalness: 0.8, roughness: 0.3 }),
-      olive: M('#8f9b78', { roughness: 0.85 }), leaf: M('#4f6a3c', { roughness: 0.8 }), leaf2: M('#6f8450', { roughness: 0.8 }), trunk: M('#5a4636'), pot: M('#c2b39f', { roughness: 0.9 }), soil: M('#4a3a2c'),
+      olive: M('#ffffff', { map: X.oleafy, bumpMap: X.oleafy, bumpScale: 3, roughness: 0.85 }), leaf: M('#ffffff', { map: X.leafy, bumpMap: X.leafy, bumpScale: 3, roughness: 0.78 }), leaf2: M('#e4ecd0', { map: X.leafy, bumpMap: X.leafy, bumpScale: 3, roughness: 0.78 }), trunk: M('#ffffff', { map: X.bark, roughness: 0.95 }),
+      foliage: M('#ffffff', { map: X.card, alphaTest: 0.42, alphaToCoverage: true, roughness: 0.72 }), ofoliage: M('#ffffff', { map: X.ocard, alphaTest: 0.42, alphaToCoverage: true, roughness: 0.82 }), pot: M('#c2b39f', { roughness: 0.9 }), soil: M('#4a3a2c'),
       panel: M('#1b2430', { metalness: 0.5, roughness: 0.25 }), alu: M('#c9ccce', { metalness: 0.7, roughness: 0.35 }),
-      teak: M('#9a7656', { roughness: 0.7 }), ofab: M('#e9e3d8', { map: X.fabric, roughness: 0.95 }), canopy: M('#efe9dd', { roughness: 0.95, side: T.DoubleSide }),
+      teak: M('#a8825f', { map: X.grain, roughness: 0.7 }), ofab: P('#e9e3d8', { map: X.fabric }), canopy: M('#efe9dd', { roughness: 0.95, side: T.DoubleSide }),
       ground: M('#ffffff', { map: X.pave, roughness: 0.9 }), road: M('#ffffff', { map: X.asph, roughness: 0.95 }), kerb: M('#cfc9be'), grass: M('#ffffff', { map: X.grass }),
-      ghost: M('#ece8e1', { roughness: 0.95 }), ghostwin: M('#76838b', { roughness: 0.12, metalness: 0.45, envMapIntensity: 0.9 }), ghostrail: M('#4f4a44', { metalness: 0.5, roughness: 0.5 }), tileroof: M('#b06c50', { roughness: 0.85 }), plinth: M('#ffffff', { map: X.render, roughness: 0.92 }), stoneb: M('#e2d3ba', { map: X.render, roughness: 0.9 }),
+      ghost: M('#ffffff', { map: X.stucco, roughness: 0.93 }), ghostwin: M('#76838b', { roughness: 0.12, metalness: 0.45, envMapIntensity: 0.9 }), ghostrail: M('#4f4a44', { metalness: 0.5, roughness: 0.5 }), tileroof: M('#ffffff', { map: X.rooftile, bumpMap: X.rooftile, bumpScale: 1.5, roughness: 0.82 }), plinth: M('#ffffff', { map: X.render, roughness: 0.92 }), stoneb: M('#e2d3ba', { map: X.render, roughness: 0.9 }),
       lid: M('#f3eee6', { transparent: true, opacity: 0.32, depthWrite: false, roughness: 0.6 }), lidedge: M('#c9a24a', { roughness: 0.5 }),
-      car1: M('#b9bcbe', { metalness: 0.7, roughness: 0.25, envMapIntensity: 1 }), car2: M('#2a2f36', { metalness: 0.7, roughness: 0.25, envMapIntensity: 1 }), car3: M('#7c2a26', { metalness: 0.7, roughness: 0.25, envMapIntensity: 1 }), car4: M('#ecebe7', { metalness: 0.5, roughness: 0.25, envMapIntensity: 1 }), tyre: M('#1a1a1a', { roughness: 0.9 }), white: M('#f7f7f5'), paint: M('#f4f1ea', { roughness: 0.9 })
+      car1: CAR('#b9bcbe'), car2: CAR('#2a2f36'), car3: CAR('#7c2a26'), car4: CAR('#ecebe7'), tyre: M('#1a1a1a', { roughness: 0.9 }), white: M('#f7f7f5'), paint: M('#f4f1ea', { roughness: 0.9 })
     };
     const clay = {};
     for (const k in mat) {
       if (k === 'glass' || k === 'railglass' || k === 'lid') clay[k] = M('#dfe6e8', { transparent: true, opacity: 0.3, roughness: 0.1, depthWrite: false });
       else if (k === 'lamp') clay[k] = M('#fff8ec', { emissive: '#ffe9c4', emissiveIntensity: 0.6 });
       else if (k === 'wash' || k === 'sheer') clay[k] = mat[k];
+      else if (k === 'foliage' || k === 'ofoliage') { clay[k] = mat[k].clone(); clay[k].color.set('#f4f2ee'); }
       else clay[k] = M(k === 'road' ? '#cfc8bd' : k === 'ground' || k === 'grass' ? '#e6e1d8' : k === 'ghost' || k === 'ghostwin' ? '#e2ddd4' : ['frame', 'rail', 'black', 'tvs', 'panel'].includes(k) ? '#bdb6ab' : k === 'leaf' || k === 'leaf2' ? '#d9d6cf' : '#f2eee7');
     }
     this.mats = { Material: mat, Clay: clay };
@@ -560,6 +606,8 @@ class Component extends DCLogic {
       const m = new T.Mesh(geo, role === 'out' ? this.outMat : this.mats.Material[role]);
       m.userData.role = role; m.castShadow = o.cast !== false && !['glass', 'railglass', 'out', 'rug', 'lamp', 'lid', 'wash', 'sheer'].includes(role); m.receiveShadow = true;
       if (o.keep) m.userData.keep = true;
+      if (geo.type === 'BoxGeometry' && geo.attributes.uv && geo.attributes.position.count === 24) { const { width: w, height: h, depth: d } = geo.parameters, uv = geo.attributes.uv, S = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+        for (let f = 0; f < 6; f++) for (let q = 0; q < 4; q++) { const i = f * 4 + q; uv.setXY(i, uv.getX(i) * S[f][0], uv.getY(i) * S[f][1]); } }
       grp.add(m); reg.push(m); return m;
     };
     const V2 = p => new T.Vector2(p[0], p[1]);
@@ -580,6 +628,19 @@ class Component extends DCLogic {
     const prb = (g, lx, ly, w, d, h, y, role, rad = 0.04, o = {}) => { const rr = Math.min(rad, w / 2 - 0.001, d / 2 - 0.001, h / 2 - 0.001); const m = mk(new RBG(w, h, d, 3, rr), role, g, o); m.position.set(lx, y + h / 2, -ly); return m; };
     const pcy = (g, lx, ly, r1, r2, h, y, role, n = 20, o = {}) => { const m = mk(new T.CylinderGeometry(r1, r2, h, n), role, g, o); m.position.set(lx, y + h / 2, -ly); return m; };
     const psp = (g, lx, ly, r, y, role, sx = 1, sy = 1, sz = 1, det = 1) => { const m = mk(new T.IcosahedronGeometry(r, det), role, g); m.position.set(lx, y, -ly); m.scale.set(sx, sy, sz); return m; };
+    const crown = (g, cx, cy, cz, rx, ry, rz, n, role, seed, sz) => {
+      const R = this.rnd(seed), geos = [], v = new T.Vector3(), nn = new T.Vector3();
+      for (let i = 0; i < n; i++) {
+        const u = R() * 2 - 1, th = R() * 6.2832, rr = 0.4 + 0.6 * Math.cbrt(R()), sq = Math.sqrt(1 - u * u), s = sz * (0.75 + R() * 0.5);
+        const pg = new T.PlaneGeometry(s, s); pg.applyMatrix4(new T.Matrix4().makeRotationFromEuler(new T.Euler(R() * 6.28, R() * 6.28, R() * 6.28)));
+        pg.translate(cx + sq * Math.cos(th) * rx * rr, cy + u * ry * rr, cz + sq * Math.sin(th) * rz * rr);
+        const pos = pg.attributes.position, nor = pg.attributes.normal;
+        for (let q = 0; q < pos.count; q++) { v.fromBufferAttribute(pos, q); nn.set((v.x - cx) / rx, (v.y - cy) / ry, (v.z - cz) / rz).normalize(); nor.setXYZ(q, nn.x, nn.y, nn.z); }
+        const back = pg.clone(), ix = back.index.array; for (let q = 0; q < ix.length; q += 3) { const t = ix[q + 1]; ix[q + 1] = ix[q + 2]; ix[q + 2] = t; }
+        geos.push(pg, back);
+      }
+      return mk(this.BGU.mergeGeometries(geos), role, g);
+    };
 
     // ---------- furniture builders ----------
     const legs4 = (g, w, d, h, inset, role, r = 0.018) => { [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => pcy(g, a * (w / 2 - inset), b * (d / 2 - inset), r, r * 0.8, h, 0, role, 10)); };
@@ -720,13 +781,16 @@ class Component extends DCLogic {
     F.planter = (grp, x, y, f, o) => { const L = o.len, g = piece(grp, x, y, f); pb(g, 0, 0, L, o.d || 0.45, 0.5, 0, 'pot'); pb(g, 0, 0, L - 0.06, (o.d || 0.45) - 0.06, 0.02, 0.49, 'soil');
       prb(g, 0, 0, L - 0.04, (o.d || 0.45) - 0.02, 0.42, 0.5, 'leaf', 0.12); };
     F.tree = (grp, x, y, f, o) => { const s = o.s || 1, g = piece(grp, x, y, 0), R = this.rnd(Math.round(x * 13 + y * 29));
-      pcy(g, 0, 0, 0.09 * s, 0.14 * s, 2.6 * s, 0, 'trunk', 8);
-      for (let i = 0; i < 14; i++) { const a = R() * 6.28, rr = (0.3 + R() * 0.9) * s; psp(g, Math.cos(a) * rr, Math.sin(a) * rr, (0.45 + R() * 0.35) * s, (2.9 + R() * 1.4) * s, R() > 0.35 ? 'leaf' : 'leaf2', 1, 0.8, 1, 2); } };
+      pcy(g, 0, 0, 0.09 * s, 0.15 * s, 2.7 * s, 0, 'trunk', 10);
+      for (let i = 0; i < 4; i++) { const a = i * 1.57 + R() * 0.8, b = pcy(g, Math.cos(a) * 0.3 * s, Math.sin(a) * 0.3 * s, 0.035 * s, 0.065 * s, 1.3 * s, 2.25 * s, 'trunk', 6); b.rotation.set(-Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55); }
+      psp(g, 0, 0, 0.95 * s, 3.55 * s, 'leaf', 1.25, 0.85, 1.25, 2);   // dense core so the crown reads solid
+      crown(g, 0, 3.6 * s, 0, 1.6 * s, 1.15 * s, 1.6 * s, 78, 'foliage', Math.round(x * 31 + y * 7) + 3, 0.95 * s); };
 
     F.olive = (grp, x, y, f, o) => { const s = o.s || 1, g = piece(grp, x, y, 0), R = this.rnd(Math.round(x * 17 + y * 3));
       const t1 = pcy(g, 0, 0, 0.07 * s, 0.11 * s, 1.1 * s, 0, 'trunk', 8); t1.rotation.z = 0.12;
       const t2 = pcy(g, 0.05, 0, 0.05 * s, 0.07 * s, 0.9 * s, 0.95 * s, 'trunk', 8); t2.rotation.z = -0.25; const t3 = pcy(g, -0.05, 0.03, 0.045 * s, 0.06 * s, 0.8 * s, 0.95 * s, 'trunk', 8); t3.rotation.z = 0.35;
-      for (let i = 0; i < 9; i++) { const a = R() * 6.28, rr = (0.2 + R() * 0.55) * s; psp(g, Math.cos(a) * rr, Math.sin(a) * rr, (0.32 + R() * 0.18) * s, (1.75 + R() * 0.6) * s, 'olive', 1.2, 0.7, 1.2, 2); } };
+      psp(g, 0, 0, 0.42 * s, 2.0 * s, 'olive', 1.35, 0.75, 1.35, 2);
+      crown(g, 0, 2.02 * s, 0, 0.9 * s, 0.6 * s, 0.9 * s, 52, 'ofoliage', Math.round(x * 17 + y * 3) + 5, 0.62 * s); };
     F.lav = (grp, x, y, f, o) => { const g = piece(grp, x, y, 0), R = this.rnd(Math.round(x * 41 + y * 13)); psp(g, 0, 0, 0.22, 0.18, 'leaf2', 1.2, 0.7, 1.2, 1); for (let i = 0; i < 7; i++) { const a = R() * 6.28, rr = R() * 0.16; psp(g, Math.cos(a) * rr, Math.sin(a) * rr, 0.07, 0.36 + R() * 0.1, 'lavender', 1, 1.6, 1, 0); } };
     const washPlane = (grp, p, nOut, y0, w, h, down) => { const m = mk(new T.PlaneGeometry(w, h), 'wash', grp, { cast: false }); m.position.set(p[0], y0 + h / 2, -p[1]); m.rotation.y = Math.atan2(nOut[0], -nOut[1]); if (down) m.rotation.z = Math.PI; return m; };
     const sconces = (opens, grp, yh) => { for (let i = 0; i < opens.length - 1; i++) { const o1 = opens[i], o2 = opens[i + 1]; if (o1.n[0] * o2.n[0] + o1.n[1] * o2.n[1] < 0.99) continue; if (len(sub(o2.a, o1.b)) < 0.45) continue;
@@ -1042,6 +1106,17 @@ class Component extends DCLogic {
       this.sun.position.set(9 + 14, 48, -8 + 20); this.sun.color.set('#fffaf2'); this.sun.intensity = 3.3;
       this.hemi.color.set('#d7e4f2'); this.hemi.groundColor.set('#8d877d'); this.hemi.intensity = 0.9;
       this.scene.background = sky('#6f9fd3', '#b9cfe3', '#e6ecf0'); this.scene.fog = new T.Fog('#e3e8ec', 70, 260); this.renderer.toneMappingExposure = 1.05;
+    }
+    // image-based light from an outdoor sky with the sun in it (bluer from above, warm bounce from the street), matching the light setting
+    if (this.pm) {
+      const es = new T.Scene(), sd = this.sun.position.clone().sub(this.sun.target.position).normalize(), C = (h, k) => new T.Color(h).multiplyScalar(k);
+      const sm = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
+        uniforms: { top: { value: C(gold ? '#7196c6' : '#6593cf', this.skyK || 1.7) }, hor: { value: C(gold ? '#f2d6b4' : '#dde6ee', this.skyK || 1.7) }, gnd: { value: C(gold ? '#8a7663' : '#837d71', this.skyK || 1.7) }, sunC: { value: C(gold ? '#ffd2a1' : '#fff6e6', 1) }, sunD: { value: sd } },
+        vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 gnd; uniform vec3 sunC; uniform vec3 sunD; varying vec3 vD; void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = h > 0.0 ? mix(hor, top, pow(h, 0.5)) : mix(hor, gnd, pow(min(-h * 4.0, 1.0), 0.6)); float s = max(dot(d, sunD), 0.0); c += sunC * (pow(s, 1500.0) * 60.0 + pow(s, 24.0) * 0.8); gl_FragColor = vec4(c, 1.0); }' });
+      es.add(new T.Mesh(new T.SphereGeometry(10, 48, 24), sm));
+      const rt = this.pm.fromScene(es, 0, 0.1, 100); if (this._envRT) this._envRT.dispose(); this._envRT = rt; this.scene.environment = rt.texture;
+      sm.dispose(); this._dirty = true;
     }
   }
   showFu() { return this.state.fu ?? (this.props.showFurniture !== false); }
