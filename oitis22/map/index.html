@@ -234,7 +234,13 @@
 
   // ---------------- map ----------------
   let map, models = [], flattener = null, polys = [], roofMode = null, auto = null, pin = null;
-  function updatePin() { if (!pin || !map) return; const show = !roofMode && (map.range || 0) > 230; if (show && !pin.isConnected) map.append(pin); if (!show && pin.isConnected) pin.remove(); }
+  // Distance from the camera to the building (Google reports range 0 after some flights, so measure from the camera itself).
+  function camDist() {
+    const p = map && map.cameraPosition; if (!p) return (map && map.range) || 0;
+    const kx = 111320 * Math.cos(SITE.lat * D2R), ky = 110574;
+    return Math.hypot((SITE.lng - p.lng) * kx, (SITE.lat - p.lat) * ky, (p.altitude || 0) - GROUND);
+  }
+  function updatePin() { if (!pin || !map) return; const show = !roofMode && camDist() > 230; if (show && !pin.isConnected) map.append(pin); if (!show && pin.isConnected) pin.remove(); }
   const lib = {};
   // The camera always turns around a focus point: the building (or the selected residence).
   const BUILDING_FOCUS = { ...SITE, altitude: GROUND + 5 };
@@ -441,7 +447,7 @@
         const mk = await google.maps.importLibrary('marker');
         pin = new m3.Marker3DElement({ position: { ...SITE, altitude: 38 }, altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, label: 'Oitis 22', drawsWhenOccluded: true, sizePreserved: true });
         if (mk && mk.PinElement) pin.append(new mk.PinElement({ background: '#c9a24a', borderColor: '#1f1b17', glyphColor: '#1f1b17', scale: 1.15 }));
-        map.addEventListener('gmp-rangechange', updatePin); updatePin();
+        updatePin(); setInterval(updatePin, 400);
       } catch (e) { pin = null; }
       ctl.classList.add('on');
       say('');
