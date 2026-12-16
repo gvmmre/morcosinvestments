@@ -161,7 +161,7 @@
   //  plans - the architect's exact plan dimensions, rotated/positioned to the measured walls
   const PLACE = { fit: { lat: 37.9482, lng: 23.75387, h: 0, file: 'fit4' }, plans: { lat: 37.9482051, lng: 23.7538734, h: 86.84, file: 'v6' } };
   // Footprint of today's building (measured), removed from Google's mesh so only the renovated building shows.
-  const OLD_BUILDING = '37.9482862,23.7539390,400 37.9482329,23.7540068,400 37.9481052,23.7538509,400 37.9481052,23.7538454,400 37.9481028,23.7538403,400 37.9480999,23.7538378,400 37.9480969,23.7538370,400 37.9481205,23.7537825,400 37.9482794,23.7537660,400';
+  const OLD_BUILDING = '37.9482862,23.7539390,400 37.9482329,23.7540068,400 37.9481127,23.7538601,400 37.9481052,23.7538699,400 37.9480844,23.7538445,400 37.9480938,23.7538323,400 37.9480972,23.7538364,400 37.9481205,23.7537825,400 37.9482794,23.7537660,400';
   // Roof terrace standing points (eye height 10.15 m above the street: deck +8.49 m, eyes +1.65 m).
   const ROOF_EYE = GROUND + 8.49 + 1.65;
   const ROOF_SPOTS = { sea: { lat: 37.9481349, lng: 23.7538252, heading: 228 }, hymettus: { lat: 37.9482271, lng: 23.7539634, heading: 95 } };
@@ -439,7 +439,7 @@
       map = new m3.Map3DElement({ ...VIEWS.area(), mode: state.labels ? 'HYBRID' : 'SATELLITE', defaultUIHidden: true, ...LIMITS });
       $('map').appendChild(map);
       flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
-      apron = new m3.Model3DElement({ src: new URL('../oitis22-apron-v2.glb', location.href).href, position: { lat: 37.9482, lng: 23.75387, altitude: 170.0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: 0, tilt: 270, roll: 0 }, scale: 1 });
+      apron = new m3.Model3DElement({ src: new URL('../oitis22-apron-v3.glb', location.href).href, position: { lat: 37.9482, lng: 23.75387, altitude: 170.0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: 0, tilt: 270, roll: 0 }, scale: 1 });
       for (const set of ['fit', 'plans']) for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
         const P = PLACE[set];
         models.push({ set, lvl, kind, el: new m3.Model3DElement({
