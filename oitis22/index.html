@@ -318,7 +318,7 @@ class Component extends DCLogic {
     scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
     const cam = new T.PerspectiveCamera(32, 1, 0.05, 600); this.cam = cam;
     const ctr = new OrbitControls(cam, r.domElement);
-    ctr.enableDamping = true; ctr.maxPolarAngle = Math.PI * 0.495; ctr.minDistance = 0.5; ctr.maxDistance = 160; ctr.zoomToCursor = true; ctr.screenSpacePanning = true;
+    ctr.enableDamping = true; ctr.maxPolarAngle = Math.PI * 0.495; ctr.minDistance = 0.5; ctr.maxDistance = 160; ctr.zoomToCursor = true; ctr.screenSpacePanning = true; ctr.zoomSpeed = 1.6;
     this.ctr = ctr;
     ctr.addEventListener('start', () => { this.tw = null; }); // the user takes over: stop any camera glide
     ctr.addEventListener('change', () => { this._dirty = true; });
@@ -1075,7 +1075,8 @@ class Component extends DCLogic {
       inside: [[15.5, 7.0, 5.5], [8.0, 1.4, -4.2]],
       roof: [[22, 17, 2], [9.5, 8.3, -9.5]]
     }[name];
-    const p1 = new T.Vector3(...V[0]), c1 = new T.Vector3(...V[1]);
+    let p1 = new T.Vector3(...V[0]), c1 = new T.Vector3(...V[1]);
+    if (name === 'inside') { c1 = new T.Vector3(9.4, 1.2, -7.4); p1 = this.orbitPos(c1, new T.Vector3(1, 0, 0.85), 57, Math.min(60, this.fitDist(10.4) * 0.9)); }
     if (name === 'inside' && !this.state.explode) this.setState({ cut: 0 });
     if (name === 'roof' && !this.state.explode) this.setState({ cut: 2 });
     if (snap) { this.cam.position.copy(p1); this.ctr.target.copy(c1); this.tw = null; }
@@ -1092,7 +1093,17 @@ class Component extends DCLogic {
     if (sel) setTimeout(() => this.flyToUnit(sel, u.lvl), 60);
   }
 
-  // Fly in over the selected residence, looking down into it from its street side.
+  // Camera distance at which a circle of radius R fills the narrower side of the view.
+  fitDist(R) {
+    const vf = this.cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * (this.cam.aspect || 1));
+    return R / Math.sin(Math.min(vf, hf) / 2);
+  }
+  // Camera looking at c from direction dir (horizontal), elevation el (degrees), distance d.
+  orbitPos(c, dir, el, d) {
+    const T = this.T, a = el * Math.PI / 180, h = new T.Vector3(dir.x, 0, dir.z).normalize();
+    return c.clone().add(h.multiplyScalar(d * Math.cos(a))).add(new T.Vector3(0, d * Math.sin(a), 0));
+  }
+  // Fly in over the selected residence: the whole apartment framed, looking down into it from outside.
   flyToUnit(id, lvl) {
     if (!this.T || !this.cam || !this.ctr) return;
     const T = this.T, box = new T.Box3();
@@ -1100,11 +1111,10 @@ class Component extends DCLogic {
     if (box.isEmpty()) return;
     const c = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3()), g = this.groups[lvl];
     if (g && this.targetY) c.y += this.targetY[lvl] - g.position.y;
-    c.y += 0.3;
-    const out = new T.Vector3(c.x - 9.5, 0, c.z + 7.5); if (out.lengthSq() < 0.01) out.set(1, 0, 1); out.normalize();
-    const dist = Math.max(8, Math.hypot(size.x, size.z) * 1.15);
-    const p1 = c.clone().add(out.multiplyScalar(dist * 0.55)).add(new T.Vector3(0, dist * 0.85, 0));
-    this.tw = { p0: this.cam.position.clone(), p1, c0: this.ctr.target.clone(), c1: c };
+    c.y += 0.4;
+    const out = new T.Vector3(c.x - 9.4, 0, c.z + 7.5); if (out.lengthSq() < 0.25) out.set(0.8, 0, 1);
+    const d = Math.min(45, Math.max(10, this.fitDist(0.5 * Math.hypot(size.x, size.z) + 0.5) * 0.92));
+    this.tw = { p0: this.cam.position.clone(), p1: this.orbitPos(c, out, 62, d), c0: this.ctr.target.clone(), c1: c };
   }
 
   save() {
@@ -1149,7 +1159,7 @@ class Component extends DCLogic {
 <script>
 (function(){
   const tpl=document.getElementById('tpl'); const root=document.getElementById('app');
-  const C=new Component(); let H=[];
+  const C=new Component(); window.__o22=C; let H=[];
   const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
   const expr=(s,sc)=>{s=s.trim(); if(s==='true')return true; if(s==='false')return false; return get(sc,s);};
   const sub=(str,sc)=>str.replace(/\{\{([^}]+)\}\}/g,(_,e)=>{const v=expr(e,sc);return v==null?'':String(v);});
