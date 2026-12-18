@@ -3,99 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Oitis 22 — Real 3D Setting</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Morcos Investments — Athens real estate</title>
+<meta name="description" content="Morcos Investments: residential development and investment property in Athens.">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; height: 100%; background: #1f1b17; color: #efe8db; font-family: 'DM Sans', sans-serif; }
-  #map { position: absolute; inset: 0; }
-  .panel { position: absolute; top: 18px; left: 18px; max-width: 330px; padding: 18px 20px; border-radius: 10px; background: rgba(31, 27, 23, 0.88); backdrop-filter: blur(6px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
-  .eyebrow { font-size: 11px; letter-spacing: 0.22em; font-weight: 600; color: #c9a24a; }
-  h1 { margin: 6px 0 6px; font-family: 'Cormorant Garamond', serif; font-size: 34px; line-height: 1; font-weight: 600; color: #f6f0e4; }
-  p { margin: 0; font-size: 13px; line-height: 1.5; color: #b3a894; }
-  .views { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; padding: 4px; border-radius: 999px; background: #1f1b17; box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
-  .views button { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; padding: 9px 16px; border: none; border-radius: 999px; cursor: pointer; background: transparent; color: #efe8db; white-space: nowrap; }
-  .views button[aria-pressed="true"] { background: #efe8db; color: #1f1b17; }
-  .views button:focus-visible { outline: 2px solid #c9a24a; outline-offset: 2px; }
-  #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; font-size: 13px; line-height: 1.6; color: #cfc5b4; pointer-events: none; }
-  .tune { margin-top: 10px; font-size: 11px; color: #8d8372; }
+  html, body { margin: 0; min-height: 100%; background: #1f1b17; color: #efe8db; font-family: 'DM Sans', sans-serif; }
+  main { max-width: 880px; margin: 0 auto; padding: 72px 24px 56px; }
+  .eyebrow { font-size: 12px; letter-spacing: 0.24em; font-weight: 600; color: #c9a24a; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: clamp(40px, 7vw, 64px); line-height: 1.02; margin: 12px 0 16px; color: #f6f0e4; }
+  p { font-size: 16px; line-height: 1.6; color: #b3a894; max-width: 60ch; }
+  .card { display: block; margin-top: 40px; padding: 28px; border: 1px solid #3a332b; border-radius: 12px; text-decoration: none; color: inherit; background: #26211c; transition: border-color .2s; }
+  .card:hover, .card:focus-visible { border-color: #c9a24a; outline: none; }
+  .card h2 { font-family: 'Cormorant Garamond', serif; font-size: 32px; margin: 6px 0 8px; color: #f6f0e4; font-weight: 600; }
+  .meta { font-size: 13px; color: #8d8372; }
+  .cta { display: inline-block; margin-top: 16px; font-weight: 600; color: #c9a24a; }
+  footer { margin-top: 64px; font-size: 12px; color: #6f665a; }
 </style>
 </head>
 <body>
-<div id="map" aria-label="Photorealistic 3D map of Oitis 22 and its surroundings"></div>
-<div id="status">Loading the real 3D setting…</div>
-<div class="panel">
-  <div class="eyebrow">ILIOUPOLI · ATHENS</div>
-  <h1>Oitis 22</h1>
-  <p>The renovated building placed in Google's photorealistic 3D city. Drag to look around, scroll to zoom, and use the views below.</p>
-  <div class="tune" id="tune"></div>
-</div>
-<div class="views" role="group" aria-label="Camera views">
-  <button type="button" data-v="aerial" aria-pressed="true">Aerial</button>
-  <button type="button" data-v="corner">Street corner</button>
-  <button type="button" data-v="sea">Roof terrace · sea view</button>
-  <button type="button" data-v="hymettus">Towards Hymettus</button>
-  <button type="button" data-v="orbit">Orbit</button>
-</div>
-<script>
-(function () {
-  const KEY = 'AIzaSyCiwW51jgBe-hRgPzfPznqNnLjhNYJP3vM';
-  // Calibration (can be overridden for fine-tuning with #lat=..&lng=..&h=..&alt=..)
-  const q = new URLSearchParams(location.hash.slice(1));
-  const num = (k, d) => (q.has(k) && isFinite(+q.get(k)) ? +q.get(k) : d);
-  const SITE = { lat: num('lat', 37.948205), lng: num('lng', 23.753870) };
-  const HEADING = num('h', 96);      // model rotation so plan axes match the real street grid
-  const ALT = num('alt', 0);
-  const status = document.getElementById('status');
-  const say = (t) => { status.textContent = t; status.style.display = t ? 'flex' : 'none'; };
-  window.gm_authFailure = () => say('Google rejected the map key from this page (' + location.origin + '). The key settings need this address added.');
-
-  const s = document.createElement('script');
-  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + KEY + '&v=beta&libraries=maps3d&language=en';
-  s.async = true;
-  s.onerror = () => say('The Google Maps script could not load here. This page may block it.');
-  s.onload = start;
-  document.head.appendChild(s);
-
-  // destination point from SITE at bearing (deg) and distance (m)
-  function dest(b, d) { const R = 6378137, br = b * Math.PI / 180, la = SITE.lat * Math.PI / 180, lo = SITE.lng * Math.PI / 180, dr = d / R;
-    const la2 = Math.asin(Math.sin(la) * Math.cos(dr) + Math.cos(la) * Math.sin(dr) * Math.cos(br));
-    const lo2 = lo + Math.atan2(Math.sin(br) * Math.sin(dr) * Math.cos(la), Math.cos(dr) - Math.sin(la) * Math.sin(la2));
-    return { lat: la2 * 180 / Math.PI, lng: lo2 * 180 / Math.PI }; }
-
-  async function start() {
-    try {
-      const { Map3DElement, Model3DElement } = await google.maps.importLibrary('maps3d');
-      const VIEWS = {
-        aerial: { center: { ...SITE, altitude: 12 }, range: 230, tilt: 62, heading: 30 },
-        corner: { center: { ...SITE, altitude: 7 }, range: 60, tilt: 76, heading: 330 },
-        sea: (() => { const c = dest(232, 400); return { center: { ...c, altitude: 0 }, range: 401, tilt: 88.6, heading: 232 }; })(),
-        hymettus: (() => { const c = dest(95, 400); return { center: { ...c, altitude: 30 }, range: 400, tilt: 86, heading: 95 }; })()
-      };
-      const map = new Map3DElement({ ...VIEWS.aerial, mode: 'SATELLITE', defaultUIHidden: false });
-      document.getElementById('map').appendChild(map);
-      const model = new Model3DElement({
-        src: new URL('./oitis22.glb', location.href).href,
-        position: { ...SITE, altitude: ALT },
-        altitudeMode: 'RELATIVE_TO_GROUND',
-        orientation: { heading: HEADING, tilt: 0, roll: 0 },
-        scale: 1
-      });
-      map.append(model);
-      say('');
-      document.getElementById('tune').textContent = '';
-      const btns = [...document.querySelectorAll('.views button')];
-      btns.forEach(b => b.addEventListener('click', () => {
-        btns.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        const v = b.dataset.v;
-        if (v === 'orbit') { map.flyCameraAround({ camera: VIEWS.aerial, durationMillis: 40000, rounds: 1 }); return; }
-        map.flyCameraTo({ endCamera: VIEWS[v], durationMillis: 2200 });
-      }));
-    } catch (e) {
-      say('The 3D map could not start: ' + (e && e.message ? e.message : e));
-    }
-  }
-})();
-</script>
+<main>
+  <div class="eyebrow">MORCOS INVESTMENTS · ATHENS</div>
+  <h1>Residential development in Athens</h1>
+  <p>Renovated and new-build residences in Athens, for owner-occupiers, investors and Golden Visa buyers.</p>
+  <a class="card" href="/oitis22/">
+    <div class="eyebrow">CURRENT PROJECT</div>
+    <h2>Oitis 22, Ilioupoli</h2>
+    <div class="meta">8 residences · Ground and first floor · Roof terrace</div>
+    <span class="cta">See it in 3D on Google Maps →</span>
+  </a>
+  <footer>© Morcos Investments · <a href="/investors/" style="color:#c9a24a">Investor login</a></footer>
+</main>
 </body>
 </html>
