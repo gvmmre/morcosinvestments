@@ -1,5 +1,5 @@
 {
- "v": "12191814",
+ "v": "12191843",
  "stops": [
   {
    "id": "ext_corner",
@@ -641,6 +641,17 @@
    "v": "234606",
    "links": [
     {
+     "to": "a4_bed",
+     "label": "Bedroom",
+     "d": [
+      0.9796,
+      -0.1704,
+      -0.1065
+     ],
+     "r": 2.35,
+     "los": true
+    },
+    {
      "to": "ext_oitis",
      "label": "Street",
      "d": [
@@ -650,6 +661,30 @@
      ],
      "r": 2.34,
      "los": false
+    }
+   ]
+  },
+  {
+   "id": "a4_bed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A4 · FIRST FLOOR",
+   "title": "A4 bedroom",
+   "short": "A4 · Bedroom",
+   "text": "A calm bedroom in warm oak and linen, with pendant lights, fitted storage and a door to the balcony.",
+   "yaw": 80,
+   "w": 5120,
+   "v": "9569be",
+   "links": [
+    {
+     "to": "a4_living",
+     "label": "Living room",
+     "d": [
+      -0.3749,
+      -0.2999,
+      -0.8772
+     ],
+     "r": 1.33,
+     "los": true
     }
    ]
   },
