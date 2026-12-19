@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Draft preview · Oitis 22 — Real location in Google 3D · Morcos Investments</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Oitis 22, Ilioupoli: the renovated building placed on its real corner in Google's photorealistic 3D Athens, with the view to the sea.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #1f1b17; color: #efe8db; font-family: 'DM Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+  #map { position: absolute; inset: 0; }
+  button { font-family: 'DM Sans', sans-serif; }
+  button:focus-visible, a:focus-visible { outline: 2px solid #c9a24a; outline-offset: 2px; }
+
+  /* ---------- side panel ---------- */
+  .panel { position: absolute; top: 16px; left: 16px; width: 310px; max-height: calc(100% - 110px); box-sizing: border-box; border-radius: 12px; background: rgba(31, 27, 23, 0.94); backdrop-filter: blur(6px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); display: flex; flex-direction: column; overflow: hidden; z-index: 3; }
+  .phead { display: flex; align-items: center; gap: 10px; padding: 16px 18px 0; }
+  .phead .titles { flex: 1; min-width: 0; }
+  .eyebrow { font-size: 11px; letter-spacing: 0.22em; font-weight: 600; color: #c9a24a; }
+  h1 { margin: 4px 0 0; font-family: 'Cormorant Garamond', serif; font-size: 34px; line-height: 1; font-weight: 600; color: #f6f0e4; }
+  .menuBtn { display: none; border: 1px solid #4a4237; background: #2a251f; color: #efe8db; border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .pbody { overflow-y: auto; padding: 12px 18px 18px; display: flex; flex-direction: column; gap: 16px; }
+  p { margin: 0; font-size: 13px; line-height: 1.5; color: #b3a894; }
+  .note { font-size: 11px; color: #8d8372; line-height: 1.45; }
+  .sec { font-size: 11px; letter-spacing: 0.18em; font-weight: 600; color: #8d8372; margin-bottom: 8px; }
+  .list { display: flex; flex-direction: column; gap: 4px; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 6px; cursor: pointer; text-align: left; font-size: 13px; font-weight: 500; border: 1px solid #332d26; background: transparent; color: #8d8372; }
+  .row .dot { width: 8px; height: 8px; border-radius: 50%; background: #4a4237; flex-shrink: 0; }
+  .row .nm { flex: 1; }
+  .row[aria-pressed="true"] { background: #2f2922; color: #efe8db; border-color: #4a4237; }
+  .row[aria-pressed="true"] .dot { background: #c9a24a; }
+  .lv[aria-pressed="true"] { background: #c9a24a; color: #1f1b17; border-color: #c9a24a; }
+  .lv[aria-pressed="true"] .dot { background: #1f1b17; }
+  .units { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .unit { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 9px 11px; border-radius: 6px; background: #26211c; border: 1px solid #332d26; color: #efe8db; cursor: pointer; text-align: left; }
+  .unit b { font-size: 14px; }
+  .unit span { font-size: 12px; color: #a79c8b; }
+  .unit.muted b, .unit.muted span { opacity: 0.6; }
+  .unit[aria-pressed="true"] { background: #c9a24a; border-color: #c9a24a; color: #1f1b17; }
+  .unit[aria-pressed="true"] span { color: #3a2f1c; opacity: 1; }
+  .unit[aria-pressed="true"] b { opacity: 1; }
+  .card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 8px; background: #2a251f; border: 1px solid #3a332b; }
+  .card .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .card .nm { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 600; color: #f6f0e4; }
+  .card .st { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; }
+  .card dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; font-size: 13px; }
+  .card dt { color: #8d8372; }
+  .card dd { margin: 0; }
+  .card .clear { align-self: flex-start; font-size: 12px; padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 1px solid #4a4237; background: transparent; color: #cfc5b4; }
+  .cta { display: block; text-align: center; padding: 11px 14px; border-radius: 999px; background: #c9a24a; color: #1f1b17; font-weight: 600; font-size: 13px; text-decoration: none; }
+  .links { font-size: 12px; }
+  .cta2 { display: block; width: 100%; text-align: center; padding: 10px 14px; border-radius: 999px; background: transparent; border: 1px solid #c9a24a; color: #e2c27a; font-weight: 600; font-size: 13px; cursor: pointer; margin-top: -8px; }
+  .draft { font-size: 10px; letter-spacing: 0.14em; font-weight: 600; color: #1f1b17; background: #efe8db; border-radius: 999px; padding: 3px 8px; margin-left: 8px; vertical-align: 1px; }
+  .links a { color: #c9a24a; }
+
+  /* ---------- views ---------- */
+  .views { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: #1f1b17; box-shadow: 0 6px 24px rgba(0,0,0,0.35); z-index: 3; }
+  .views .opts { display: flex; gap: 4px; }
+  .views button.v { font-size: 13px; font-weight: 500; padding: 9px 16px; border: none; border-radius: 999px; cursor: pointer; background: transparent; color: #efe8db; white-space: nowrap; }
+  .views button.v[aria-pressed="true"] { background: #efe8db; color: #1f1b17; }
+  .viewsBtn { display: none; }
+
+  /* ---------- roof (first-person) mode ---------- */
+  #look { position: absolute; inset: 0; z-index: 2; display: none; cursor: grab; touch-action: none; outline: none; }
+  #look.on { display: block; }
+  #look:active { cursor: grabbing; }
+  .roofbar { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border-radius: 999px; background: rgba(31,27,23,0.92); font-size: 13px; color: #efe8db; box-shadow: 0 6px 24px rgba(0,0,0,0.35); white-space: nowrap; }
+  .roofbar.on { display: flex; }
+  .roofbar button { border: none; border-radius: 999px; padding: 7px 14px; background: #efe8db; color: #1f1b17; font-weight: 600; font-size: 12px; cursor: pointer; }
+
+  #status { position: absolute; top: 16px; right: 16px; max-width: 320px; padding: 10px 14px; border-radius: 8px; background: rgba(31,27,23,0.9); font-size: 12px; line-height: 1.5; color: #cfc5b4; z-index: 3; }
+  .chip { display: none; }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 760px) {
+    .panel { top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; max-height: calc(100% - 110px); }
+    .phead { padding: 10px 12px 10px 16px; }
+    h1 { font-size: 26px; }
+    .eyebrow { font-size: 10px; }
+    .menuBtn { display: block; }
+    .panel:not(.open) .pbody { display: none; }
+    .panel.open .pbody { padding-top: 4px; }
+    .views { bottom: calc(14px + env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; border-radius: 18px; }
+    .views .opts { display: none; flex-direction: column; }
+    .views.open .opts { display: flex; }
+    .views button.v { text-align: center; padding: 11px 18px; font-size: 14px; }
+    .viewsBtn { display: block; border: none; border-radius: 999px; padding: 11px 18px; background: #efe8db; color: #1f1b17; font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+    .roofbar { top: auto; bottom: calc(76px + env(safe-area-inset-bottom)); font-size: 12px; }
+    .chip { position: absolute; left: 10px; right: 10px; top: calc(78px + env(safe-area-inset-top)); z-index: 3; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 12px; background: rgba(31,27,23,0.94); font-size: 13px; box-shadow: 0 6px 24px rgba(0,0,0,0.35); }
+    .chip.on { display: flex; }
+    .chip .t { flex: 1; min-width: 0; }
+    .chip button { border: 1px solid #4a4237; background: #2a251f; color: #efe8db; border-radius: 999px; padding: 7px 12px; font-size: 12px; cursor: pointer; }
+    #status { left: 10px; right: 10px; top: auto; bottom: calc(80px + env(safe-area-inset-bottom)); max-width: none; }
+  }
+</style>
+</head>
+<body>
+<div id="map" aria-label="Photorealistic 3D map of Oitis 22 and its surroundings"></div>
+<div id="look" tabindex="0" aria-label="3D view. Drag to turn around the building, pinch or scroll to zoom. Arrow keys also turn."></div>
+<div id="status">Loading the real 3D setting…</div>
+
+<div class="panel" id="panel">
+  <div class="phead">
+    <div class="titles">
+      <div class="eyebrow">ILIOUPOLI · ATHENS<span class="draft">DRAFT PREVIEW</span></div>
+      <h1>Oitis 22</h1>
+    </div>
+    <button type="button" class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="pbody">Menu</button>
+  </div>
+  <div class="pbody" id="pbody">
+    <p>The architect's design for the renovated building, on its real corner of Oitis and Armatolon in Google's photorealistic 3D Athens. Drag to turn around the building, pinch or scroll to zoom.</p>
+    <a class="cta" href="../">Open the detailed 3D model</a>
+    <button type="button" class="cta2" data-g="0">Architect's renders · exterior and interiors</button>
+    <div id="cardBox"></div>
+    <div>
+      <div class="sec" id="availNote">RESIDENCES</div>
+      <div class="units" id="units"></div>
+      <p class="note" style="margin-top:8px">Tap a residence to highlight it on the building.</p>
+    </div>
+    <div>
+      <div class="sec">LEVELS</div>
+      <div class="list" id="levels"></div>
+    </div>
+    <div>
+      <div class="sec">SHOW</div>
+      <div class="list" id="toggles"></div>
+      <p class="note" style="margin-top:8px">Architect's design: the architect's own 3D model of the full building, always at its exact plan dimensions. Cutting a floor or picking a residence shows the plan model. Fit to today's outline: On matches the current building as measured on the map. Off shows the architect's exact plan dimensions.</p>
+    </div>
+    <div class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query=37.948205,23.753866" target="_blank" rel="noopener">Open in Google Maps</a> · <a href="/">Morcos Investments</a></div>
+  </div>
+</div>
+
+<div class="chip" id="chip"><span class="t" id="chipText"></span><button type="button" id="chipMore">Details</button><button type="button" id="chipClear" aria-label="Clear selection">✕</button></div>
+
+<div class="roofbar" id="roofbar"><span>On the roof terrace · drag to look around</span><button type="button" id="roofExit">Exit roof view</button></div>
+
+<div class="views" id="views" role="group" aria-label="Camera views">
+  <div class="opts" id="viewOpts">
+    <button type="button" class="v" data-v="coast">To the coast</button>
+    <button type="button" class="v" data-v="athens">Athens</button>
+    <button type="button" class="v" data-v="area" aria-pressed="true">Neighbourhood</button>
+    <button type="button" class="v" data-v="aerial">Building</button>
+    <button type="button" class="v" data-v="corner">Street corner</button>
+    <button type="button" class="v" data-v="sea">Roof terrace · sea view</button>
+    <button type="button" class="v" data-v="hymettus">Roof terrace · Hymettus</button>
+    <button type="button" class="v" data-v="orbit">Orbit</button>
+  </div>
+  <button type="button" class="viewsBtn" id="viewsBtn" aria-expanded="false">View: Neighbourhood</button>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const KEY = 'AIzaSyCiwW51jgBe-hRgPzfPznqNnLjhNYJP3vM';
+
+  // ---------------- site data ----------------
+  // Building centre and street level in Google's altitude datum (measured on the map).
+  const SITE = { lat: 37.948205, lng: 23.753866 };
+  // Street level at the entrance (Google's datum; Oitis falls ~2 m to the corner). The model's lobby floor sits here.
+  const GROUND = 177.05;
+  // Two placements of the model:
+  //  fit   - geometry fitted so its slab outline lands on today's building outline measured on the map
+  //  plans - the architect's exact plan dimensions, rotated/positioned to the measured walls
+  const PLACE = { fit: { lat: 37.9482, lng: 23.75387, h: 0, file: 'fit4' }, plans: { lat: 37.9482051, lng: 23.7538734, h: 86.84, file: 'v6' } };
+  // Footprint of today's building (measured), removed from Google's mesh so only the renovated building shows.
+  const OLD_BUILDING = '37.9482862,23.7539390,400 37.9482329,23.7540068,400 37.9481127,23.7538601,400 37.9481052,23.7538699,400 37.9480844,23.7538445,400 37.9480938,23.7538323,400 37.9480972,23.7538364,400 37.9481205,23.7537825,400 37.9482794,23.7537660,400';
+  // Roof terrace standing points (eye height 10.15 m above the street: deck +8.49 m, eyes +1.65 m).
+  const ROOF_EYE = GROUND + 8.49 + 1.65;
+  const ROOF_SPOTS = { sea: { lat: 37.9481349, lng: 23.7538252, heading: 228 }, hymettus: { lat: 37.9482271, lng: 23.7539634, heading: 95 } };
+  // Camera kept within ~14 km of the building, at least 2 m above ground.
+  const LIMITS = { bounds: { south: SITE.lat - 0.13, north: SITE.lat + 0.13, west: SITE.lng - 0.17, east: SITE.lng + 0.17 }, minAltitude: 2, maxAltitude: 12000, maxTilt: 80 };
+
+  const UNITS = [
+    { id: 'G1', lvl: 0, floor: 'Ground', beds: 1, int: '45.10', out: 'Private roof lounge 11.40 m²', price: '€275,000' },
+    { id: 'G2', lvl: 0, floor: 'Ground', beds: 1, int: '40.70', out: 'Private roof lounge 10.35 m²', price: '€265,000' },
+    { id: 'G3', lvl: 0, floor: 'Ground', beds: 1, int: '40.60', out: 'Private roof lounge 10.35 m²', price: '€265,000' },
+    { id: 'G4', lvl: 0, floor: 'Ground', beds: 1, int: '40.29', out: 'Private roof lounge 10.35 m²', price: '€265,000' },
+    { id: 'A1', lvl: 1, floor: 'First', beds: 1, int: '45.10', out: 'Balcony 4.50 m²', price: '€295,000' },
+    { id: 'A2', label: 'A2 duplex', lvl: 1, floor: 'First + roof', beds: 2, int: '52.74', out: 'Balcony 6.13 m² + roof terrace 27.16 m²', price: '€349,000' },
+    { id: 'A3', lvl: 1, floor: 'First', beds: 1, int: '40.60', out: 'Balcony 18.72 m² · sea view', price: '€280,000' },
+    { id: 'A4', lvl: 1, floor: 'First', beds: 1, int: '40.29', out: 'Balcony 9.57 m²', price: '€280,000' }
+  ];
+  const STC = { Available: '#c9a24a', Reserved: '#e0a03a', Sold: '#a79c8b' };
+  let SHAPES = null;   // apartment outlines (units.json)
+
+  // ---------------- state ----------------
+  const state = { cut: 2, building: true, furniture: true, fit: true, labels: true, arch: true, sel: null, view: 'area', avail: {}, availDate: '' };
+  const $ = (id) => document.getElementById(id);
+  const status = $('status');
+  const say = (t) => { status.textContent = t; status.style.display = t ? 'block' : 'none'; };
+  window.gm_authFailure = () => say('Google rejected the map key from this page (' + location.origin + ').');
+  const isPhone = () => window.matchMedia('(max-width: 760px)').matches;
+  const unitInfo = (u) => { const a = state.avail[u.id] || {}; return { ...u, status: a.status || 'Available', price: a.price || u.price }; };
+
+  // ---------------- panel ----------------
+  const LV = [{ k: 2, name: 'Full building', sub: 'roof terrace' }, { k: 1, name: 'First floor', sub: 'cut' }, { k: 0, name: 'Ground floor', sub: 'cut' }];
+  const TG = [{ k: 'arch', name: "Architect's design" }, { k: 'labels', name: 'Street & place names' }, { k: 'building', name: 'Renovated building' }, { k: 'furniture', name: 'Furniture' }, { k: 'fit', name: "Fit to today's outline" }];
+  function rowBtn(cls, pressed, name, sub, onClick) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-pressed', String(pressed));
+    b.innerHTML = '<span class="dot"></span><span class="nm"></span><span style="font-size:12px"></span>';
+    b.children[1].textContent = name; b.children[2].textContent = sub; b.onclick = onClick; return b;
+  }
+  function drawPanel() {
+    $('levels').replaceChildren(...LV.map(l => rowBtn('row lv', state.cut === l.k, l.name, l.sub, () => { state.cut = l.k; state.building = true; if (state.sel && UNITS.find(u => u.id === state.sel).lvl !== l.k) { state.sel = null; focus = { ...BUILDING_FOCUS }; } apply(); })));
+    $('toggles').replaceChildren(...TG.map(t => rowBtn('row', state[t.k], t.name, state[t.k] ? 'On' : 'Off', () => { state[t.k] = !state[t.k]; if (t.k === 'building' && !state.building) { state.sel = null; focus = { ...BUILDING_FOCUS }; } apply(); })));
+    $('units').replaceChildren(...UNITS.map(u0 => { const u = unitInfo(u0);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'unit' + (u.status !== 'Available' ? ' muted' : ''); b.setAttribute('aria-pressed', String(state.sel === u.id));
+      b.innerHTML = '<b></b><span></span>'; b.children[0].textContent = u.label || u.id; b.children[1].textContent = u.int + ' m² · ' + (u.status === 'Available' ? u.price : u.status);
+      b.onclick = () => select(state.sel === u.id ? null : u.id); return b; }));
+    if (state.availDate) $('availNote').textContent = 'RESIDENCES · UPDATED ' + state.availDate.toUpperCase();
+    const box = $('cardBox'); box.replaceChildren();
+    const u0 = UNITS.find(u => u.id === state.sel);
+    if (u0) { const u = unitInfo(u0);
+      const c = document.createElement('div'); c.className = 'card';
+      c.innerHTML = '<div class="top"><span class="nm"></span><span class="st"></span></div><dl><dt>Floor</dt><dd></dd><dt>Bedrooms</dt><dd></dd><dt>Interior</dt><dd></dd><dt>Outdoor</dt><dd></dd><dt>Price</dt><dd></dd></dl><button type="button" class="clear">Show whole building</button>';
+      c.querySelector('.nm').textContent = u.label || u.id; const st = c.querySelector('.st'); st.textContent = u.status.toUpperCase(); st.style.color = STC[u.status] || '#c9a24a';
+      const dd = c.querySelectorAll('dd'); dd[0].textContent = u.floor; dd[1].textContent = u.beds; dd[2].textContent = u.int + ' m²'; dd[3].textContent = u.out; dd[4].textContent = u.status === 'Available' ? u.price : '—';
+      c.querySelector('.clear').onclick = () => select(null);
+      box.appendChild(c); }
+    // phone chip
+    const chip = $('chip');
+    if (u0 && isPhone() && !$('panel').classList.contains('open')) { const u = unitInfo(u0); $('chipText').textContent = (u.label || u.id) + ' · ' + u.int + ' m² · ' + (u.status === 'Available' ? u.price : u.status); chip.classList.add('on'); }
+    else chip.classList.remove('on');
+  }
+  function setViews(open) { $('views').classList.toggle('open', open); $('viewsBtn').setAttribute('aria-expanded', String(open)); }
+  function setMenu(open) { if (open) setViews(false); $('panel').classList.toggle('open', open); $('menuBtn').setAttribute('aria-expanded', String(open)); $('menuBtn').textContent = open ? 'Close' : 'Menu'; drawPanel(); }
+  $('menuBtn').onclick = () => setMenu(!$('panel').classList.contains('open'));
+  $('chipMore').onclick = () => setMenu(true);
+  $('chipClear').onclick = () => select(null);
+  window.addEventListener('resize', () => drawPanel());
+
+  // ---------------- availability (same file as the 3D model) ----------------
+  fetch('../../availability.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || typeof j !== 'object') return;
+    for (const k in (j.units || {})) { const u = j.units[k] || {}; state.avail[k] = { status: String(u.status || 'Available'), price: u.price ? String(u.price) : null }; }
+    state.availDate = j.updated ? String(j.updated) : ''; drawPanel();
+  }).catch(() => {});
+  drawPanel();
+
+  // ---------------- map ----------------
+  let map, models = [], archEl = null, archFurn = null, flattener = null, apron = null, polys = [], roofMode = null, auto = null, pin = null;
+  // Distance from the camera to the building (Google reports range 0 after some flights, so measure from the camera itself).
+  function camDist() {
+    const p = map && map.cameraPosition; if (!p) return (map && map.range) || 0;
+    const kx = 111320 * Math.cos(SITE.lat * D2R), ky = 110574;
+    return Math.hypot((SITE.lng - p.lng) * kx, (SITE.lat - p.lat) * ky, (p.altitude || 0) - GROUND);
+  }
+  function updatePin() { if (!pin || !map) return; const show = !roofMode && camDist() > 230; if (show && !pin.isConnected) map.append(pin); if (!show && pin.isConnected) pin.remove(); }
+  const lib = {};
+  // The camera always turns around a focus point: the building (or the selected residence).
+  const BUILDING_FOCUS = { ...SITE, altitude: GROUND + 5 };
+  let focus = { ...BUILDING_FOCUS };
+  const LIM = { tiltMin: 15, tiltMax: 80, rangeMin: 6, rangeMax: 15000 };
+  const VIEWS = {
+    area: () => ({ center: { ...BUILDING_FOCUS }, range: 480, tilt: 52, heading: 20 }),
+    athens: () => ({ center: { ...BUILDING_FOCUS }, range: 7200, tilt: 50, heading: 330 }),
+    coast: () => ({ center: { ...BUILDING_FOCUS }, range: 8200, tilt: 69, heading: 238 }),
+    aerial: () => ({ center: { ...BUILDING_FOCUS }, range: 130, tilt: 55, heading: 25 }),
+    corner: () => ({ center: { ...BUILDING_FOCUS }, range: 62, tilt: 70, heading: 40 })
+  };
+
+  function apply() {
+    drawPanel();
+    if (!map) return;
+    const mode = state.labels ? 'HYBRID' : 'SATELLITE'; if (map.mode !== mode) map.mode = mode;
+    if (flattener) { if (state.building && !flattener.isConnected) map.append(flattener); if (!state.building && flattener.isConnected) flattener.remove(); }
+    if (apron) { if (state.building && !apron.isConnected) map.append(apron); if (!state.building && apron.isConnected) apron.remove(); }
+    const archOn = state.building && state.arch && state.cut === 2 && !state.sel;
+    if (archEl) { if (archOn && !archEl.isConnected) map.append(archEl); if (!archOn && archEl.isConnected) archEl.remove(); }
+    if (archFurn) { const sh = archOn && state.furniture; if (sh && !archFurn.isConnected) map.append(archFurn); if (!sh && archFurn.isConnected) archFurn.remove(); }
+    models.forEach(m => { const show = state.building && !archOn && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture) && m.set === (state.fit ? 'fit' : 'plans');
+      if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
+    drawUnitShapes();
+  }
+
+  // Apartment outlines on the floor that is cut open; the selected residence is filled gold and labelled.
+  function drawUnitShapes() {
+    polys.forEach(p => p.remove()); polys = [];
+    if (!map || !SHAPES || !lib.Polygon3DElement || !state.building) return;
+    const set = SHAPES[state.fit ? 'fit' : 'plans'];
+    UNITS.forEach(u => {
+      const g = set[u.id]; if (!g) return;
+      const selected = state.sel === u.id, onLevel = state.cut === u.lvl;
+      if (!selected && !onLevel) return;
+      const alt = g.floor + (selected ? 0.3 : 0.15);
+      const mk = (pts, fill, stroke) => {
+        const el = new lib.Polygon3DElement({ path: pts.map(p => ({ lat: p[0], lng: p[1], altitude: GROUND + alt })), altitudeMode: 'ABSOLUTE',
+          fillColor: fill, strokeColor: stroke, strokeWidth: selected ? 6 : 2, drawsOccludedSegments: selected });
+        map.append(el); polys.push(el);
+      };
+      mk(g.path, selected ? 'rgba(255,196,64,0.72)' : 'rgba(201,162,74,0.12)', selected ? '#ffcf4a' : 'rgba(201,162,74,0.9)');
+      if (g.balcony && selected) mk(g.balcony, 'rgba(255,196,64,0.45)', '#ffcf4a');
+      if (selected && lib.Marker3DElement) { const mk3 = new lib.Marker3DElement({ position: { lat: g.center[0], lng: g.center[1], altitude: GROUND + g.floor + 3.4 }, altitudeMode: 'ABSOLUTE', label: u.label || u.id, drawsWhenOccluded: true }); map.append(mk3); polys.push(mk3); }
+    });
+  }
+
+  // ---------------- camera ----------------
+  const ctl = $('look');
+  const D2R = Math.PI / 180;
+  function stopAll() { if (auto) { cancelAnimationFrame(auto); auto = null; } if (map && map.stopCameraAnimation) map.stopCameraAnimation(); }
+  function flyTo(cam, ms = 1700) { stopAll(); exitRoof(false); map.flyCameraTo({ endCamera: cam, durationMillis: ms }); }
+  // Orbit parameters about the focus point that keep the camera exactly where it is now (no jump when a gesture starts).
+  function orbitFromCamera() {
+    const p = map.cameraPosition;
+    if (!p) return { heading: map.heading || 0, tilt: map.tilt || 55, range: map.range || 120 };
+    const kx = 111320 * Math.cos(focus.lat * D2R), ky = 110574;
+    const E = (focus.lng - p.lng) * kx, N = (focus.lat - p.lat) * ky, U = focus.altitude - p.altitude, hz = Math.hypot(E, N);
+    return { heading: (Math.atan2(E, N) / D2R + 360) % 360, tilt: Math.atan2(hz, -U) / D2R, range: Math.hypot(hz, U) };
+  }
+  function setOrbit(o) {
+    o.tilt = Math.max(LIM.tiltMin, Math.min(LIM.tiltMax, o.tilt));
+    o.range = Math.max(LIM.rangeMin, Math.min(LIM.rangeMax, o.range));
+    o.heading = ((o.heading % 360) + 360) % 360;
+    map.center = { ...focus }; map.range = o.range; map.heading = o.heading; map.tilt = o.tilt;
+    updatePin();
+  }
+  function setViewButtons(v) {
+    state.view = v;
+    document.querySelectorAll('#viewOpts .v').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v)));
+    const b = document.querySelector('#viewOpts .v[data-v="' + v + '"]');
+    $('viewsBtn').textContent = b ? 'View: ' + b.textContent : 'Choose a view';
+  }
+  function goView(v) {
+    setViewButtons(v); $('views').classList.remove('open'); $('viewsBtn').setAttribute('aria-expanded', 'false');
+    if (v === 'sea' || v === 'hymettus') { enterRoof(v); return; }
+    if (state.sel) { state.sel = null; state.cut = 2; apply(); }
+    focus = { ...BUILDING_FOCUS };
+    if (v === 'orbit') {
+      flyTo(VIEWS.aerial(), 1200);
+      const once = () => { map.removeEventListener('gmp-animationend', once); if (state.view === 'orbit') startAuto(); };
+      map.addEventListener('gmp-animationend', once);
+      return;
+    }
+    flyTo(VIEWS[v]());
+  }
+  function startAuto() {
+    const o = orbitFromCamera(); let last = performance.now();
+    const step = (t) => { o.heading += (t - last) * 0.006; last = t; setOrbit(o); auto = requestAnimationFrame(step); };
+    auto = requestAnimationFrame(step);
+  }
+
+  // Roof terrace mode: the camera stands at eye height on the roof terrace and turns in place.
+  function destPoint(lat, lng, bearing, dist) { const R = 6378137, br = bearing * D2R, la = lat * D2R, lo = lng * D2R, dr = dist / R;
+    const la2 = Math.asin(Math.sin(la) * Math.cos(dr) + Math.cos(la) * Math.sin(dr) * Math.cos(br));
+    const lo2 = lo + Math.atan2(Math.sin(br) * Math.sin(dr) * Math.cos(la), Math.cos(dr) - Math.sin(la) * Math.sin(la2));
+    return { lat: la2 / D2R, lng: lo2 / D2R }; }
+  function roofFov() { const aspect = innerWidth / Math.max(1, innerHeight); return Math.max(40, Math.min(80, 2 * Math.atan(Math.tan(32 * D2R) / aspect) / D2R)); }
+  function placeRoofCamera() {   // centre 20 m ahead on the line of sight, so the camera sits exactly on the eye point
+    const d = 20, t = roofMode.tilt * D2R, c = destPoint(roofMode.lat, roofMode.lng, roofMode.heading, d * Math.sin(t));
+    map.heading = roofMode.heading; map.tilt = roofMode.tilt; map.range = d;
+    map.center = { lat: c.lat, lng: c.lng, altitude: ROOF_EYE - d * Math.cos(t) };
+  }
+  function enterRoof(v) {
+    stopAll();
+    const s = ROOF_SPOTS[v];
+    roofMode = { lat: s.lat, lng: s.lng, heading: s.heading, tilt: 88 };
+    if (state.cut !== 2 || state.sel) { state.cut = 2; state.sel = null; apply(); }
+    map.maxTilt = 90; map.fov = roofFov();
+    placeRoofCamera(); updatePin();
+    $('roofbar').classList.add('on');
+  }
+  function exitRoof(toAerial) {
+    if (!roofMode) return;
+    roofMode = null; $('roofbar').classList.remove('on');
+    map.fov = 35; map.maxTilt = LIMITS.maxTilt;
+    if (toAerial) { setViewButtons('aerial'); focus = { ...BUILDING_FOCUS }; map.flyCameraTo({ endCamera: VIEWS.aerial(), durationMillis: 1500 }); }
+  }
+  $('roofExit').onclick = () => exitRoof(true);
+
+  // One set of gestures for mouse, trackpad and touch:
+  //   drag = turn around the building (or look around on the roof) · pinch / scroll = zoom · two-finger twist = turn
+  { const ptrs = new Map(); let g0 = null, raf = 0, pending = null;
+    const commit = () => { raf = 0; if (!pending) return; if (roofMode) placeRoofCamera(); else setOrbit(pending); pending = null; };
+    const queue = (o) => { pending = o; if (!raf) raf = requestAnimationFrame(commit); };
+    const snapshot = () => { const pts = [...ptrs.values()];
+      const base = roofMode ? { heading: roofMode.heading, tilt: roofMode.tilt } : (pending ? { ...pending } : orbitFromCamera());
+      const g = { ...base, pts: pts.map(p => ({ ...p })), fov: map.fov };
+      if (pts.length >= 2) { g.d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y); g.a = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x); g.my = (pts[0].y + pts[1].y) / 2; }
+      return g; };
+    ctl.addEventListener('pointerdown', (e) => {
+      if (!map) return; stopAll(); if (!roofMode && state.view !== 'custom') setViewButtons('custom');
+      ctl.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); g0 = snapshot(); });
+    ctl.addEventListener('pointermove', (e) => {
+      if (!ptrs.has(e.pointerId) || !g0) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pts = [...ptrs.values()], k = 180 / Math.max(360, innerWidth);
+      if (roofMode) {
+        if (pts.length === 1) { roofMode.heading = (g0.heading - (pts[0].x - g0.pts[0].x) * k * 0.9 + 360) % 360; roofMode.tilt = Math.max(60, Math.min(90, g0.tilt - (pts[0].y - g0.pts[0].y) * k * 0.6)); }
+        else if (pts.length >= 2 && g0.d) { const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y); map.fov = Math.max(25, Math.min(80, g0.fov * g0.d / Math.max(1, d))); }
+        queue({});
+        return;
+      }
+      if (pts.length === 1) queue({ heading: g0.heading - (pts[0].x - g0.pts[0].x) * k, tilt: g0.tilt - (pts[0].y - g0.pts[0].y) * k * 0.6, range: g0.range });
+      else if (pts.length >= 2 && g0.d) {
+        const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y), a = Math.atan2(pts[1].y - pts[0].y, pts[1].x - pts[0].x), my = (pts[0].y + pts[1].y) / 2;
+        queue({ heading: g0.heading - (a - g0.a) / D2R, tilt: g0.tilt - (my - g0.my) * k * 0.6, range: g0.range * g0.d / Math.max(1, d) });
+      }
+    });
+    const up = (e) => { if (!ptrs.has(e.pointerId)) return; ptrs.delete(e.pointerId); g0 = ptrs.size ? snapshot() : null; };
+    ctl.addEventListener('pointerup', up); ctl.addEventListener('pointercancel', up);
+    ctl.addEventListener('wheel', (e) => {
+      if (!map) return; e.preventDefault(); stopAll();
+      if (roofMode) { map.fov = Math.max(25, Math.min(80, map.fov * Math.exp(e.deltaY * 0.002))); placeRoofCamera(); return; }
+      if (state.view !== 'custom') setViewButtons('custom');
+      const o = pending ? { ...pending } : orbitFromCamera(); o.range *= Math.exp(e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)); queue(o);
+    }, { passive: false });
+    ctl.addEventListener('keydown', (e) => {
+      if (!map) return; const o = roofMode ? null : orbitFromCamera(); let used = true;
+      if (roofMode) { if (e.key === 'ArrowLeft') roofMode.heading -= 5; else if (e.key === 'ArrowRight') roofMode.heading += 5; else if (e.key === 'ArrowUp') roofMode.tilt = Math.min(90, roofMode.tilt + 2); else if (e.key === 'ArrowDown') roofMode.tilt = Math.max(60, roofMode.tilt - 2); else used = false; if (used) { stopAll(); queue({}); } }
+      else { if (e.key === 'ArrowLeft') o.heading -= 6; else if (e.key === 'ArrowRight') o.heading += 6; else if (e.key === 'ArrowUp') o.tilt += 4; else if (e.key === 'ArrowDown') o.tilt -= 4; else if (e.key === '+' || e.key === '=') o.range /= 1.2; else if (e.key === '-') o.range *= 1.2; else used = false; if (used) { stopAll(); queue(o); } }
+      if (used) e.preventDefault();
+    });
+    ['gesturestart', 'gesturechange'].forEach(ev => ctl.addEventListener(ev, (e) => e.preventDefault()));
+  }
+
+  // Selecting a residence: cut the building open at its floor, outline it in gold and frame it from its street side.
+  function select(id) {
+    state.sel = id;
+    if (id) {
+      const u = UNITS.find(x => x.id === id);
+      state.building = true; state.cut = u.lvl;
+      if (isPhone()) setMenu(false);
+      const g = SHAPES && SHAPES[state.fit ? 'fit' : 'plans'][id];
+      if (map && g) { setViewButtons('custom'); focus = { lat: g.center[0], lng: g.center[1], altitude: GROUND + g.floor + 1.2 }; flyTo({ center: { ...focus }, range: 40, tilt: 42, heading: 40 }, 1500); }   // from above the open street corner, looking into the opened floor
+    } else {
+      state.cut = 2;
+      if (map) { focus = { ...BUILDING_FOCUS }; setViewButtons('aerial'); flyTo(VIEWS.aerial(), 1500); }
+    }
+    apply();
+  }
+
+  // ---------------- load Google Maps ----------------
+  const s = document.createElement('script');
+  s.src = 'https://maps.googleapis.com/maps/api/js?key=' + KEY + '&v=beta&libraries=maps3d&language=en&loading=async&callback=__oitisInit';
+  s.async = true;
+  s.onerror = () => say('The Google Maps script could not load.');
+  window.__oitisInit = start;
+  document.head.appendChild(s);
+  fetch('../../map/units.json').then(r => r.ok ? r.json() : null).then(j => { SHAPES = j; drawUnitShapes(); }).catch(() => {});
+
+  async function start() {
+    try {
+      const m3 = await google.maps.importLibrary('maps3d');
+      Object.assign(lib, m3);
+      map = new m3.Map3DElement({ ...VIEWS.area(), mode: state.labels ? 'HYBRID' : 'SATELLITE', defaultUIHidden: true, ...LIMITS });
+      $('map').appendChild(map);
+      flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
+      apron = new m3.Model3DElement({ src: new URL('../../oitis22-apron-v4.glb', location.href).href, position: { lat: 37.9482, lng: 23.75387, altitude: 170.0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: 0, tilt: 270, roll: 0 }, scale: 1 });
+      for (const set of ['fit', 'plans']) for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
+        const P = PLACE[set];
+        models.push({ set, lvl, kind, el: new m3.Model3DElement({
+          src: new URL('../../oitis22-l' + lvl + '-' + kind + '-' + P.file + '.glb', location.href).href,
+          position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE',
+          orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }) });
+      }
+      // The architect's 3D design: same file frame as the plan models (placed like the 'plans' set). Roof furniture sits 15 cm higher on its deck.
+      { const P = PLACE.plans;
+        archEl = new m3.Model3DElement({ src: new URL('../oitis22-arch.glb', location.href).href, position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE', orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 });
+        archFurn = new m3.Model3DElement({ src: new URL('../../oitis22-l2-furn-' + P.file + '.glb', location.href).href, position: { lat: P.lat, lng: P.lng, altitude: GROUND + 0.15 }, altitudeMode: 'ABSOLUTE', orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }); }
+      apply();
+      // Gold pin over the building, shown whenever the camera is far enough that the building gets small.
+      try {
+        const mk = await google.maps.importLibrary('marker');
+        pin = new m3.Marker3DElement({ position: { ...SITE, altitude: 38 }, altitudeMode: 'RELATIVE_TO_GROUND', extruded: true, label: 'Oitis 22', drawsWhenOccluded: true, sizePreserved: true });
+        if (mk && mk.PinElement) pin.append(new mk.PinElement({ background: '#c9a24a', borderColor: '#1f1b17', glyphColor: '#1f1b17', scale: 1.15 }));
+        updatePin(); setInterval(updatePin, 400);
+      } catch (e) { pin = null; }
+      ctl.classList.add('on');
+      say('');
+      document.querySelectorAll('#viewOpts .v').forEach(b => b.addEventListener('click', () => goView(b.dataset.v)));
+      $('viewsBtn').onclick = () => { const o = !$('views').classList.contains('open'); if (o && $('panel').classList.contains('open')) setMenu(false); setViews(o); };
+    } catch (e) {
+      say('The 3D map could not start: ' + (e && e.message ? e.message : e));
+    }
+  }
+})();
+</script>
+<!-- Architect's renders gallery (draft preview) -->
+<style>
+.rg{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:rgba(22,19,16,0.97);color:#efe8db;font-family:'DM Sans',sans-serif}
+.rg.open{display:flex}
+.rg-top{display:flex;align-items:center;gap:16px;padding:16px 20px 10px}
+.rg-top .t{flex:1;min-width:0}
+.rg-eb{font-size:11px;letter-spacing:0.22em;font-weight:600;color:#c9a24a}
+.rg-h{font-family:'Cormorant Garamond',serif;font-size:28px;line-height:1.1;font-weight:600;color:#f6f0e4;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg-n{font-size:13px;color:#a79c8b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg-x{width:44px;height:44px;border-radius:50%;border:1px solid #4a4237;background:#2a251f;color:#efe8db;font-size:18px;cursor:pointer;flex-shrink:0}
+.rg-main{position:relative;flex:1;min-height:0}
+.rg-track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.rg-track::-webkit-scrollbar{display:none}
+.rg-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:0 72px;box-sizing:border-box}
+.rg-slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,0.45);background:#2a251f}
+.rg-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid #4a4237;background:rgba(31,27,23,0.85);color:#efe8db;font-size:20px;cursor:pointer;z-index:2}
+.rg-nav.p{left:14px}.rg-nav.n{right:14px}
+.rg-nav:disabled{opacity:0.3;cursor:default}
+.rg-cap{padding:12px 20px 6px;text-align:center;font-size:13px;color:#b3a894;min-height:20px}
+.rg-cap b{color:#efe8db;font-weight:600}
+.rg-thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 20px 18px;justify-content:safe center;scrollbar-width:thin}
+.rg-thumbs button{flex:0 0 auto;padding:0;border:2px solid transparent;border-radius:6px;background:none;cursor:pointer;opacity:0.6;line-height:0}
+.rg-thumbs button[aria-current="true"]{border-color:#c9a24a;opacity:1}
+.rg-thumbs img{height:58px;width:auto;border-radius:4px;display:block}
+.rg-thumbs .sep{flex:0 0 1px;background:#4a4237;margin:6px 4px}
+.rg button:focus-visible{outline:2px solid #c9a24a;outline-offset:2px}
+@media (max-width:760px){.rg-slide{padding:0 10px}.rg-nav{display:none}.rg-h{font-size:22px}.rg-thumbs img{height:46px}.rg-top{padding:calc(12px + env(safe-area-inset-top)) 14px 8px}.rg-thumbs{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.rg-track{scroll-behavior:auto}}
+</style>
+<div class="rg" id="rg" role="dialog" aria-modal="true" aria-label="Architect's renders">
+  <div class="rg-top"><div class="t"><div class="rg-eb">OITIS 22 · ARCHITECT'S RENDERS</div><div class="rg-h" id="rgH"></div></div><div class="rg-n" id="rgN"></div><button type="button" class="rg-x" id="rgX" aria-label="Close">✕</button></div>
+  <div class="rg-main"><button type="button" class="rg-nav p" id="rgP" aria-label="Previous render">‹</button><div class="rg-track" id="rgT"></div><button type="button" class="rg-nav n" id="rgNx" aria-label="Next render">›</button></div>
+  <div class="rg-cap" id="rgC"></div>
+  <div class="rg-thumbs" id="rgTh"></div>
+</div>
+<script>
+(function () {
+  var BASE = '../renders/';
+  var R = [
+    ['ext-corner', 'The corner of Oitis and Armatolon', 'Exterior'],
+    ['ext-oitis', 'Oitis street façade and entrance', 'Exterior'],
+    ['ext-armatolon', 'Armatolon street façade', 'Exterior'],
+    ['int-living-white', 'Living room and kitchen', 'Interior design for residences G3 and G4'],
+    ['int-living-oak', 'Living room with oak kitchen', 'Interior design for residences G3 and G4'],
+    ['int-lounge', 'Lounge', 'Interior design for residences G3 and G4'],
+    ['int-bedroom-oak', 'Bedroom with oak-panelled wall', 'Interior design for residences G3 and G4'],
+    ['int-bedroom-pendants', 'Bedroom', 'Interior design for residences G3 and G4'],
+    ['int-shower', 'Shower room', 'Interior design for residences G3 and G4']
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $('rg'), track = $('rgT'), thumbs = $('rgTh'), cur = 0, last = null, built = false;
+  function build() {
+    if (built) return; built = true;
+    R.forEach(function (r, i) {
+      var s = document.createElement('div'); s.className = 'rg-slide';
+      var im = document.createElement('img'); im.alt = r[1]; im.decoding = 'async'; im.loading = i < 2 ? 'eager' : 'lazy'; im.src = BASE + r[0] + '.jpg';
+      s.appendChild(im); track.appendChild(s);
+      if (i === 3) { var sp = document.createElement('span'); sp.className = 'sep'; thumbs.appendChild(sp); }
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', r[1]);
+      var t = document.createElement('img'); t.alt = ''; t.src = BASE + r[0] + '-thumb.jpg'; t.loading = 'lazy';
+      b.appendChild(t); b.onclick = function () { go(i); }; thumbs.appendChild(b);
+    });
+  }
+  function show(i) {
+    cur = i; var r = R[i];
+    $('rgH').textContent = r[1]; $('rgN').textContent = (i + 1) + ' / ' + R.length;
+    $('rgC').innerHTML = ''; var b = document.createElement('b'); b.textContent = r[2]; $('rgC').appendChild(b);
+    $('rgC').appendChild(document.createTextNode(' · Oitis 22, Ilioupoli'));
+    $('rgP').disabled = i === 0; $('rgNx').disabled = i === R.length - 1;
+    thumbs.querySelectorAll('button').forEach(function (t, k) { t.setAttribute('aria-current', String(k === i)); if (k === i && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  }
+  function go(i, instant) {
+    i = Math.max(0, Math.min(R.length - 1, i));
+    var s = track.children[i]; if (!s) return;
+    track.scrollTo({ left: s.offsetLeft, behavior: instant ? 'auto' : 'smooth' }); show(i);
+  }
+  var st = 0;
+  track.addEventListener('scroll', function () { clearTimeout(st); st = setTimeout(function () { var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== cur) show(i); }, 80); });
+  function open(i) {
+    build(); last = document.activeElement;
+    if (i === 'interiors') i = 3;
+    box.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function () { go(i || 0, true); $('rgX').focus(); });
+  }
+  function close() { box.classList.remove('open'); document.documentElement.style.overflow = ''; if (last && last.focus) last.focus(); }
+  $('rgX').onclick = close; $('rgP').onclick = function () { go(cur - 1); }; $('rgNx').onclick = function () { go(cur + 1); };
+  box.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { close(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
+  });
+  window.addEventListener('resize', function () { if (box.classList.contains('open')) go(cur, true); });
+  // any element with data-g opens the gallery at that render
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-g]'); if (t) { e.preventDefault(); open(t.getAttribute('data-g') === 'interiors' ? 'interiors' : +t.getAttribute('data-g')); } });
+  window.__o22Gallery = { open: open, close: close };
+})();
+</script>
+
+</body>
+</html>
