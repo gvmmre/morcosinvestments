@@ -1,0 +1,124 @@
+{
+ "v": "12191502",
+ "stops": [
+  {
+   "id": "ext_corner",
+   "group": "Outside",
+   "kicker": "ARRIVAL · STREET CORNER",
+   "title": "Oitis & Armatolon",
+   "short": "Street corner",
+   "text": "A corner building in Ilioupoli: eight furnished residences over two floors, a private roof lounge for every ground-floor home and wrap-around balconies upstairs. Cream stone, bronze frames, timber screens.",
+   "yaw": -65,
+   "w": 6144,
+   "v": "84a85e",
+   "links": [
+    {
+     "to": "g3_living",
+     "label": "G3",
+     "d": [
+      -0.8024,
+      0.1667,
+      -0.5731
+     ],
+     "r": 6.87,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "g3_living",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G3 · GROUND FLOOR",
+   "title": "G3 living & kitchen",
+   "short": "G3 · Living",
+   "text": "The street-corner home: 40.60 m² inside, one bedroom, open-plan living with a fitted kitchen, and a 10.35 m² private lounge on the roof terrace.",
+   "yaw": 20,
+   "w": 5120,
+   "v": "ea6478",
+   "links": []
+  },
+  {
+   "id": "g4_living",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G4 · GROUND FLOOR",
+   "title": "G4 living & kitchen",
+   "short": "G4 · Living",
+   "text": "Facing Oitis street: 40.29 m² inside, one bedroom, an oak kitchen wall and a sculpted media wall. Private 10.35 m² lounge on the roof terrace.",
+   "yaw": 128,
+   "w": 5120,
+   "v": "565edf",
+   "links": [
+    {
+     "to": "g4_bed",
+     "label": "Bedroom",
+     "d": [
+      0.9796,
+      -0.1704,
+      -0.1065
+     ],
+     "r": 2.35,
+     "los": true
+    },
+    {
+     "to": "g4_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.9976,
+      0.0,
+      -0.0693
+     ],
+     "r": 2.36,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "g4_bed",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G4 · GROUND FLOOR",
+   "title": "G4 bedroom",
+   "short": "G4 · Bedroom",
+   "text": "A calm bedroom in warm oak and linen, with full-height curtains, pendant lights and fitted storage.",
+   "yaw": 80,
+   "w": 5120,
+   "v": "a1b773",
+   "links": [
+    {
+     "to": "g4_living",
+     "label": "Living room",
+     "d": [
+      -0.3749,
+      -0.2999,
+      -0.8772
+     ],
+     "r": 1.33,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "g4_bath",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G4 · GROUND FLOOR",
+   "title": "G4 bathroom",
+   "short": "G4 · Bathroom",
+   "text": "A walk-in shower bathroom in stone-look tiles with black fittings.",
+   "yaw": 0,
+   "w": 5120,
+   "v": "fd78d8",
+   "links": [
+    {
+     "to": "g4_living",
+     "label": "Living room",
+     "d": [
+      0.9976,
+      0.0,
+      0.0693
+     ],
+     "r": 0.97,
+     "los": false
+    }
+   ]
+  }
+ ]
+}
