@@ -1,5 +1,5 @@
 {
- "v": "12191735",
+ "v": "12191750",
  "stops": [
   {
    "id": "ext_corner",
@@ -225,8 +225,19 @@
    "text": "The largest ground-floor home: 45.10 m² inside, one bedroom, open-plan living and kitchen on the Armatolon side, and an 11.40 m² private lounge on the roof terrace.",
    "yaw": 20,
    "w": 5120,
-   "v": "f288f9",
+   "v": "f996fd",
    "links": [
+    {
+     "to": "g1_bed",
+     "label": "Bedroom",
+     "d": [
+      -0.8384,
+      -0.2096,
+      0.5031
+     ],
+     "r": 2.39,
+     "los": true
+    },
     {
      "to": "ext_armatolon",
      "label": "Street",
@@ -241,6 +252,30 @@
    ]
   },
   {
+   "id": "g1_bed",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G1 · GROUND FLOOR",
+   "title": "G1 bedroom",
+   "short": "G1 · Bedroom",
+   "text": "A bedroom alcove with a full-height oak headboard wall, integrated lighting and a fitted wardrobe.",
+   "yaw": -85,
+   "w": 5120,
+   "v": "eddb39",
+   "links": [
+    {
+     "to": "g1_living",
+     "label": "Living room",
+     "d": [
+      0.8384,
+      -0.2096,
+      -0.5031
+     ],
+     "r": 2.39,
+     "los": true
+    }
+   ]
+  },
+  {
    "id": "g2_living",
    "group": "Ground floor",
    "kicker": "RESIDENCE G2 · GROUND FLOOR",
@@ -249,7 +284,7 @@
    "text": "40.70 m² inside, one bedroom, open-plan living with a fitted kitchen and a dining corner. Private 10.35 m² lounge on the roof terrace.",
    "yaw": 36,
    "w": 5120,
-   "v": "d1bb62",
+   "v": "d988de",
    "links": [
     {
      "to": "ext_armatolon",
@@ -426,7 +461,7 @@
    "text": "45.10 m² inside, one bedroom, open-plan living and kitchen, and a 4.50 m² balcony on Armatolon street.",
    "yaw": 20,
    "w": 5120,
-   "v": "e2d8e2",
+   "v": "ea1e61",
    "links": [
     {
      "to": "ext_armatolon",
@@ -450,7 +485,7 @@
    "text": "The duplex: 52.74 m² over two levels with two bedrooms, a 6.13 m² balcony, and an internal stair to a roof-level bedroom that opens onto a private 27.16 m² terrace.",
    "yaw": 36,
    "w": 5120,
-   "v": "ce23ad",
+   "v": "e15767",
    "links": [
     {
      "to": "ext_armatolon",
