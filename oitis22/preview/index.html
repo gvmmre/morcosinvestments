@@ -42,7 +42,7 @@ a:hover{color:#e2c27a}
 <div style="display:flex;flex-wrap:wrap;min-height:100vh;width:100%;background:#1f1b17;font-family:'DM Sans',sans-serif;color:#efe8db">
   <aside class="o22-aside" style="flex:1 1 300px;max-width:360px;box-sizing:border-box;padding:30px 26px 26px;display:flex;flex-direction:column;gap:26px;height:100vh;overflow-y:auto">
     <div style="display:flex;flex-direction:column;gap:8px">
-      <div style="display:flex;align-items:center;gap:10px"><div style="font-size:11px;letter-spacing:0.22em;font-weight:600;color:#c9a24a">ILIOUPOLI · ATHENS</div><span style="font-size:10px;letter-spacing:0.14em;font-weight:600;color:#1f1b17;background:#efe8db;border-radius:999px;padding:3px 8px">DRAFT PREVIEW</span></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:nowrap"><div style="font-size:11px;letter-spacing:0.22em;font-weight:600;color:#c9a24a;white-space:nowrap">ILIOUPOLI · ATHENS</div><span style="flex:none;white-space:nowrap;font-size:9px;letter-spacing:0.12em;font-weight:700;line-height:1;color:#1f1b17;background:#efe8db;border-radius:999px;padding:4px 7px">DRAFT PREVIEW</span></div>
       <div style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1;font-weight:600;color:#f6f0e4">Oitis 22</div>
       <div style="font-size:13px;line-height:1.5;color:#b3a894;text-wrap:pretty">Eight renovated residences. The architect's own 3D design, set on its real street corner, with a cut-away model of every floor built from the plans. Drag to orbit, scroll to zoom, click a residence to highlight it.</div>
     </div>
@@ -153,7 +153,7 @@ a:hover{color:#e2c27a}
 <div id="app"></div>
 <!-- Architect's renders gallery (draft preview) -->
 <style>
-.rg{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:rgba(22,19,16,0.97);color:#efe8db;font-family:'DM Sans',sans-serif}
+.rg{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:#16130f;color:#efe8db;font-family:'DM Sans',sans-serif}
 .rg.open{display:flex}
 .rg-top{display:flex;align-items:center;gap:16px;padding:16px 20px 10px}
 .rg-top .t{flex:1;min-width:0}
@@ -552,7 +552,9 @@ class Component extends DCLogic {
       const T = this.T, gltf = await new mod.GLTFLoader().loadAsync('./oitis22-arch.glb');
       if (this.dead) return;
       const g = new T.Group(); g.position.set(8.7, 0, -7);   // model file frame -> scene frame (same frame as the map's plan models)
-      const glass = this.mats.Material.glass, aniso = this.maxAniso || 8;
+      const aniso = this.maxAniso || 8;
+      // darker, reflective glazing like the renders (the plan model's pale glass reads frosted on the full facade)
+      const glass = new T.MeshPhysicalMaterial({ color: '#4d5c63', roughness: 0.03, metalness: 0.2, transparent: true, opacity: 0.58, depthWrite: false, envMapIntensity: 1.5, side: T.DoubleSide });
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         const m = o.material, nm = (m && m.name) || '';
@@ -561,7 +563,7 @@ class Component extends DCLogic {
         m.envMapIntensity = 0.42;
         if (m.alphaTest > 0) { m.alphaToCoverage = true; m.side = T.DoubleSide; }
         if (/^LED/.test(nm)) { m.emissive = new T.Color('#ffd49a'); m.emissiveIntensity = 1.2; }
-        if (/^Aluminum/.test(nm)) { m.metalness = 0.5; m.roughness = 0.4; }
+        if (/^Aluminum/.test(nm)) { m.metalness = 0.22; m.roughness = 0.45; }
         o.castShadow = !/^LED/.test(nm); o.receiveShadow = true;
         o.userData.arch = true;
       });
