@@ -1,5 +1,5 @@
 {
- "v": "12191843",
+ "v": "12191858",
  "stops": [
   {
    "id": "ext_corner",
@@ -582,6 +582,17 @@
    "v": "e06b6d",
    "links": [
     {
+     "to": "a3_bed",
+     "label": "Bedroom",
+     "d": [
+      0.3363,
+      0.0,
+      0.9417
+     ],
+     "r": 2.45,
+     "los": false
+    },
+    {
      "to": "ext_armatolon",
      "label": "Street",
      "d": [
@@ -590,6 +601,41 @@
       -0.8498
      ],
      "r": 1.53,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "a3_bed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A3 · FIRST FLOOR",
+   "title": "A3 bedroom",
+   "short": "A3 · Bedroom",
+   "text": "A full-wall oak headboard with integrated lighting, and a door straight onto the corner balcony.",
+   "yaw": 36,
+   "w": 5120,
+   "v": "218353",
+   "links": [
+    {
+     "to": "a3_living",
+     "label": "Living room",
+     "d": [
+      -0.3363,
+      0.0,
+      -0.9417
+     ],
+     "r": 2.45,
+     "los": false
+    },
+    {
+     "to": "balcony",
+     "label": "Balcony",
+     "d": [
+      0.7276,
+      -0.4851,
+      0.4851
+     ],
+     "r": 0.82,
      "los": false
     }
    ]
@@ -605,6 +651,17 @@
    "w": 6144,
    "v": "7a34f9",
    "links": [
+    {
+     "to": "a3_bed",
+     "label": "A3 bedroom",
+     "d": [
+      -0.8404,
+      -0.2689,
+      -0.4706
+     ],
+     "r": 1.49,
+     "los": false
+    },
     {
      "to": "ext_corner",
      "label": "Street corner",
