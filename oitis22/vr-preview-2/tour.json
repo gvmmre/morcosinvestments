@@ -1,5 +1,5 @@
 {
- "v": "12191547",
+ "v": "12191552",
  "stops": [
   {
    "id": "ext_corner",
@@ -290,7 +290,7 @@
    "text": "The largest balcony in the building, 18.72 m², wraps the street corner, with open views and a glimpse of the sea.",
    "yaw": 108,
    "w": 6144,
-   "v": "7dc3b9",
+   "v": "7a34f9",
    "links": [
     {
      "to": "ext_corner",
