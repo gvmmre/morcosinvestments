@@ -308,7 +308,7 @@ class Panel {
     scene.add(this.mesh);
   }
   at(uv) { const px = uv.x * this.W, py = (1 - uv.y) * this.H; return this.buttons.find((b) => px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) || null; }
-  button(b) { const x = this.x, on = this.hot === b.id; rr(x, b.x, b.y, b.w, b.h, b.r || 18); x.fillStyle = on ? GOLD : (b.active ? 'rgba(201,162,74,.22)' : 'rgba(246,240,228,.07)'); x.fill();
+  button(b) { const x = this.x, on = !!this.hot && this.hot.split('|').includes(b.id); rr(x, b.x, b.y, b.w, b.h, b.r || 18); x.fillStyle = on ? GOLD : (b.active ? 'rgba(201,162,74,.22)' : 'rgba(246,240,228,.07)'); x.fill();
     x.lineWidth = 2; x.strokeStyle = on ? INK : (b.active ? GOLD : 'rgba(201,162,74,.45)'); x.stroke();
     x.fillStyle = on ? '#1f1b17' : INK; x.font = (b.font || '500 30px ') + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(fit(x, b.label, b.w - 20), b.x + b.w / 2, b.y + b.h / 2 + 2); this.buttons.push(b); }
 }
@@ -369,10 +369,11 @@ function pick(origin, dir) {                                   // -> { obj, btn,
   return null;
 }
 function hoverKey(t) { return !t ? null : (t.btn ? 'b:' + t.btn.id : (t.panel ? null : 'm:' + t.obj.userData.to)); }
-function setHover(t) {
-  const k = hoverKey(t); if (k === S.hover) return; S.hover = k;
-  for (const m of markers.children) { const on = t && t.obj === m; m.material.map = labelTex(m.userData.label, on); const s = m.userData.size * (on ? 1.12 : 1); m.scale.set(s, s, 1); }
-  for (const p of [dock, menu]) { const id = (t && t.panel === p && t.btn) ? t.btn.id : null; if (p.hot !== id) { p.hot = id; if (p === dock) drawDock(); else if (S.menu) drawMenu(); } }
+function setHover(t) {                                         // one target, or one per controller: each pointer lights up what it points at
+  const list = (Array.isArray(t) ? t : [t]).filter(Boolean);
+  const k = list.map(hoverKey).filter(Boolean).sort().join('|') || null; if (k === S.hover) return; S.hover = k;
+  for (const m of markers.children) { const on = list.some((h) => h.obj === m); m.material.map = labelTex(m.userData.label, on); const s = m.userData.size * (on ? 1.12 : 1); m.scale.set(s, s, 1); }
+  for (const p of [dock, menu]) { const ids = list.filter((h) => h.panel === p && h.btn).map((h) => h.btn.id).sort().join('|') || null; if (p.hot !== ids) { p.hot = ids; if (p === dock) drawDock(); else if (S.menu) drawMenu(); } }
   if (!S.xr) canvas.classList.toggle('hot', !!k);
 }
 function activate(t) {
@@ -531,14 +532,14 @@ renderer.setAnimationLoop((time, frame) => {
     for (const m of markers.children) m.lookAt(headPos);
     const session = renderer.xr.getSession(); if (session) pollPads(session);
     // pointing
-    let best = null; const tracked = rays.filter((r) => r.on);
+    const hits = []; const tracked = rays.filter((r) => r.on);
     for (const r of tracked) {
       r.c.getWorldPosition(tmpO); r.c.getWorldQuaternion(tmpQ); tmpD.set(0, 0, -1).applyQuaternion(tmpQ);
       const t = pick(tmpO, tmpD), dist = t ? t.dist : 4;
       r.line.scale.z = dist; r.dot.visible = !!t; if (t) { r.dot.position.copy(tmpO).addScaledVector(tmpD, dist); r.dot.scale.setScalar(0.006 * Math.max(1, dist)); }
-      if (t && (t.btn || !t.panel) && !best) best = t;
+      if (t && (t.btn || !t.panel)) hits.push(t);
     }
-    if (tracked.length) { gaze.visible = false; setHover(best); dwell.key = null; }
+    if (tracked.length) { gaze.visible = false; setHover(hits); dwell.key = null; }
     else {                                                       // gaze + dwell
       tmpD.set(0, 0, -1).applyQuaternion(headQuat); const t = pick(headPos, tmpD), dist = t ? t.dist : 3;
       gaze.visible = true; gaze.position.copy(headPos).addScaledVector(tmpD, dist * 0.98); gaze.lookAt(headPos); gaze.scale.setScalar(0.012 * dist);

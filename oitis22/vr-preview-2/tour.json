@@ -1,5 +1,5 @@
 {
- "v": "12191801",
+ "v": "12191814",
  "stops": [
   {
    "id": "ext_corner",
@@ -499,6 +499,17 @@
    "v": "ea1e61",
    "links": [
     {
+     "to": "a1_bed",
+     "label": "Bedroom",
+     "d": [
+      -0.8384,
+      -0.2096,
+      0.5031
+     ],
+     "r": 2.39,
+     "los": true
+    },
+    {
      "to": "ext_armatolon",
      "label": "Street",
      "d": [
@@ -508,6 +519,30 @@
      ],
      "r": 2.97,
      "los": false
+    }
+   ]
+  },
+  {
+   "id": "a1_bed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A1 · FIRST FLOOR",
+   "title": "A1 bedroom",
+   "short": "A1 · Bedroom",
+   "text": "A bedroom alcove with a full-height oak headboard wall, integrated lighting and a fitted wardrobe.",
+   "yaw": -85,
+   "w": 5120,
+   "v": "ed33e3",
+   "links": [
+    {
+     "to": "a1_living",
+     "label": "Living room",
+     "d": [
+      0.8384,
+      -0.2096,
+      -0.5031
+     ],
+     "r": 2.39,
+     "los": true
     }
    ]
   },
