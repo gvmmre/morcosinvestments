@@ -1,5 +1,5 @@
 {
- "v": "12191619",
+ "v": "12191658",
  "stops": [
   {
    "id": "ext_corner",
@@ -100,6 +100,17 @@
       -0.9885
      ],
      "r": 9.61,
+     "los": false
+    },
+    {
+     "to": "a4_living",
+     "label": "A4",
+     "d": [
+      -0.1215,
+      0.4548,
+      -0.8822
+     ],
+     "r": 11.11,
      "los": false
     },
     {
@@ -404,6 +415,30 @@
       0.4073
      ],
      "r": 3.44,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "a4_living",
+   "group": "First floor",
+   "kicker": "RESIDENCE A4 · FIRST FLOOR",
+   "title": "A4 living & kitchen",
+   "short": "A4 · Living",
+   "text": "Above Oitis street: 40.29 m² inside, one bedroom, an oak kitchen wall and a 9.57 m² balcony.",
+   "yaw": 128,
+   "w": 5120,
+   "v": "234606",
+   "links": [
+    {
+     "to": "ext_oitis",
+     "label": "Street",
+     "d": [
+      0.0428,
+      -0.1712,
+      0.9843
+     ],
+     "r": 2.34,
      "los": false
     }
    ]
