@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Draft preview · Oitis 22, Ilioupoli — Immersive VR tour · Morcos Investments</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Oitis 22, Ilioupoli: walk through the building in 3D, or in a VR headset such as Meta Quest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#1f1b17;font-family:'DM Sans',system-ui,sans-serif;color:#efe8db;-webkit-tap-highlight-color:transparent}
+  canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  canvas#c.drag{cursor:grabbing}
+  .top{position:fixed;z-index:5;top:calc(14px + env(safe-area-inset-top));left:14px;right:14px;display:flex;align-items:center;gap:12px;pointer-events:none}
+  .brand{pointer-events:auto;padding:10px 16px;border-radius:12px;background:rgba(31,27,23,.9);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+  .brand .e{font-size:10px;letter-spacing:.22em;font-weight:600;color:#c9a24a}
+  .brand .n{font-family:'Cormorant Garamond',serif;font-size:26px;line-height:1.05;font-weight:600;color:#f6f0e4}
+  .draft{pointer-events:auto;font-size:11px;letter-spacing:.16em;font-weight:600;color:#1f1b17;background:#c9a24a;border-radius:999px;padding:5px 10px}
+  .sp{flex:1}
+  .btn{pointer-events:auto;border:1px solid #4a4237;background:#2a251f;color:#efe8db;border-radius:999px;padding:10px 16px;font:600 13px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:#c9a24a}
+  .btn.gold{background:#c9a24a;color:#1f1b17;border-color:#c9a24a}
+  .btn.gold:hover{background:#e2c27a}
+  .btn[disabled]{opacity:.45;cursor:default}
+  .card{position:fixed;z-index:5;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));width:min(400px,calc(100% - 28px));box-sizing:border-box;padding:18px 18px 14px;border-radius:14px;background:rgba(31,27,23,.92);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+  .card .k{font-size:11px;letter-spacing:.18em;font-weight:600;color:#c9a24a}
+  .card h1{margin:4px 0 6px;font:600 30px/1.05 'Cormorant Garamond',serif;color:#f6f0e4}
+  .card p{margin:0;font-size:14px;line-height:1.5;color:#cfc5b4;text-wrap:pretty}
+  .card .r{display:none;margin-top:12px;gap:10px;align-items:center;cursor:pointer}
+  .card .r img{width:92px;height:58px;object-fit:cover;border-radius:6px;display:block}
+  .card .r span{font-size:12px;color:#b3a894}
+  .card .nav{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .card .nav .c{flex:1;text-align:center;font-size:12px;color:#8d8372}
+  .stops{position:fixed;z-index:5;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;max-height:calc(100% - 120px);overflow:auto}
+  .stops button{border:1px solid #3a342c;background:rgba(31,27,23,.86);color:#cfc5b4;border-radius:10px;padding:8px 12px;font:500 13px 'DM Sans',sans-serif;cursor:pointer;text-align:left}
+  .stops button.on{border-color:#c9a24a;color:#f6f0e4;background:rgba(58,50,38,.95)}
+  .help{position:fixed;z-index:4;left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));font-size:12px;color:#efe8db;background:rgba(31,27,23,.75);padding:7px 14px;border-radius:999px;white-space:nowrap;transition:opacity .6s}
+  .load{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#1f1b17;transition:opacity .8s}
+  .load .n{font:600 44px 'Cormorant Garamond',serif;color:#f6f0e4}
+  .load .bar{width:220px;height:2px;background:#3a342c;border-radius:2px;overflow:hidden}
+  .load .bar i{display:block;height:100%;width:0;background:#c9a24a;transition:width .3s}
+  .load .t{font-size:12px;letter-spacing:.18em;color:#8d8372}
+  .lb{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(15,13,11,.92);cursor:zoom-out}
+  .lb img{max-width:92vw;max-height:86vh;border-radius:8px}
+  .vrnote{display:none;position:fixed;z-index:6;top:calc(84px + env(safe-area-inset-top));right:14px;width:300px;padding:14px 16px;border-radius:12px;background:rgba(31,27,23,.95);font-size:13px;line-height:1.5;color:#cfc5b4;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  .vrnote b{color:#f6f0e4}
+  @media (max-width:760px){
+    .brand .n{font-size:21px} .draft{display:none}
+    .stops{display:none}
+    .card{padding:14px 14px 10px} .card h1{font-size:24px} .card p{font-size:13px}
+    .help{top:auto;bottom:calc(230px + env(safe-area-inset-bottom));white-space:normal;text-align:center;width:80%}
+    .hide-m{display:none}
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "three-mesh-bvh": "https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.7.6/build/index.module.js"
+} }
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="top">
+  <div class="brand"><div class="e">MORCOS INVESTMENTS · IMMERSIVE TOUR</div><div class="n">Oitis 22, Ilioupoli</div></div>
+  <div class="draft">DRAFT</div>
+  <div class="sp"></div>
+  <button class="btn gold" id="vr">Enter VR</button>
+</div>
+<div class="vrnote" id="vrnote"><b>VR headset mode</b><br>Open this page in the browser of a Meta Quest (or any WebXR headset) and press <b>Enter VR</b>. On this device you can walk the building on screen.</div>
+
+<div class="help" id="help">Drag to look around · W A S D or arrows to walk · click the floor to move there</div>
+
+<div class="card">
+  <div class="k" id="k"></div>
+  <h1 id="t"></h1>
+  <p id="b"></p>
+  <div class="r" id="r"><img id="ri" alt=""><span>Architect's render for this space · tap to enlarge</span></div>
+  <div class="nav">
+    <button class="btn" id="prev" aria-label="Previous stop">‹ Previous</button>
+    <div class="c" id="cnt"></div>
+    <button class="btn gold" id="next" aria-label="Next stop">Next ›</button>
+  </div>
+</div>
+<div class="stops" id="stops"></div>
+<div class="lb" id="lb"><img id="lbi" alt=""></div>
+<div class="load" id="load"><div class="n">Oitis 22</div><div class="bar"><i id="lbar"></i></div><div class="t" id="lt">LOADING THE BUILDING</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+import { computeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
+THREE.Mesh.prototype.raycast = acceleratedRaycast;
+
+// ---------------------------------------------------------------------------
+// Frame: the architect's model and the plan furniture share one origin.
+// Plan point (x, y) in metres  ->  world (x - 8.7, height, 7 - y).
+// Street ~0 m, ground floor +1.05 m, first floor +5.22 m, roof deck +8.64 m.
+// ---------------------------------------------------------------------------
+const P = (x, y, h) => new THREE.Vector3(x - 8.7, h, 7 - y);
+const L0 = 1.05, L1 = 5.22, L2 = 8.64;
+const R = './renders/';
+const _C0 = [5.52, 17.26], _U = (() => { const v = [17.75 - 5.52, 3.31 - 17.26], l = Math.hypot(...v); return [v[0] / l, v[1] / l]; })();
+const Bp3 = (s, d, h) => P(_C0[0] + _U[0] * s - _U[1] * d, _C0[1] + _U[1] * s + _U[0] * d, h);
+
+const STOPS = [
+  { k: 'ARRIVAL · STREET CORNER', t: 'Oitis & Armatolon', feet: P(29, -10.5, -0.2), look: P(10, 6, 4.2), render: 'ext-corner',
+    b: 'A renovated corner building in Ilioupoli: eight furnished residences over two floors, a private roof terrace for every ground-floor home, and wrap-around balconies upstairs. Cream stone, bronze frames, timber screens.' },
+  { k: 'FACADE · OITIS STREET', t: 'The Oitis facade', feet: P(5.2, -10.6, -0.1), look: P(7.5, 0, 3.6), render: 'ext-oitis',
+    b: 'The main entrance sits on Oitis street, under a planted canopy. Bronze-framed windows and timber shutters give each residence privacy and soft daylight.' },
+  { k: 'FACADE · ARMATOLON STREET', t: 'The Armatolon side', feet: Bp3(9.5, 10.6, -0.25), look: Bp3(9.5, -4, 3.6), render: 'ext-armatolon',
+    b: 'The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace pergolas above.' },
+  { k: 'RESIDENCE G3 · GROUND FLOOR', t: 'G3 living & kitchen', feet: P(10.5, 4.7, L0), look: P(14.7, 6.8, L0 + 1.0), render: 'int-living-white',
+    b: 'The street-corner home: 40.6 m² inside, one bedroom, open-plan living with a fitted kitchen, and a 10.35 m² private lounge on the roof terrace.' },
+  { k: 'RESIDENCE G3 · GROUND FLOOR', t: 'G3 bedroom', feet: P(14.3, 0.6, L0), look: P(15.6, 2.7, L0 + 0.9), render: 'int-bedroom-pendants',
+    b: 'A calm bedroom in warm oak and linen, with full-height curtains, pendant lights and fitted storage.' },
+  { k: 'RESIDENCE G4 · GROUND FLOOR', t: 'G4 living & kitchen', feet: P(9.7, 3.3, L0), look: P(5.9, 1.2, L0 + 1.0), render: 'int-living-oak',
+    b: 'Facing Oitis street: 40.29 m² inside, one bedroom, an oak kitchen wall and a sculpted media wall. Private 10.35 m² roof lounge.' },
+  { k: 'RESIDENCE G4 · GROUND FLOOR', t: 'G4 bedroom & bath', feet: P(11.5, 3.6, L0), look: P(12.5, 1.6, L0 + 0.8), render: 'int-bedroom-oak',
+    b: 'A full-wall oak headboard with integrated lighting, and a walk-in shower bathroom in stone-look tiles with black fittings.', render2: 'int-shower' },
+  { k: 'RESIDENCE A3 · FIRST FLOOR', t: 'A3 corner balcony', feet: P(15.0, -0.55, L1), look: P(30, -8, L1 + 1.0), render: null,
+    b: 'The largest balcony in the building, 18.72 m², wraps the street corner, with open views and a glimpse of the sea.' },
+  { k: 'ROOF TERRACE', t: 'Roof lounge & pergolas', feet: P(4.5, 5.9, L2), look: P(13.9, 3.3, L2 + 0.8), render: 'int-lounge',
+    b: 'The shared roof with private lounges for the four ground-floor homes, pergolas, planting and open sky. The best spot at sunset.' },
+];
+
+// ---------------------------------------------------------------------------
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.62;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+renderer.xr.setFoveation(0.5);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog('#d9d4ca', 80, 420);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 1500);
+const rig = new THREE.Group(); scene.add(rig); rig.add(camera);
+const EYE = 1.62; camera.position.set(0, EYE, 0);
+
+// sky, sun and image-based lighting
+const sky = new Sky(); sky.scale.setScalar(4500);
+const su = sky.material.uniforms; su.turbidity.value = 4; su.rayleigh.value = 1.3; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.8;
+const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 32), THREE.MathUtils.degToRad(215));
+su.sunPosition.value.copy(sunDir);
+scene.add(sky);
+{ const pm = new THREE.PMREMGenerator(renderer); const es = new THREE.Scene(); const s2 = new Sky(); s2.scale.setScalar(1000); s2.material.uniforms = THREE.UniformsUtils.clone(su); es.add(s2);
+  scene.environment = pm.fromScene(es, 0.02).texture; pm.dispose(); }
+const hemi = new THREE.HemisphereLight('#fff4e6', '#8a7f70', 0.5); scene.add(hemi);
+const sun = new THREE.DirectionalLight('#ffe2bf', 3.2);
+sun.position.copy(sunDir).multiplyScalar(60); sun.target.position.set(0, 3, 0);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 32, bottom: -32, near: 1, far: 160 });
+scene.add(sun, sun.target);
+
+// ---------------------------------------------------------------------------
+// Street context (layout taken from the website's model: Oitis along plan y<0, Armatolon on the diagonal)
+// ---------------------------------------------------------------------------
+const tex = (draw, w = 256, h = 256, rep = 1) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const noise = (g, w, h, base, n, a) => { g.fillStyle = base; g.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { const v = Math.random(); g.fillStyle = `rgba(${v > .5 ? 255 : 0},${v > .5 ? 255 : 0},${v > .5 ? 255 : 0},${Math.random() * a})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); } };
+const asphaltT = tex((g, w, h) => noise(g, w, h, '#5b5855', 9000, 0.09));
+const paveT = tex((g, w, h) => { noise(g, w, h, '#cfc7b8', 4000, 0.06); g.strokeStyle = 'rgba(90,80,65,.25)'; g.lineWidth = 2; for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, h); g.moveTo(0, i * 64); g.lineTo(w, i * 64); g.stroke(); } });
+const stuccoT = tex((g, w, h) => noise(g, w, h, '#ece6da', 5000, 0.05));
+const M = {
+  ground: new THREE.MeshStandardMaterial({ color: '#b9b1a3', roughness: 1 }),
+  road: new THREE.MeshStandardMaterial({ map: asphaltT, roughness: 0.95 }),
+  pave: new THREE.MeshStandardMaterial({ map: paveT, roughness: 0.9 }),
+  kerb: new THREE.MeshStandardMaterial({ color: '#d4cdc1', roughness: 0.9 }),
+  stucco: new THREE.MeshStandardMaterial({ map: stuccoT, color: '#cbc3b4', roughness: 0.93 }),
+  win: new THREE.MeshStandardMaterial({ color: '#3e4a52', roughness: 0.08, metalness: 0.3 }),
+  rail: new THREE.MeshStandardMaterial({ color: '#9a958d', roughness: 0.5, metalness: 0.6 }),
+  leaf: new THREE.MeshStandardMaterial({ color: '#5f7a45', roughness: 0.9 }),
+  leaf2: new THREE.MeshStandardMaterial({ color: '#7d8f55', roughness: 0.9 }),
+  trunk: new THREE.MeshStandardMaterial({ color: '#6b5643', roughness: 1 }),
+  tile: new THREE.MeshStandardMaterial({ color: '#b5643f', roughness: 0.85 }),
+};
+const ctx = new THREE.Group(); scene.add(ctx);
+const add = (geo, mat, x, y, z, ry = 0, cast = true) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = cast; m.receiveShadow = true; ctx.add(m); return m; };
+// box from plan coords: centre (cx, cy), size w along plan x, d along plan y, top at height top
+const pbox = (cx, cy, w, d, h, top, mat, ang = 0, cast = false) => { const g = new THREE.BoxGeometry(w, h, d); if (mat.map) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * Math.max(w, d) / 2, uv.getY(i) * Math.max(h, d, w) / 2); }
+  return add(g, mat, cx - 8.7, top - h / 2, 7 - cy, ang, cast); };
+{ const gp = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), M.ground); gp.rotation.x = -Math.PI / 2; gp.position.set(0, -0.75, 0); gp.receiveShadow = true; ctx.add(gp); }
+const hI = x => -0.5 / 17 * x;
+// Oitis street (plan south)
+pbox(9, -1.2, 90, 2.4, 0.6, hI(9), M.pave); pbox(9, -2.45, 90, 0.16, 0.62, hI(9) + 0.02, M.kerb);
+pbox(9, -5.6, 90, 6.4, 0.6, hI(9) - 0.15, M.road); pbox(9, -10.0, 90, 2.4, 0.6, hI(9), M.pave); pbox(9, -8.75, 90, 0.16, 0.62, hI(9) + 0.02, M.kerb);
+// Armatolon (diagonal)
+const C0 = [5.52, 17.26], Ud = (() => { const v = [17.75 - 5.52, 3.31 - 17.26], l = Math.hypot(...v); return [v[0] / l, v[1] / l]; })(), NO = [-Ud[1], Ud[0]];
+const Bp = (s, d) => [C0[0] + Ud[0] * s + NO[0] * d, C0[1] + Ud[1] * s + NO[1] * d];
+const angA = Math.atan2(Ud[1], Ud[0]);   // plan angle; world rotation.y = angA (plan y is -z)
+const abox = (s, d, len, dep, h, top, mat) => { const p = Bp(s, d); return pbox(p[0], p[1], len, dep, h, top, mat, angA); };
+abox(9.3, 1.25, 90, 2.5, 0.6, -0.25, M.pave); abox(9.3, 2.55, 90, 0.16, 0.62, -0.23, M.kerb);
+abox(9.3, 6.2, 90, 7.2, 0.6, -0.4, M.road); abox(9.3, 11.0, 90, 2.4, 0.6, -0.25, M.pave);
+// trees
+const tree = (x, y, s = 1) => { const b = hI(Math.max(0, Math.min(18, x)));
+  add(new THREE.CylinderGeometry(0.09 * s, 0.13 * s, 2.6 * s, 7), M.trunk, x - 8.7, b + 1.3 * s, 7 - y);
+  for (let i = 0; i < 4; i++) { const r = (1.0 + Math.random() * 0.5) * s; add(new THREE.IcosahedronGeometry(r, 1), i % 2 ? M.leaf : M.leaf2, x - 8.7 + (Math.random() - .5) * 1.4 * s, b + 3.0 * s + Math.random() * 1.0 * s, 7 - y + (Math.random() - .5) * 1.4 * s); } };
+[3, 9.5, 15.5, -6, 26].forEach(x => tree(x, -2.0, 0.85)); [-2, 8, 20].forEach(x => tree(x, -10.4, 1));
+[2, 7.5, 13, 20].forEach(s => { const p = Bp(s, 2.0); tree(p[0], p[1], 0.8); });
+// neighbours: rendered Athens apartment blocks
+const nb = (x, y, w, d, ang, fl, roof) => {
+  const H = fl * 3.1 + 0.4, g = new THREE.Group(); g.position.set(x - 8.7, -1.0, 7 - y); g.rotation.y = ang; ctx.add(g);
+  const bx = (lx, ly, bw, bd, bh, by, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(lx, by + bh / 2, -ly); m.castShadow = m.receiveShadow = true; g.add(m); };
+  bx(0, 0, w, d, H + 1, 0, M.stucco);
+  for (let i = 0; i < fl; i++) { const y0 = 1 + i * 3.1;
+    [[w, d / 2, 0], [w, -d / 2, 0], [d, w / 2, 1], [d, -w / 2, 1]].forEach(([fw, off, side]) => { const n = Math.max(1, Math.floor(fw / 2.7));
+      for (let k = 0; k < n; k++) { const t = -fw / 2 + fw * (k + .5) / n; side ? bx(off, t, 0.05, 1.3, 1.65, y0 + .75, M.win) : bx(t, off, 1.3, 0.05, 1.65, y0 + .75, M.win); } });
+    if (i > 0) [1, -1].forEach(sg => { bx(0, sg * (d / 2 + .6), w, 1.2, .16, y0 - .08, M.stucco); bx(0, sg * (d / 2 + 1.18), w, .03, .95, y0, M.rail); }); }
+  if (roof === 'tile') { const c = new THREE.Mesh(new THREE.ConeGeometry(Math.SQRT1_2, 1, 4), M.tile); c.geometry.rotateY(Math.PI / 4); c.scale.set(w + .5, 1.5, d + .5); c.position.y = H + 1.75; c.castShadow = true; g.add(c); }
+  else bx(0, 0, w + .1, d + .1, .5, H + 1, M.stucco);
+};
+nb(-5.6, 6.25, 11, 12.6, 0, 3, 'tile'); nb(-5.5, 17.5, 11, 10, 0, 3, 'flat');
+nb(-5.5, -16.5, 11, 10, 0, 4, 'flat'); nb(6.5, -16.5, 11.5, 10, 0, 3, 'tile'); nb(18.8, -17, 11.5, 11, 0, 5, 'flat'); nb(31, -16.5, 11, 10, 0, 3, 'tile'); nb(-17.5, -16.5, 11, 10, 0, 3, 'flat');
+[[0.5, 3, 'tile'], [12.5, 4, 'flat'], [24.5, 3, 'tile'], [-11.5, 3, 'flat']].forEach(([s, fl, rf]) => { const p = Bp(s, 18); nb(p[0], p[1], 11.2, 11, angA, fl, rf); });
+[[-17.5, 6, 3], [-17.5, 18, 4]].forEach(([x, y, fl]) => nb(x, y, 11, 11, 0, fl, 'flat'));
+
+// ---------------------------------------------------------------------------
+// The building: architect's model (finishes, walls, kitchens) + furniture placed from the plans
+// ---------------------------------------------------------------------------
+const building = new THREE.Group(); scene.add(building);
+const colliders = [];   // meshes the teleport ray and floor-follow use
+const lbar = document.getElementById('lbar'), lt = document.getElementById('lt');
+const files = [['./oitis22-arch.glb', 0, 'arch'], ['../oitis22-l0-furn-v6.glb', 0, 'furn'], ['../oitis22-l1-furn-v6.glb', 0, 'furn'], ['../oitis22-l2-furn-v6.glb', 0.15, 'furn']];
+const prog = files.map(() => 0); const upd = () => { lbar.style.width = Math.round(prog.reduce((a, b) => a + b, 0) / files.length * 100) + '%'; };
+const glass = new THREE.MeshPhysicalMaterial({ color: '#56656b', roughness: 0.03, metalness: 0.15, transparent: true, opacity: 0.38, depthWrite: false, envMapIntensity: 1.4, side: THREE.DoubleSide });
+const loader = new GLTFLoader();
+const loaded = Promise.all(files.map(([f, dy, kind], i) => loader.loadAsync(f, e => { if (e.total) { prog[i] = e.loaded / e.total; upd(); } }).then(gltf => {
+  prog[i] = 1; upd();
+  const root = gltf.scene; root.position.y = dy;
+  root.traverse(o => {
+    if (!o.isMesh) return;
+    const m = o.material, nm = (m && m.name) || '';
+    if (kind === 'arch' && /^Glass/.test(nm)) { o.material = glass; o.castShadow = false; o.receiveShadow = false; o.userData.glass = true; return; }
+    if (m.transparent && m.opacity < 0.9) { o.userData.glass = true; o.castShadow = false; return; }
+    if (m.map) { m.map.anisotropy = 8; }
+    m.envMapIntensity = kind === 'arch' ? 0.55 : 0.6;
+    if (m.alphaTest > 0) m.side = THREE.DoubleSide;
+    if (/^LED/.test(nm)) { m.emissive = new THREE.Color('#ffd49a'); m.emissiveIntensity = 1.4; }
+    if (/^Aluminum/.test(nm)) { m.metalness = 0.3; m.roughness = 0.42; }
+    o.castShadow = !/^LED/.test(nm); o.receiveShadow = true;
+    o.geometry.computeBoundsTree(); colliders.push(o);
+  });
+  building.add(root);
+})));
+ctx.traverse(o => { if (o.isMesh) { o.geometry.computeBoundsTree(); colliders.push(o); } });
+
+// ---------------------------------------------------------------------------
+// Movement helpers (shared by screen and headset)
+// ---------------------------------------------------------------------------
+const ray = new THREE.Raycaster(); ray.firstHitOnly = true;
+const DOWN = new THREE.Vector3(0, -1, 0), tmp = new THREE.Vector3(), tmp2 = new THREE.Vector3();
+const solid = h => h && !h.object.userData.glass;
+const castAll = (o, d, far = 60) => { ray.set(o, d); ray.far = far; ray.firstHitOnly = false; const r = ray.intersectObjects(colliders, false).filter(solid); ray.firstHitOnly = true; return r; };
+function floorBelow(p, up = 0.9) {   // floor height under p (searches from up metres above)
+  const hits = castAll(tmp.set(p.x, p.y + up, p.z), DOWN, 4);
+  const h = hits.find(h => h.face && h.face.normal && Math.abs(h.face.normal.clone().transformDirection(h.object.matrixWorld).y) > 0.6);
+  return h ? h.point.y : null;
+}
+const headWorld = () => camera.getWorldPosition(new THREE.Vector3());
+const headYaw = () => { const d = camera.getWorldDirection(new THREE.Vector3()); return Math.atan2(-d.x, -d.z); };
+
+// screen-mode look
+let yaw = 0, pitch = 0;
+const applyLook = () => { if (renderer.xr.isPresenting) return; rig.rotation.set(0, yaw, 0); camera.rotation.set(pitch, 0, 0, 'YXZ'); };
+
+// put the viewer's feet at `feet`, facing `look`
+function placeAt(feet, look) {
+  if (renderer.xr.isPresenting) {
+    // turn the rig so the current head direction faces the target, then move so the head (not the rig origin) is over the feet point
+    const want = Math.atan2(-(look.x - feet.x), -(look.z - feet.z));
+    rig.rotation.y += want - headYaw();
+    rig.updateMatrixWorld(true);
+    const hw = headWorld(); rig.position.x += feet.x - hw.x; rig.position.z += feet.z - hw.z; rig.position.y = feet.y;
+  } else {
+    rig.position.copy(feet);
+    const d = tmp2.copy(look).sub(tmp.set(feet.x, feet.y + EYE, feet.z));
+    yaw = Math.atan2(-d.x, -d.z); pitch = Math.atan2(d.y, Math.hypot(d.x, d.z)) * 0.6; applyLook();
+  }
+}
+
+// fade to black between stops (works in the headset too)
+const fader = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.BackSide, transparent: true, opacity: 0, depthTest: false }));
+fader.renderOrder = 999; camera.add(fader);
+let fadeT = null;
+function fadeTo(fn) { const t0 = performance.now(); fadeT = { t0, fn, done: false }; }
+function stepFade(now) {
+  if (!fadeT) return; const t = (now - fadeT.t0) / 260;
+  if (t < 1) fader.material.opacity = t; else if (!fadeT.done) { fadeT.done = true; fadeT.fn(); fader.material.opacity = 1; fadeT.t1 = now; }
+  else { const u = (now - fadeT.t1) / 380; fader.material.opacity = Math.max(0, 1 - u); if (u >= 1) fadeT = null; }
+}
+
+// ---------------------------------------------------------------------------
+// Tour state + screen UI
+// ---------------------------------------------------------------------------
+let cur = 0, buildingReady = false;
+const $ = id => document.getElementById(id);
+const stopsEl = $('stops');
+STOPS.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + '. ' + s.t; b.onclick = () => go(i); stopsEl.appendChild(b); });
+function showCard() {
+  const s = STOPS[cur]; $('k').textContent = s.k; $('t').textContent = s.t; $('b').textContent = s.b; $('cnt').textContent = (cur + 1) + ' / ' + STOPS.length;
+  $('r').style.display = s.render ? 'flex' : 'none'; if (s.render) $('ri').src = R + s.render + '.jpg';
+  [...stopsEl.children].forEach((b, i) => b.classList.toggle('on', i === cur));
+  drawPanel();
+}
+function go(i, instant) {
+  cur = (i + STOPS.length) % STOPS.length; const s = STOPS[cur];
+  const doIt = () => { const fy = buildingReady ? floorBelow(s.feet, 0.8) : null; const feet = s.feet.clone(); if (fy !== null && Math.abs(fy - s.feet.y) < 0.3) feet.y = fy;
+    placeAt(feet, s.look); placePanel(); showCard(); };
+  if (instant) doIt(); else fadeTo(doIt);
+}
+$('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+$('r').onclick = () => { $('lbi').src = R + STOPS[cur].render + '.jpg'; $('lb').style.display = 'flex'; };
+$('lb').onclick = () => { $('lb').style.display = 'none'; };
+
+// ---------------------------------------------------------------------------
+// In-headset info panel (canvas texture with Previous / Next buttons)
+// ---------------------------------------------------------------------------
+const PW = 1024, PH = 720, pc = document.createElement('canvas'); pc.width = PW; pc.height = PH; const pg = pc.getContext('2d');
+const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace; ptex.anisotropy = 8;
+const panel = new THREE.Mesh(new THREE.PlaneGeometry(1.0, PH / PW), new THREE.MeshBasicMaterial({ map: ptex, transparent: true, toneMapped: false, depthTest: false, depthWrite: false }));
+panel.visible = false; panel.renderOrder = 10; scene.add(panel);
+const imgCache = {}; const getImg = n => { if (!imgCache[n]) { const im = new Image(); im.onload = () => drawPanel(); im.src = R + n + '.jpg'; imgCache[n] = im; } return imgCache[n]; };
+const BTN = { prev: [40, 620, 300, 72], next: [684, 620, 300, 72], hide: [884, 34, 104, 48] };
+let panelMin = false;
+function rr(x, y, w, h, r) { pg.beginPath(); pg.moveTo(x + r, y); pg.arcTo(x + w, y, x + w, y + h, r); pg.arcTo(x + w, y + h, x, y + h, r); pg.arcTo(x, y + h, x, y, r); pg.arcTo(x, y, x + w, y, r); pg.closePath(); }
+function wrap(text, x, y, maxW, lh) { const words = text.split(' '); let line = ''; for (const w of words) { const t = line ? line + ' ' + w : w; if (pg.measureText(t).width > maxW && line) { pg.fillText(line, x, y); y += lh; line = w; } else line = t; } if (line) pg.fillText(line, x, y); return y; }
+function drawPanel(hover) {
+  const s = STOPS[cur]; pg.clearRect(0, 0, PW, PH);
+  rr(8, 8, PW - 16, PH - 16, 34); pg.fillStyle = 'rgba(31,27,23,0.93)'; pg.fill();
+  pg.fillStyle = '#c9a24a'; pg.font = '600 26px "DM Sans", sans-serif'; pg.fillText(s.k.replace(/ · /g, '  ·  '), 48, 72);
+  pg.fillStyle = '#f6f0e4'; pg.font = '600 64px "Cormorant Garamond", serif'; pg.fillText(s.t, 46, 142);
+  let tx = 48, tw = PW - 96;
+  if (s.render) { const im = getImg(s.render); const iw = 400, ih = 300; if (im.complete && im.naturalWidth) { const sc = Math.max(iw / im.naturalWidth, ih / im.naturalHeight), sw = iw / sc, sh = ih / sc;
+      pg.save(); rr(48, 176, iw, ih, 14); pg.clip(); pg.drawImage(im, (im.naturalWidth - sw) / 2, (im.naturalHeight - sh) / 2, sw, sh, 48, 176, iw, ih); pg.restore(); }
+    pg.fillStyle = '#8d8372'; pg.font = '500 20px "DM Sans", sans-serif'; pg.fillText("Architect's render", 48, 506); tx = 480; tw = PW - 480 - 48; }
+  pg.fillStyle = '#d8cfbf'; pg.font = '400 29px "DM Sans", sans-serif'; wrap(s.b, tx, 200, tw, 42);
+  const btn = (k, label, gold) => { const [x, y, w, h] = BTN[k]; rr(x, y, w, h, h / 2); pg.fillStyle = gold ? (hover === k ? '#e2c27a' : '#c9a24a') : (hover === k ? '#3a342c' : '#2a251f'); pg.fill();
+    pg.strokeStyle = gold ? '#c9a24a' : (hover === k ? '#c9a24a' : '#4a4237'); pg.lineWidth = 2; pg.stroke();
+    pg.fillStyle = gold ? '#1f1b17' : '#efe8db'; pg.font = '600 28px "DM Sans", sans-serif'; pg.textAlign = 'center'; pg.fillText(label, x + w / 2, y + h / 2 + 10); pg.textAlign = 'left'; };
+  pg.fillStyle = '#8d8372'; pg.font = '500 20px "DM Sans", sans-serif'; pg.fillText('Trigger: teleport  ·  Left stick: walk  ·  Right stick: turn  ·  A/X: next  ·  B/Y: back', 48, 586);
+  btn('prev', '‹  Previous'); btn('next', 'Next  ›', true); btn('hide', 'Hide');
+  pg.fillStyle = '#8d8372'; pg.font = '500 24px "DM Sans", sans-serif'; pg.textAlign = 'center'; pg.fillText((cur + 1) + ' / ' + STOPS.length, PW / 2, 666); pg.textAlign = 'left';
+  ptex.needsUpdate = true;
+}
+function placePanel() {
+  const s = STOPS[cur];
+  const f = tmp.copy(s.look).sub(s.feet).setY(0).normalize();
+  const side = new THREE.Vector3(-f.z, 0, f.x);   // to the viewer's right
+  panel.position.copy(s.feet).addScaledVector(f, 1.15).addScaledVector(side, 0.6); panel.position.y = s.feet.y + 1.3;
+  panel.lookAt(s.feet.x, s.feet.y + 1.55, s.feet.z);
+  panel.scale.setScalar(panelMin ? 0.0001 : 1);
+}
+function panelHit(r) { if (!panel.visible || panelMin) return null; const h = r.intersectObject(panel, false)[0]; if (!h) return null;
+  const x = h.uv.x * PW, y = (1 - h.uv.y) * PH; for (const k in BTN) { const [bx, by, bw, bh] = BTN[k]; if (x >= bx && x <= bx + bw && y >= by && y <= by + bh) return { k, h }; } return { k: null, h }; }
+function panelPress(k) { if (k === 'prev') go(cur - 1); else if (k === 'next') go(cur + 1); else if (k === 'hide') { panelMin = true; placePanel(); } }
+
+// ---------------------------------------------------------------------------
+// Headset: controllers, teleport, snap turn, thumbstick walk, A/X next, B/Y previous
+// ---------------------------------------------------------------------------
+const reticle = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.22, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#c9a24a', transparent: true, opacity: 0.9, depthTest: false }));
+reticle.renderOrder = 20; reticle.visible = false; scene.add(reticle);
+const factory = new XRControllerModelFactory();
+const ctrls = [0, 1].map(i => {
+  const c = renderer.xr.getController(i); rig.add(c);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]), new THREE.LineBasicMaterial({ color: '#f6e7c4', transparent: true, opacity: 0.8 }));
+  line.scale.z = 6; c.add(line);
+  const grip = renderer.xr.getControllerGrip(i); grip.add(factory.createControllerModel(grip)); rig.add(grip);
+  const st = { c, line, src: null, hit: null, ui: null, snap: true, btn: {} };
+  c.addEventListener('connected', e => { st.src = e.data; line.visible = e.data.targetRayMode !== 'gaze'; });
+  c.addEventListener('disconnected', () => { st.src = null; });
+  c.addEventListener('select', () => {
+    if (st.ui) { if (st.ui.k) panelPress(st.ui.k); else if (panelMin) {} return; }
+    if (st.hit) teleportTo(st.hit);
+  });
+  return st;
+});
+function teleportTo(p) { fadeTo(() => { const hw = headWorld(); rig.position.x += p.x - hw.x; rig.position.z += p.z - hw.z; rig.position.y = p.y; }); }
+const rot = new THREE.Matrix4(), dirV = new THREE.Vector3();
+function updateXR(dt) {
+  let hover = null;
+  for (const st of ctrls) {
+    st.hit = null; st.ui = null; if (!st.src) continue;
+    rot.identity().extractRotation(st.c.matrixWorld);
+    ray.ray.origin.setFromMatrixPosition(st.c.matrixWorld); ray.ray.direction.set(0, 0, -1).applyMatrix4(rot); ray.far = 40;
+    const ph = panelHit(ray);
+    if (ph) { st.ui = ph; hover = ph.k || hover; st.line.scale.z = ph.h.distance; continue; }
+    const hits = ray.intersectObjects(colliders, false).filter(solid); const h = hits[0];
+    st.line.scale.z = h ? h.distance : 6;
+    if (h && h.face) { const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (n.y > 0.7) st.hit = h.point.clone(); }
+    // gamepad
+    const gp = st.src.gamepad; if (!gp) continue;
+    const ax = gp.axes, sx = ax[2] ?? ax[0] ?? 0, sy = ax[3] ?? ax[1] ?? 0;
+    if (st.src.handedness === 'right') {          // snap turn
+      if (Math.abs(sx) > 0.7 && st.snap) { st.snap = false; const hw = headWorld(); const a = -Math.sign(sx) * Math.PI / 6;
+        rig.position.sub(hw).applyAxisAngle(THREE.Object3D.DEFAULT_UP, a).add(hw); rig.rotation.y += a; }
+      if (Math.abs(sx) < 0.3) st.snap = true;
+    } else if (Math.abs(sy) > 0.15 || Math.abs(sx) > 0.15) {   // left stick: walk where you look
+      const yw = headYaw(); dirV.set(sx, 0, sy).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yw).multiplyScalar(1.4 * dt);
+      walk(dirV, headWorld());
+    }
+    const pressed = i => gp.buttons[i] && gp.buttons[i].pressed;
+    [[4, 1], [5, -1]].forEach(([b, d]) => { if (pressed(b) && !st.btn[b]) { st.btn[b] = true; if (b === 5 && panelMin) { panelMin = false; placePanel(); } else go(cur + d); } else if (!pressed(b)) st.btn[b] = false; });
+  }
+  const anyHit = ctrls.find(s => s.hit); reticle.visible = !!anyHit; if (anyHit) reticle.position.copy(anyHit.hit).y += 0.02;
+  if (hover !== lastHover) { lastHover = hover; drawPanel(hover); }
+}
+let lastHover = null;
+// move by delta (world), blocking walls at knee height and following floors / stairs
+function walk(delta, head) {
+  const len = delta.length(); if (len < 1e-5) return;
+  const feetY = rig.position.y, knee = tmp2.set(head.x, feetY + 0.5, head.z);
+  const hits = castAll(knee, delta.clone().normalize(), len + 0.3);
+  if (hits.length) return;
+  const np = new THREE.Vector3(head.x + delta.x, feetY, head.z + delta.z);
+  const fy = floorBelow(np, 0.6); if (fy === null || fy < feetY - 0.8) return;
+  rig.position.x += delta.x; rig.position.z += delta.z; rig.position.y = fy;
+}
+
+// ---------------------------------------------------------------------------
+// Screen controls: drag to look, WASD / arrows, click floor to glide
+// ---------------------------------------------------------------------------
+let drag = null, glide = null; const keys = {};
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag'); });
+canvas.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
+  const k = e.pointerType === 'touch' ? 0.006 : 0.004; yaw += dx * k; pitch = Math.max(-1.3, Math.min(1.3, pitch + dy * k)); applyLook(); hideHelp(); });
+canvas.addEventListener('pointerup', e => { canvas.classList.remove('drag'); if (drag && !drag.moved) clickFloor(e); drag = null; });
+function clickFloor(e) {
+  const v = new THREE.Vector2(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(v, camera); ray.far = 60;
+  const h = ray.intersectObjects(colliders, false).filter(solid)[0]; if (!h || !h.face) return;
+  const n = h.face.normal.clone().transformDirection(h.object.matrixWorld); if (n.y < 0.7) return;
+  const from = rig.position.clone(), to = h.point.clone(), d = from.distanceTo(to); glide = { from, to, t0: performance.now(), dur: Math.min(1800, 350 + d * 160) }; hideHelp();
+}
+addEventListener('keydown', e => { keys[e.code] = true; if (e.code === 'KeyN' || e.code === 'PageDown') go(cur + 1); if (e.code === 'KeyP' || e.code === 'PageUp') go(cur - 1); });
+addEventListener('keyup', e => { keys[e.code] = false; });
+function updateScreen(dt, now) {
+  if (glide) { const t = Math.min(1, (now - glide.t0) / glide.dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; rig.position.lerpVectors(glide.from, glide.to, e); if (t >= 1) glide = null; return; }
+  const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), turn = (keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0);
+  if (turn) { yaw += turn * 1.6 * dt; applyLook(); }
+  if (f || s) { hideHelp(); const sp = (keys.ShiftLeft ? 3 : 1.6) * dt; dirV.set(s, 0, -f).normalize().applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw).multiplyScalar(sp); walk(dirV, rig.position); }
+}
+let helpHidden = false; const hideHelp = () => { if (helpHidden) return; helpHidden = true; setTimeout(() => { $('help').style.opacity = 0; }, 2500); };
+if (matchMedia('(pointer:coarse)').matches) $('help').textContent = 'Drag to look around · tap the floor to walk there';
+
+// ---------------------------------------------------------------------------
+// Enter VR
+// ---------------------------------------------------------------------------
+const vrBtn = $('vr');
+let xrOK = false;
+(async () => { try { xrOK = !!(navigator.xr && await navigator.xr.isSessionSupported('immersive-vr')); } catch (e) {} if (!xrOK) { vrBtn.textContent = 'VR headset?'; vrBtn.classList.remove('gold'); } })();
+vrBtn.onclick = async () => {
+  if (!xrOK) { const n = $('vrnote'); n.style.display = n.style.display === 'block' ? 'none' : 'block'; return; }
+  if (renderer.xr.getSession()) { renderer.xr.getSession().end(); return; }
+  const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
+  await renderer.xr.setSession(session);
+};
+renderer.xr.addEventListener('sessionstart', () => {
+  vrBtn.textContent = 'Exit VR'; panel.visible = true; panelMin = false;
+  rig.rotation.set(0, yaw, 0); camera.rotation.set(0, 0, 0);
+  setTimeout(() => { go(cur, true); }, 50);
+});
+renderer.xr.addEventListener('sessionend', () => {
+  vrBtn.textContent = 'Enter VR'; panel.visible = false; reticle.visible = false;
+  camera.position.set(0, EYE, 0); camera.rotation.set(0, 0, 0); camera.quaternion.identity(); go(cur, true);
+});
+
+// ---------------------------------------------------------------------------
+addEventListener('resize', () => { if (renderer.xr.isPresenting) return; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (renderer.xr.isPresenting) updateXR(dt); else updateScreen(dt, now);
+  stepFade(now);
+  renderer.render(scene, camera);
+});
+
+// start
+const qs = new URLSearchParams(location.search);
+go(Math.max(0, Math.min(STOPS.length - 1, (+qs.get('stop') || 1) - 1)), true);
+loaded.then(() => {
+  document.fonts && document.fonts.ready.then(() => drawPanel());
+  buildingReady = true; go(cur, true);
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;   // static sun: draw shadows once (keeps the headset smooth)
+  lt.textContent = 'READY'; const l = $('load'); l.style.opacity = 0; setTimeout(() => l.remove(), 900);
+  window.__ready = true;
+}).catch(e => { lt.textContent = 'COULD NOT LOAD THE MODEL'; console.error(e); });
+window.__tour = { THREE, renderer, panel, placePanel, drawPanel, go, STOPS, rig, camera, floorBelow, scene, colliders, render: () => { fadeT = null; fader.material.opacity = 0; renderer.render(scene, camera); } };
+if (qs.has('shot')) renderer.setAnimationLoop(null);
+</script>
+</body>
+</html>
