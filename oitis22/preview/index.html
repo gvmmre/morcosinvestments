@@ -570,7 +570,38 @@ class Component extends DCLogic {
       });
       g.add(gltf.scene); g.visible = false; this.scene.add(g); this.arch = g;
       this.setState({ archReady: true });
+      this.loadBaked(g, glass, aniso);
     } catch (e) { console.warn('Architect model not loaded: ' + (e && e.message || e)); this.setState({ archErr: true }); }
+  }
+  // Render-quality version: the VR tour's path-traced light, shadows and materials baked onto the same model.
+  // Loads after the plain model and replaces it in place; the plain one stays if this fails.
+  async loadBaked(oldG, glass, aniso) {
+    try {
+      const T = this.T, B = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
+      const [mod, mo] = await Promise.all([this._gltf, import(B + 'examples/jsm/libs/meshopt_decoder.module.js')]);
+      const ld = new mod.GLTFLoader(); ld.setMeshoptDecoder(mo.MeshoptDecoder);
+      const gltf = await ld.loadAsync('./oitis22-arch-baked.glb');
+      if (this.dead) return;
+      const g = new T.Group(); g.position.copy(oldG.position);
+      gltf.scene.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material, nm = (m && m.name) || '';
+        if (/^Baked/.test(nm)) {
+          // texture holds the rendered light (scene-referred, AgX is applied by the page like in Blender)
+          const b = new T.MeshBasicMaterial({ map: m.map }); b.color.setScalar(1 / 1.3); b.map.anisotropy = aniso;
+          o.material = b; o.castShadow = true; o.receiveShadow = false; o.userData.arch = true; return;
+        }
+        if (/^Glass/.test(nm)) { o.material = glass; o.castShadow = false; o.receiveShadow = false; return; }
+        if (m.map) { m.map.anisotropy = aniso; m.map.colorSpace = T.SRGBColorSpace; }
+        m.envMapIntensity = 0.42;
+        if (m.alphaTest > 0) { m.alphaToCoverage = true; m.side = T.DoubleSide; }
+        if (/LED/.test(nm)) { m.emissive = new T.Color('#ffd49a'); m.emissiveIntensity = 1.2; }
+        o.castShadow = !/LED/.test(nm); o.receiveShadow = true; o.userData.arch = true;
+      });
+      g.add(gltf.scene); g.visible = oldG.visible;
+      this.scene.add(g); this.scene.remove(oldG); this.arch = g; this.archBaked = true;
+      this.applyArch();
+    } catch (e) { console.warn('Render-quality model not loaded: ' + (e && e.message || e)); }
   }
   applyArch() {
     if (!this.groups) return;
@@ -581,7 +612,7 @@ class Component extends DCLogic {
       if (on) {
         if (!c.userData.archPrev) c.userData.archPrev = { v: c.visible };
         // keep only the furniture of each level (it furnishes the architect's rooms and roof terrace); hide the plan model's shell
-        if (this.furn.includes(c)) { c.visible = fu; c.children.forEach(k => { if (k.userData.role === 'door' || k.userData.role === 'door2') { if (!k.userData.archPrev) k.userData.archPrev = { v: k.visible }; k.visible = false; } }); }
+        if (this.furn.includes(c)) { c.visible = fu && !(this.archBaked && c === this.furn[2]); c.children.forEach(k => { if (k.userData.role === 'door' || k.userData.role === 'door2') { if (!k.userData.archPrev) k.userData.archPrev = { v: k.visible }; k.visible = false; } }); }
         else c.visible = false;
       } else if (c.userData.archPrev) {
         c.visible = this.furn.includes(c) ? fu : c.userData.archPrev.v; delete c.userData.archPrev;
