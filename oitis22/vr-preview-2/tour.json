@@ -1,5 +1,5 @@
 {
- "v": "12191520",
+ "v": "12191538",
  "stops": [
   {
    "id": "ext_corner",
@@ -38,11 +38,11 @@
      "to": "g3_living",
      "label": "G3",
      "d": [
-      -0.8024,
-      0.1667,
-      -0.5731
+      -0.7272,
+      0.1521,
+      -0.6693
      ],
-     "r": 6.87,
+     "r": 14.0,
      "los": false
     }
    ]
@@ -73,11 +73,11 @@
      "to": "g4_living",
      "label": "G4",
      "d": [
-      -0.1183,
-      0.1055,
-      -0.9874
+      -0.1197,
+      0.0928,
+      -0.9885
      ],
-     "r": 9.58,
+     "r": 9.61,
      "los": false
     }
    ]
@@ -129,6 +129,17 @@
    "v": "ea6478",
    "links": [
     {
+     "to": "g3_bed",
+     "label": "Bedroom",
+     "d": [
+      0.3363,
+      0.0,
+      0.9417
+     ],
+     "r": 2.45,
+     "los": false
+    },
+    {
      "to": "ext_armatolon",
      "label": "Street",
      "d": [
@@ -138,6 +149,30 @@
      ],
      "r": 9.0,
      "los": true
+    }
+   ]
+  },
+  {
+   "id": "g3_bed",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G3 · GROUND FLOOR",
+   "title": "G3 bedroom",
+   "short": "G3 · Bedroom",
+   "text": "A full-wall oak headboard with integrated lighting, fitted storage and full-height curtains.",
+   "yaw": 36,
+   "w": 5120,
+   "v": "174dae",
+   "links": [
+    {
+     "to": "g3_living",
+     "label": "Living room",
+     "d": [
+      -0.3363,
+      0.0,
+      -0.9417
+     ],
+     "r": 2.45,
+     "los": false
     }
    ]
   },
@@ -167,22 +202,22 @@
      "to": "g4_bath",
      "label": "Bathroom",
      "d": [
-      -0.9976,
-      0.0,
-      -0.0693
+      -0.9844,
+      -0.1575,
+      -0.0787
      ],
-     "r": 2.36,
+     "r": 2.54,
      "los": false
     },
     {
      "to": "ext_oitis",
      "label": "Street",
      "d": [
-      0.1183,
-      -0.1055,
-      0.9874
+      0.1133,
+      -0.1511,
+      0.982
      ],
-     "r": 2.45,
+     "r": 2.65,
      "los": false
     }
    ]
@@ -226,11 +261,11 @@
      "to": "g4_living",
      "label": "Living room",
      "d": [
-      0.9976,
-      0.0,
-      0.0693
+      0.9389,
+      -0.3414,
+      0.0427
      ],
-     "r": 0.97,
+     "r": 1.17,
      "los": false
     }
    ]

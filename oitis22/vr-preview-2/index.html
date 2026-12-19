@@ -198,6 +198,8 @@ function freeStop(c) { freeTex(c.prev); freeTex(c.mono); freeTex(c.L); freeTex(c
 function fadeTo(to, ms) {
   return new Promise((ok) => { if (S.fadeAnim) S.fadeAnim.ok(); S.fadeAnim = { from: S.fade, to, t0: performance.now(), ms, ok }; });
 }
+const frameWaiters = [];
+const nextFrame = () => new Promise((ok) => { frameWaiters.push(ok); setTimeout(ok, 400); });   // resolves on the next rendered frame
 function setLoading(on) { $('#load').classList.toggle('on', !!on); S.loading = !!on; if (S.xr) drawDock(); }
 
 async function go(id, opts = {}) {
@@ -228,14 +230,19 @@ async function ensureQuality() {
     if (c.L || c.busyS) return;
     c.busyS = true; setLoading(true);
     const r = await Promise.allSettled([loadTex(url(c.stop, 'L'), false), loadTex(url(c.stop, 'R'), false)]);
-    c.busyS = false;
     const ok = r[0].status === 'fulfilled' && r[1].status === 'fulfilled';
     if (S.cur !== c || !ok) {
+      c.busyS = false;
       for (const x of r) if (x.status === 'fulfilled') freeTex(x.value);
       if (S.cur === c) { console.warn('stereo pair failed, using the single view'); c.noStereo = true; return ensureQuality(); }
       return;
     }
-    c.L = r[0].value; c.R = r[1].value;
+    // send the two large images to the graphics card on separate frames, so the headset never stalls on both at once
+    const tl = r[0].value, tr = r[1].value;
+    try { renderer.initTexture(tl); await nextFrame(); renderer.initTexture(tr); await nextFrame(); } catch (e) { console.warn(e); }
+    c.busyS = false;
+    if (S.cur !== c) { freeTex(tl); freeTex(tr); return; }
+    c.L = tl; c.R = tr;
   } else {
     if (c.mono || c.busyM) { setLoading(!!(c.busyM)); return; }
     c.busyM = true; setLoading(true);
@@ -508,6 +515,7 @@ let dockAz = null, lastT = performance.now();
 const camPos = new THREE.Vector3();
 renderer.setAnimationLoop((time, frame) => {
   const now = performance.now(), dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (frameWaiters.length) { for (const f of frameWaiters.splice(0)) f(); }
   if (S.fadeAnim) { const a = S.fadeAnim, k = clamp((now - a.t0) / a.ms, 0, 1); S.fade = a.from + (a.to - a.from) * k; if (k >= 1) { S.fadeAnim = null; a.ok(); } }
   for (const m of [matM, matL, matR]) m.color.setScalar(S.fade);
   const xr = renderer.xr.isPresenting;
