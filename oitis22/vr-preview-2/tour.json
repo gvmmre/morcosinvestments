@@ -1,5 +1,5 @@
 {
- "v": "12191552",
+ "v": "12191554",
  "stops": [
   {
    "id": "ext_corner",
@@ -55,6 +55,17 @@
      ],
      "r": 10.82,
      "los": false
+    },
+    {
+     "to": "roof",
+     "label": "Roof terrace",
+     "d": [
+      -0.563,
+      0.7698,
+      -0.3008
+     ],
+     "r": 12.97,
+     "los": false
     }
    ]
   },
@@ -90,6 +101,17 @@
      ],
      "r": 9.61,
      "los": false
+    },
+    {
+     "to": "roof",
+     "label": "Roof terrace",
+     "d": [
+      0.3279,
+      0.6646,
+      -0.6714
+     ],
+     "r": 12.81,
+     "los": false
     }
    ]
   },
@@ -99,7 +121,7 @@
    "kicker": "FACADE · ARMATOLON STREET",
    "title": "The Armatolon side",
    "short": "Armatolon St.",
-   "text": "The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace pergolas above.",
+   "text": "The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace above.",
    "yaw": -130,
    "w": 6144,
    "v": "3ca745",
@@ -301,6 +323,52 @@
       0.597
      ],
      "r": 1.0,
+     "los": false
+    },
+    {
+     "to": "roof",
+     "label": "Roof terrace",
+     "d": [
+      -0.2037,
+      0.8903,
+      0.4073
+     ],
+     "r": 3.44,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "group": "Roof",
+   "kicker": "ROOF TERRACE",
+   "title": "Roof terrace lounges",
+   "short": "Roof terrace",
+   "text": "The roof terrace: a private lounge for each of the four ground-floor homes, with sofas, dining tables, planting and open views over Ilioupoli. The best spot at sunset.",
+   "yaw": 0,
+   "w": 6144,
+   "v": "68ace0",
+   "links": [
+    {
+     "to": "balcony",
+     "label": "A3 balcony",
+     "d": [
+      0.2142,
+      -0.0779,
+      0.9737
+     ],
+     "r": 5.14,
+     "los": false
+    },
+    {
+     "to": "ext_corner",
+     "label": "Street corner",
+     "d": [
+      0.895,
+      -0.0968,
+      0.4354
+     ],
+     "r": 4.13,
      "los": false
     }
    ]
