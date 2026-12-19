@@ -235,7 +235,7 @@ const colliders = [];   // meshes the teleport ray and floor-follow use
 const lbar = document.getElementById('lbar'), lt = document.getElementById('lt');
 const files = [['./oitis22-arch.glb', 0, 'arch'], ['../oitis22-l0-furn-v6.glb', 0, 'furn'], ['../oitis22-l1-furn-v6.glb', 0, 'furn'], ['../oitis22-l2-furn-v6.glb', 0.15, 'furn']];
 const prog = files.map(() => 0); const upd = () => { lbar.style.width = Math.round(prog.reduce((a, b) => a + b, 0) / files.length * 100) + '%'; };
-const glass = new THREE.MeshPhysicalMaterial({ color: '#56656b', roughness: 0.03, metalness: 0.15, transparent: true, opacity: 0.38, depthWrite: false, envMapIntensity: 1.4, side: THREE.DoubleSide });
+const glass = new THREE.MeshPhysicalMaterial({ color: '#25323a', roughness: 0.02, metalness: 0.35, transparent: true, opacity: 0.78, depthWrite: false, envMapIntensity: 1.8, side: THREE.DoubleSide });
 const loader = new GLTFLoader();
 const loaded = Promise.all(files.map(([f, dy, kind], i) => loader.loadAsync(f, e => { if (e.total) { prog[i] = e.loaded / e.total; upd(); } }).then(gltf => {
   prog[i] = 1; upd();
@@ -249,7 +249,7 @@ const loaded = Promise.all(files.map(([f, dy, kind], i) => loader.loadAsync(f, e
     m.envMapIntensity = kind === 'arch' ? 0.55 : 0.6;
     if (m.alphaTest > 0) m.side = THREE.DoubleSide;
     if (/^LED/.test(nm)) { m.emissive = new THREE.Color('#ffd49a'); m.emissiveIntensity = 1.4; }
-    if (/^Aluminum/.test(nm)) { m.metalness = 0.3; m.roughness = 0.42; }
+    if (/^Aluminum/.test(nm)) { m.metalness = 0.15; m.roughness = 0.5; }
     o.castShadow = !/^LED/.test(nm); o.receiveShadow = true;
     o.geometry.computeBoundsTree(); colliders.push(o);
   });
