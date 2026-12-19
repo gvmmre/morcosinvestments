@@ -1,5 +1,5 @@
 {
- "v": "12191750",
+ "v": "12191801",
  "stops": [
   {
    "id": "ext_corner",
@@ -287,6 +287,17 @@
    "v": "d988de",
    "links": [
     {
+     "to": "g2_bed",
+     "label": "Bedroom",
+     "d": [
+      0.4373,
+      -0.2355,
+      0.8679
+     ],
+     "r": 1.49,
+     "los": true
+    },
+    {
      "to": "ext_armatolon",
      "label": "Street",
      "d": [
@@ -296,6 +307,30 @@
      ],
      "r": 3.05,
      "los": false
+    }
+   ]
+  },
+  {
+   "id": "g2_bed",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G2 · GROUND FLOOR",
+   "title": "G2 bedroom",
+   "short": "G2 · Bedroom",
+   "text": "A separate bedroom with an oak headboard wall, a fitted wardrobe and soft daylight through sheer curtains.",
+   "yaw": 65,
+   "w": 5120,
+   "v": "aa05ce",
+   "links": [
+    {
+     "to": "g2_living",
+     "label": "Living room",
+     "d": [
+      -0.9089,
+      -0.3348,
+      -0.2487
+     ],
+     "r": 1.05,
+     "los": true
     }
    ]
   },
