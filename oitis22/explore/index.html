@@ -38,7 +38,7 @@
     .brand b { font-size:20px; }
     #tabs button { padding:7px 11px; font-size:13px; }
     #tabs button .l { display:none; } #tabs button .s { display:inline; }
-    .side { position:fixed; right:10px; top:calc(var(--bar) + env(safe-area-inset-top) + 64px); z-index:11; }
+    .side { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(70px + env(safe-area-inset-bottom)); z-index:11; flex:none; }
     #ctx { box-shadow:0 6px 20px rgba(0,0,0,.35); }
     #ctx.ghost { background:rgba(31,27,23,.85); }
   }
