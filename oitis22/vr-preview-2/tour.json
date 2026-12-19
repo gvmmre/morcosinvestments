@@ -1,5 +1,5 @@
 {
- "v": "12191723",
+ "v": "12191735",
  "stops": [
   {
    "id": "ext_corner",
@@ -190,6 +190,17 @@
       0.0658
      ],
      "r": 12.76,
+     "los": false
+    },
+    {
+     "to": "a2_living",
+     "label": "A2",
+     "d": [
+      -0.8156,
+      0.4752,
+      0.33
+     ],
+     "r": 11.18,
      "los": false
     },
     {
@@ -426,6 +437,30 @@
       -0.8086
      ],
      "r": 2.97,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "a2_living",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX",
+   "title": "A2 living & kitchen",
+   "short": "A2 · Living",
+   "text": "The duplex: 52.74 m² over two levels with two bedrooms, a 6.13 m² balcony, and an internal stair to a roof-level bedroom that opens onto a private 27.16 m² terrace.",
+   "yaw": 36,
+   "w": 5120,
+   "v": "ce23ad",
+   "links": [
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.7802,
+      -0.1357,
+      -0.6106
+     ],
+     "r": 2.95,
      "los": false
     }
    ]
