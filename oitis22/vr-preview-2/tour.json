@@ -1,5 +1,5 @@
 {
- "v": "12191538",
+ "v": "12191547",
  "stops": [
   {
    "id": "ext_corner",
@@ -43,6 +43,17 @@
       -0.6693
      ],
      "r": 14.0,
+     "los": false
+    },
+    {
+     "to": "balcony",
+     "label": "A3 balcony",
+     "d": [
+      -0.7857,
+      0.6029,
+      -0.1386
+     ],
+     "r": 10.82,
      "los": false
     }
    ]
@@ -266,6 +277,30 @@
       0.0427
      ],
      "r": 1.17,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "balcony",
+   "group": "First floor",
+   "kicker": "RESIDENCE A3 · FIRST FLOOR",
+   "title": "A3 corner balcony",
+   "short": "A3 · Balcony",
+   "text": "The largest balcony in the building, 18.72 m², wraps the street corner, with open views and a glimpse of the sea.",
+   "yaw": 108,
+   "w": 6144,
+   "v": "7dc3b9",
+   "links": [
+    {
+     "to": "ext_corner",
+     "label": "Street corner",
+     "d": [
+      0.6965,
+      -0.398,
+      0.597
+     ],
+     "r": 1.0,
      "los": false
     }
    ]
