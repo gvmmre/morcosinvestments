@@ -1,5 +1,5 @@
 {
- "v": "12191607",
+ "v": "12191619",
  "stops": [
   {
    "id": "ext_corner",
@@ -149,6 +149,17 @@
      "los": false
     },
     {
+     "to": "g2_living",
+     "label": "G2",
+     "d": [
+      -0.9139,
+      0.1182,
+      0.3883
+     ],
+     "r": 9.76,
+     "los": false
+    },
+    {
      "to": "g3_living",
      "label": "G3",
      "d": [
@@ -181,6 +192,30 @@
       -0.937
      ],
      "r": 2.56,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "g2_living",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G2 · GROUND FLOOR",
+   "title": "G2 living & kitchen",
+   "short": "G2 · Living",
+   "text": "40.70 m² inside, one bedroom, open-plan living with a fitted kitchen and a dining corner. Private 10.35 m² lounge on the roof terrace.",
+   "yaw": 36,
+   "w": 5120,
+   "v": "d1bb62",
+   "links": [
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.8198,
+      -0.1312,
+      -0.5575
+     ],
+     "r": 3.05,
      "los": false
     }
    ]
