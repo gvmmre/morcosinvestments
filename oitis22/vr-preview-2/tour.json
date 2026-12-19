@@ -1,5 +1,5 @@
 {
- "v": "12191712",
+ "v": "12191723",
  "stops": [
   {
    "id": "ext_corner",
@@ -180,6 +180,17 @@
      ],
      "r": 11.2,
      "los": true
+    },
+    {
+     "to": "a1_living",
+     "label": "A1",
+     "d": [
+      -0.9068,
+      0.4164,
+      0.0658
+     ],
+     "r": 12.76,
+     "los": false
     },
     {
      "to": "a3_living",
@@ -396,6 +407,30 @@
    ]
   },
   {
+   "id": "a1_living",
+   "group": "First floor",
+   "kicker": "RESIDENCE A1 · FIRST FLOOR",
+   "title": "A1 living & kitchen",
+   "short": "A1 · Living",
+   "text": "45.10 m² inside, one bedroom, open-plan living and kitchen, and a 4.50 m² balcony on Armatolon street.",
+   "yaw": 20,
+   "w": 5120,
+   "v": "e2d8e2",
+   "links": [
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.5727,
+      -0.1348,
+      -0.8086
+     ],
+     "r": 2.97,
+     "los": false
+    }
+   ]
+  },
+  {
    "id": "a3_living",
    "group": "First floor",
    "kicker": "RESIDENCE A3 · FIRST FLOOR",
@@ -484,7 +519,7 @@
    "kicker": "ROOF TERRACE",
    "title": "Roof terrace lounges",
    "short": "Roof terrace",
-   "text": "The roof terrace: a private lounge for each of the four ground-floor homes, with sofas, dining tables, planting and open views over Ilioupoli. The best spot at sunset.",
+   "text": "The rooftop: a private-use lounge for each ground-floor home and a shared lounge for all residents, with sofas, dining tables, planting and open views over Ilioupoli toward the sea. The best spot at sunset.",
    "yaw": 0,
    "w": 6144,
    "v": "68ace0",
