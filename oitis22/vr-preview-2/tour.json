@@ -1,5 +1,5 @@
 {
- "v": "12191554",
+ "v": "12191607",
  "stops": [
   {
    "id": "ext_corner",
@@ -138,6 +138,17 @@
      "los": true
     },
     {
+     "to": "g1_living",
+     "label": "G1",
+     "d": [
+      -0.9935,
+      0.0919,
+      0.0669
+     ],
+     "r": 12.55,
+     "los": false
+    },
+    {
      "to": "g3_living",
      "label": "G3",
      "d": [
@@ -147,6 +158,30 @@
      ],
      "r": 11.2,
      "los": true
+    }
+   ]
+  },
+  {
+   "id": "g1_living",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G1 · GROUND FLOOR",
+   "title": "G1 living & kitchen",
+   "short": "G1 · Living",
+   "text": "The largest ground-floor home: 45.10 m² inside, one bedroom, open-plan living and kitchen on the Armatolon side, and an 11.40 m² private lounge on the roof terrace.",
+   "yaw": 20,
+   "w": 5120,
+   "v": "f288f9",
+   "links": [
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.3123,
+      -0.1562,
+      -0.937
+     ],
+     "r": 2.56,
+     "los": false
     }
    ]
   },
