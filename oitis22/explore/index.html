@@ -30,6 +30,7 @@
   #stage iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:none; background:var(--ink); }
   #stage iframe.on { display:block; }
   #load { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; letter-spacing:.2em; color:#7a6a4f; pointer-events:none; }
+  @media (max-width: 1220px) { .brand i { display:none; } }
   @media (max-width: 860px) {
     :root { --bar: 52px; }
     #bar { gap:8px; padding-left:10px; padding-right:10px; }
@@ -69,6 +70,7 @@
   const stage = document.getElementById('stage'), ctx = document.getElementById('ctx');
   const frames = {};
   let view = null, res = null;   // res = selected residence id, e.g. "G3"
+  let pending = null;            // { v, until }: a view we just asked to show res, not yet caught up
 
   const abs = (p) => new URL(p, location.href).pathname;
   const PATHS = { model: abs(VIEWS.model.src), map: abs(VIEWS.map.src), walk: abs(VIEWS.walk.src) };
@@ -82,7 +84,7 @@
     let src = VIEWS[v].src;
     if (v === 'walk') src += '#' + (VIEWS.walk.first || (res ? res.toLowerCase() + '_living' : 'ext_corner'));
     f.src = src;
-    f.addEventListener('load', () => { patch(v, f); if (v === view) { document.getElementById('load').style.display = 'none'; pushRes(v); setTimeout(() => v === view && pushRes(v), 1500); } });
+    f.addEventListener('load', () => { patch(v, f); if (v === view) { document.getElementById('load').style.display = 'none'; pushRes(v); } });
     stage.appendChild(f);
     frames[v] = f;
     return f;
@@ -135,6 +137,7 @@
     const f = frames[v]; let d; try { d = f && f.contentDocument; } catch (e) { return; }
     if (!d) return;
     const cur = readRes(v);
+    if (cur !== res && !(v === 'walk' && !res)) { if (!pending || pending.v !== v) pending = { v, until: Date.now() + 6000 }; }
     if (v === 'walk') {
       if (res && cur !== res) f.contentWindow.location.hash = res.toLowerCase() + '_living';
       return;
@@ -168,6 +171,7 @@
     if (!VIEWS[v]) v = 'model';
     const first = !frames[v];
     const f = frame(v);
+    if (first && res && v !== 'walk') pending = { v, until: Date.now() + 15000 };
     if (view !== v) {
       for (const k in frames) frames[k].classList.toggle('on', k === v);
       view = v;
@@ -190,6 +194,10 @@
     if (!view || !frames[view]) return;
     const r = readRes(view);
     if (r === undefined) return;
+    if (pending && pending.v === view) {
+      if (r === res || Date.now() > pending.until) pending = null;
+      else { pushRes(view); drawCtx(); return; }   // still loading: keep the residence, try again
+    }
     if (view === 'walk' && r === null) { drawCtx(); return; }  // street / roof views keep the residence
     if (r !== res) { res = r; history.replaceState(null, '', '#' + view + (res ? '/' + res.toLowerCase() : '')); }
     drawCtx();
