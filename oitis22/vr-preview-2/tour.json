@@ -1,5 +1,5 @@
 {
- "v": "12191944",
+ "v": "12192121",
  "stops": [
   {
    "id": "ext_corner",
@@ -135,7 +135,7 @@
    "text": "The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace above.",
    "yaw": -130,
    "w": 6144,
-   "v": "3ca745",
+   "v": "3d1da2",
    "links": [
     {
      "to": "ext_corner",
@@ -590,7 +590,7 @@
    "text": "The first-floor bedroom, with the internal stair that leads up to the second bedroom and the private roof terrace.",
    "yaw": 60,
    "w": 5120,
-   "v": "81c709",
+   "v": "8fe93a",
    "links": [
     {
      "to": "a2_living",
@@ -602,6 +602,52 @@
      ],
      "r": 0.99,
      "los": true
+    },
+    {
+     "to": "a2_roofbed",
+     "label": "Upstairs bedroom",
+     "d": [
+      0.9154,
+      0.4023,
+      -0.0117
+     ],
+     "r": 1.72,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "a2_roofbed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX · ROOF LEVEL",
+   "title": "A2 roof bedroom",
+   "short": "A2 · Roof room",
+   "text": "The second bedroom of the duplex, on the roof level: 12.04 m², with a high ceiling, a fitted wardrobe and a sliding door straight onto the private 27.16 m² roof terrace.",
+   "yaw": -125,
+   "w": 5120,
+   "v": "ecbf0f",
+   "links": [
+    {
+     "to": "a2_bed",
+     "label": "Downstairs",
+     "d": [
+      -0.2768,
+      -0.1842,
+      0.9431
+     ],
+     "r": 1.8,
+     "los": true
+    },
+    {
+     "to": "roof",
+     "label": "Roof lounges",
+     "d": [
+      0.9813,
+      -0.1925,
+      0.0
+     ],
+     "r": 2.14,
+     "los": false
     }
    ]
   },
@@ -789,7 +835,7 @@
    "text": "The rooftop: a private-use lounge for each ground-floor home and a shared lounge for all residents, with sofas, dining tables, planting and open views over Ilioupoli toward the sea. The best spot at sunset.",
    "yaw": 0,
    "w": 6144,
-   "v": "68ace0",
+   "v": "69a26e",
    "links": [
     {
      "to": "balcony",
@@ -811,6 +857,17 @@
       0.4354
      ],
      "r": 4.13,
+     "los": false
+    },
+    {
+     "to": "a2_roofbed",
+     "label": "A2 roof bedroom",
+     "d": [
+      -0.2464,
+      -0.0586,
+      -0.9674
+     ],
+     "r": 6.82,
      "los": false
     }
    ]
