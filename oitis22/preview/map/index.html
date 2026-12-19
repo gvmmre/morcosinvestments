@@ -456,7 +456,7 @@
       }
       // The architect's 3D design: same file frame as the plan models (placed like the 'plans' set). Roof furniture sits 15 cm higher on its deck.
       { const P = PLACE.plans;
-        archEl = new m3.Model3DElement({ src: new URL('../oitis22-arch.glb', location.href).href, position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE', orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 });
+        archEl = new m3.Model3DElement({ src: new URL('../oitis22-arch-map.glb', location.href).href, position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE', orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 });
         archFurn = new m3.Model3DElement({ src: new URL('../../oitis22-l2-furn-' + P.file + '.glb', location.href).href, position: { lat: P.lat, lng: P.lng, altitude: GROUND + 0.15 }, altitudeMode: 'ABSOLUTE', orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }); }
       apply();
       // Gold pin over the building, shown whenever the camera is far enough that the building gets small.

@@ -554,7 +554,7 @@ class Component extends DCLogic {
       const g = new T.Group(); g.position.set(8.7, 0, -7);   // model file frame -> scene frame (same frame as the map's plan models)
       const aniso = this.maxAniso || 8;
       // darker, reflective glazing like the renders (the plan model's pale glass reads frosted on the full facade)
-      const glass = new T.MeshPhysicalMaterial({ color: '#4d5c63', roughness: 0.03, metalness: 0.2, transparent: true, opacity: 0.58, depthWrite: false, envMapIntensity: 1.5, side: T.DoubleSide });
+      const glass = new T.MeshPhysicalMaterial({ color: '#25323a', roughness: 0.02, metalness: 0.35, transparent: true, opacity: 0.78, depthWrite: false, envMapIntensity: 1.8, side: T.DoubleSide });
       gltf.scene.traverse(o => {
         if (!o.isMesh) return;
         const m = o.material, nm = (m && m.name) || '';
@@ -563,7 +563,7 @@ class Component extends DCLogic {
         m.envMapIntensity = 0.42;
         if (m.alphaTest > 0) { m.alphaToCoverage = true; m.side = T.DoubleSide; }
         if (/^LED/.test(nm)) { m.emissive = new T.Color('#ffd49a'); m.emissiveIntensity = 1.2; }
-        if (/^Aluminum/.test(nm)) { m.metalness = 0.22; m.roughness = 0.45; }
+        if (/^Aluminum/.test(nm)) { m.metalness = 0.15; m.roughness = 0.5; }
         o.castShadow = !/^LED/.test(nm); o.receiveShadow = true;
         o.userData.arch = true;
       });
@@ -586,6 +586,18 @@ class Component extends DCLogic {
         c.visible = this.furn.includes(c) ? fu : c.userData.archPrev.v; delete c.userData.archPrev;
         c.children.forEach(k => { if (k.userData.archPrev) { k.visible = k.userData.archPrev.v; delete k.userData.archPrev; } });
       }
+    }));
+    // the plan model's trailing plants hang below the slab line; the architect's planters carry their own ivy
+    this.furn.forEach(f => f.children.forEach(k => {
+      if (!k.isMesh || k.userData.role !== 'leaf') return;
+      if (!k.userData.fullGeo) {
+        const g = k.geometry, pos = g.attributes.position, idx = g.index, n = (idx ? idx.count : pos.count) / 3, keep = [];
+        let drop = 0;
+        for (let t = 0; t < n; t++) { const v = idx ? [idx.getX(3 * t), idx.getX(3 * t + 1), idx.getX(3 * t + 2)] : [3 * t, 3 * t + 1, 3 * t + 2]; if (v.some(i => pos.getY(i) < -0.02)) { drop++; continue; } keep.push(...v); }
+        k.userData.fullGeo = g;
+        if (drop) { const ng = g.clone(); ng.setIndex(keep); k.userData.archGeo = ng; }
+      }
+      if (k.userData.archGeo) k.geometry = on ? k.userData.archGeo : k.userData.fullGeo;
     }));
     if (on) this.groups.forEach(g => { g.visible = true; });
     // the architect's roof deck is 15 cm above the plan model's
