@@ -1,5 +1,5 @@
 {
- "v": "12191858",
+ "v": "12191944",
  "stops": [
   {
    "id": "ext_corner",
@@ -78,7 +78,7 @@
    "text": "The main entrance sits on Oitis street, under a planted canopy. Bronze-framed windows and timber shutters give each residence privacy and soft daylight.",
    "yaw": 0,
    "w": 6144,
-   "v": "2543a8",
+   "v": "21b5c9",
    "links": [
     {
      "to": "ext_corner",
@@ -225,7 +225,7 @@
    "text": "The largest ground-floor home: 45.10 m² inside, one bedroom, open-plan living and kitchen on the Armatolon side, and an 11.40 m² private lounge on the roof terrace.",
    "yaw": 20,
    "w": 5120,
-   "v": "f996fd",
+   "v": "f9ba04",
    "links": [
     {
      "to": "g1_bed",
@@ -260,7 +260,7 @@
    "text": "A bedroom alcove with a full-height oak headboard wall, integrated lighting and a fitted wardrobe.",
    "yaw": -85,
    "w": 5120,
-   "v": "eddb39",
+   "v": "edd1eb",
    "links": [
     {
      "to": "g1_living",
@@ -284,7 +284,7 @@
    "text": "40.70 m² inside, one bedroom, open-plan living with a fitted kitchen and a dining corner. Private 10.35 m² lounge on the roof terrace.",
    "yaw": 36,
    "w": 5120,
-   "v": "d988de",
+   "v": "d9125b",
    "links": [
     {
      "to": "g2_bed",
@@ -343,7 +343,7 @@
    "text": "The street-corner home: 40.60 m² inside, one bedroom, open-plan living with a fitted kitchen, and a 10.35 m² private lounge on the roof terrace.",
    "yaw": 20,
    "w": 5120,
-   "v": "ea6478",
+   "v": "e2fe1a",
    "links": [
     {
      "to": "g3_bed",
@@ -402,7 +402,7 @@
    "text": "Facing Oitis street: 40.29 m² inside, one bedroom, an oak kitchen wall and a sculpted media wall. Private 10.35 m² lounge on the roof terrace.",
    "yaw": 128,
    "w": 5120,
-   "v": "565edf",
+   "v": "4df1f8",
    "links": [
     {
      "to": "g4_bed",
@@ -448,7 +448,7 @@
    "text": "A calm bedroom in warm oak and linen, with full-height curtains, pendant lights and fitted storage.",
    "yaw": 80,
    "w": 5120,
-   "v": "a1b773",
+   "v": "9798c6",
    "links": [
     {
      "to": "g4_living",
@@ -496,7 +496,7 @@
    "text": "45.10 m² inside, one bedroom, open-plan living and kitchen, and a 4.50 m² balcony on Armatolon street.",
    "yaw": 20,
    "w": 5120,
-   "v": "ea1e61",
+   "v": "ea6da9",
    "links": [
     {
      "to": "a1_bed",
@@ -531,7 +531,7 @@
    "text": "A bedroom alcove with a full-height oak headboard wall, integrated lighting and a fitted wardrobe.",
    "yaw": -85,
    "w": 5120,
-   "v": "ed33e3",
+   "v": "ed33d5",
    "links": [
     {
      "to": "a1_living",
@@ -555,8 +555,19 @@
    "text": "The duplex: 52.74 m² over two levels with two bedrooms, a 6.13 m² balcony, and an internal stair to a roof-level bedroom that opens onto a private 27.16 m² terrace.",
    "yaw": 36,
    "w": 5120,
-   "v": "e15767",
+   "v": "e1b696",
    "links": [
+    {
+     "to": "a2_bed",
+     "label": "Bedroom and stair",
+     "d": [
+      0.6631,
+      -0.2018,
+      0.7208
+     ],
+     "r": 1.73,
+     "los": true
+    },
     {
      "to": "ext_armatolon",
      "label": "Street",
@@ -571,6 +582,30 @@
    ]
   },
   {
+   "id": "a2_bed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX",
+   "title": "A2 bedroom and stair",
+   "short": "A2 · Bedroom",
+   "text": "The first-floor bedroom, with the internal stair that leads up to the second bedroom and the private roof terrace.",
+   "yaw": 60,
+   "w": 5120,
+   "v": "81c709",
+   "links": [
+    {
+     "to": "a2_living",
+     "label": "Living room",
+     "d": [
+      -0.5976,
+      -0.3545,
+      -0.7192
+     ],
+     "r": 0.99,
+     "los": true
+    }
+   ]
+  },
+  {
    "id": "a3_living",
    "group": "First floor",
    "kicker": "RESIDENCE A3 · FIRST FLOOR",
@@ -579,7 +614,7 @@
    "text": "The corner residence: 40.60 m² inside, one bedroom, wrapped by the largest balcony in the building, 18.72 m², with a sea view.",
    "yaw": 30,
    "w": 5120,
-   "v": "e06b6d",
+   "v": "d8dcd7",
    "links": [
     {
      "to": "a3_bed",
@@ -695,7 +730,7 @@
    "text": "Above Oitis street: 40.29 m² inside, one bedroom, an oak kitchen wall and a 9.57 m² balcony.",
    "yaw": 128,
    "w": 5120,
-   "v": "234606",
+   "v": "1b2c49",
    "links": [
     {
      "to": "a4_bed",
