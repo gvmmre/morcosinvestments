@@ -1,5 +1,5 @@
 {
- "v": "12191658",
+ "v": "12191712",
  "stops": [
   {
    "id": "ext_corner",
@@ -180,6 +180,17 @@
      ],
      "r": 11.2,
      "los": true
+    },
+    {
+     "to": "a3_living",
+     "label": "A3",
+     "d": [
+      -0.5335,
+      0.4829,
+      0.6944
+     ],
+     "r": 11.0,
+     "los": false
     }
    ]
   },
@@ -380,6 +391,30 @@
       0.0427
      ],
      "r": 1.17,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "a3_living",
+   "group": "First floor",
+   "kicker": "RESIDENCE A3 · FIRST FLOOR",
+   "title": "A3 living & kitchen",
+   "short": "A3 · Living",
+   "text": "The corner residence: 40.60 m² inside, one bedroom, wrapped by the largest balcony in the building, 18.72 m², with a sea view.",
+   "yaw": 30,
+   "w": 5120,
+   "v": "e06b6d",
+   "links": [
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.4576,
+      -0.2615,
+      -0.8498
+     ],
+     "r": 1.53,
      "los": false
     }
    ]
