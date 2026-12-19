@@ -1,5 +1,5 @@
 {
- "v": "12191502",
+ "v": "12191520",
  "stops": [
   {
    "id": "ext_corner",
@@ -12,6 +12,28 @@
    "w": 6144,
    "v": "84a85e",
    "links": [
+    {
+     "to": "ext_oitis",
+     "label": "Oitis Street",
+     "d": [
+      -0.9211,
+      0.0846,
+      0.38
+     ],
+     "r": 14.0,
+     "los": true
+    },
+    {
+     "to": "ext_armatolon",
+     "label": "Armatolon Street",
+     "d": [
+      -0.3422,
+      0.0615,
+      -0.9376
+     ],
+     "r": 14.0,
+     "los": true
+    },
     {
      "to": "g3_living",
      "label": "G3",
@@ -26,6 +48,76 @@
    ]
   },
   {
+   "id": "ext_oitis",
+   "group": "Outside",
+   "kicker": "FACADE · OITIS STREET",
+   "title": "The Oitis facade",
+   "short": "Oitis Street",
+   "text": "The main entrance sits on Oitis street, under a planted canopy. Bronze-framed windows and timber shutters give each residence privacy and soft daylight.",
+   "yaw": 0,
+   "w": 6144,
+   "v": "2543a8",
+   "links": [
+    {
+     "to": "ext_corner",
+     "label": "Street corner",
+     "d": [
+      0.9211,
+      -0.0846,
+      -0.38
+     ],
+     "r": 14.0,
+     "los": true
+    },
+    {
+     "to": "g4_living",
+     "label": "G4",
+     "d": [
+      -0.1183,
+      0.1055,
+      -0.9874
+     ],
+     "r": 9.58,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "ext_armatolon",
+   "group": "Outside",
+   "kicker": "FACADE · ARMATOLON STREET",
+   "title": "The Armatolon side",
+   "short": "Armatolon St.",
+   "text": "The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace pergolas above.",
+   "yaw": -130,
+   "w": 6144,
+   "v": "3ca745",
+   "links": [
+    {
+     "to": "ext_corner",
+     "label": "Street corner",
+     "d": [
+      0.3422,
+      -0.0615,
+      0.9376
+     ],
+     "r": 14.0,
+     "los": true
+    },
+    {
+     "to": "g3_living",
+     "label": "G3",
+     "d": [
+      -0.5865,
+      0.1387,
+      0.798
+     ],
+     "r": 11.2,
+     "los": true
+    }
+   ]
+  },
+  {
    "id": "g3_living",
    "group": "Ground floor",
    "kicker": "RESIDENCE G3 · GROUND FLOOR",
@@ -35,7 +127,19 @@
    "yaw": 20,
    "w": 5120,
    "v": "ea6478",
-   "links": []
+   "links": [
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.5865,
+      -0.1387,
+      -0.798
+     ],
+     "r": 9.0,
+     "los": true
+    }
+   ]
   },
   {
    "id": "g4_living",
@@ -68,6 +172,17 @@
       -0.0693
      ],
      "r": 2.36,
+     "los": false
+    },
+    {
+     "to": "ext_oitis",
+     "label": "Street",
+     "d": [
+      0.1183,
+      -0.1055,
+      0.9874
+     ],
+     "r": 2.45,
      "los": false
     }
    ]
