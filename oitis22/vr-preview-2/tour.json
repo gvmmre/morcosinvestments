@@ -1,5 +1,5 @@
 {
- "v": "12192121",
+ "v": "12201016",
  "stops": [
   {
    "id": "ext_corner",
@@ -558,15 +558,28 @@
    "v": "e1b696",
    "links": [
     {
+     "to": "a2_stair",
+     "label": "Entrance and stair",
+     "d": [
+      0.3014,
+      -0.1302,
+      0.9446
+     ],
+     "r": 3.84,
+     "los": true,
+     "face": true
+    },
+    {
      "to": "a2_bed",
-     "label": "Bedroom and stair",
+     "label": "Bedroom",
      "d": [
       0.6631,
       -0.2018,
       0.7208
      ],
      "r": 1.73,
-     "los": true
+     "los": true,
+     "face": true
     },
     {
      "to": "ext_armatolon",
@@ -582,36 +595,60 @@
    ]
   },
   {
+   "id": "a2_stair",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX",
+   "title": "A2 entrance and stair",
+   "short": "A2 · Stair",
+   "text": "The internal stair of the duplex starts beside the entrance, in its own run between the bedroom wall and the neighbouring residence, and leads up to the second bedroom and the private roof terrace.",
+   "yaw": 58,
+   "w": 5120,
+   "v": "e2e219",
+   "links": [
+    {
+     "to": "a2_roofbed",
+     "label": "Upstairs bedroom",
+     "d": [
+      0.7366,
+      0.3794,
+      -0.5599
+     ],
+     "r": 3.43,
+     "los": true
+    },
+    {
+     "to": "a2_living",
+     "label": "Living room",
+     "d": [
+      -0.3014,
+      -0.1302,
+      -0.9446
+     ],
+     "r": 3.84,
+     "los": true
+    }
+   ]
+  },
+  {
    "id": "a2_bed",
    "group": "First floor",
    "kicker": "RESIDENCE A2 · DUPLEX",
-   "title": "A2 bedroom and stair",
+   "title": "A2 bedroom",
    "short": "A2 · Bedroom",
-   "text": "The first-floor bedroom, with the internal stair that leads up to the second bedroom and the private roof terrace.",
-   "yaw": 60,
+   "text": "The first-floor bedroom: the bed is set into an oak-lined alcove beneath the stair to the roof level, with a fitted wardrobe and a door onto the balcony.",
+   "yaw": 88,
    "w": 5120,
-   "v": "8fe93a",
+   "v": "884871",
    "links": [
     {
      "to": "a2_living",
      "label": "Living room",
      "d": [
-      -0.5976,
-      -0.3545,
-      -0.7192
+      -0.918,
+      -0.3923,
+      0.0588
      ],
-     "r": 0.99,
-     "los": true
-    },
-    {
-     "to": "a2_roofbed",
-     "label": "Upstairs bedroom",
-     "d": [
-      0.9154,
-      0.4023,
-      -0.0117
-     ],
-     "r": 1.72,
+     "r": 0.51,
      "los": true
     }
    ]
@@ -625,29 +662,30 @@
    "text": "The second bedroom of the duplex, on the roof level: 12.04 m², with a high ceiling, a fitted wardrobe and a sliding door straight onto the private 27.16 m² roof terrace.",
    "yaw": -125,
    "w": 5120,
-   "v": "ecbf0f",
+   "v": "eba538",
    "links": [
     {
-     "to": "a2_bed",
+     "to": "a2_stair",
      "label": "Downstairs",
      "d": [
-      -0.2768,
-      -0.1842,
-      0.9431
+      -0.051,
+      -0.4493,
+      0.8919
      ],
-     "r": 1.8,
-     "los": true
+     "r": 1.72,
+     "los": true,
+     "face": true
     },
     {
      "to": "roof",
      "label": "Roof lounges",
      "d": [
-      0.9813,
-      -0.1925,
-      0.0
+      0.9783,
+      -0.1922,
+      0.0775
      ],
      "r": 2.14,
-     "los": false
+     "los": true
     }
    ]
   },

@@ -292,7 +292,7 @@ function buildMarkers(stop) {
     if (!S.byId[l.to]) continue;
     const m = new THREE.Mesh(markGeo, new THREE.MeshBasicMaterial({ map: labelTex(l.label, false), transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
     m.position.set(l.d[0] * l.r, l.d[1] * l.r, l.d[2] * l.r);
-    m.userData = { kind: 'go', to: l.to, label: l.label, size: l.r * 0.34, align: false };
+    m.userData = { kind: 'go', to: l.to, label: l.label, size: l.r * 0.34, align: !!l.face };   // face: arrive on the target's starting view instead of keeping the walking direction
     m.scale.set(m.userData.size, m.userData.size, 1); m.renderOrder = 10;
     markers.add(m);
   }
@@ -379,7 +379,7 @@ function setHover(t) {                                         // one target, or
 function activate(t) {
   if (!t) return; const now = performance.now(); if (now - S.last < 350) return; S.last = now;
   if (t.btn) { t.btn.act(); return; }
-  const u = t.obj.userData; if (u.kind === 'go') go(u.to, { align: false });
+  const u = t.obj.userData; if (u.kind === 'go') go(u.to, { align: !!u.align });
 }
 // visible pointer rays for tracked controllers and hands
 const rays = [0, 1].map((i) => {
