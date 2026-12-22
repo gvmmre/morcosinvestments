@@ -1,5 +1,5 @@
 {
- "v": "12201016",
+ "v": "12221603",
  "stops": [
   {
    "id": "ext_corner",
@@ -217,6 +217,328 @@
    ]
   },
   {
+   "id": "lobby",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · GROUND FLOOR",
+   "title": "Entrance lobby",
+   "short": "Lobby",
+   "text": "Stone-look walls, an oak screen and warm linear lighting. The staircase rises ahead, the elevator stands to the right, and the corridor leads to residences G1 to G4.",
+   "yaw": 18,
+   "w": 5120,
+   "v": "35455f",
+   "links": [
+    {
+     "to": "stair",
+     "label": "Staircase",
+     "d": [
+      -0.1433,
+      0.0528,
+      -0.9883
+     ],
+     "r": 2.65,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_g",
+     "label": "Residences G1 to G4",
+     "d": [
+      0.3671,
+      -0.114,
+      -0.9232
+     ],
+     "r": 3.6,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "lift",
+     "label": "Elevator",
+     "d": [
+      0.9745,
+      -0.1831,
+      0.1299
+     ],
+     "r": 1.69,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -2
+  },
+  {
+   "id": "stair",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · STAIRCASE",
+   "title": "Main staircase",
+   "short": "Staircase",
+   "text": "Stone treads, an oak screen and a softly lit bronze handrail. The staircase links the lobby, the first floor and the roof terrace.",
+   "yaw": 5,
+   "w": 5120,
+   "v": "ca2d2d",
+   "links": [
+    {
+     "to": "landing_1",
+     "label": "First floor",
+     "d": [
+      -0.0128,
+      0.1713,
+      -0.9851
+     ],
+     "r": 2.33,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "lobby",
+     "label": "Lobby",
+     "d": [
+      0.1756,
+      -0.5418,
+      0.822
+     ],
+     "r": 2.68,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": 4
+  },
+  {
+   "id": "lift",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · ELEVATOR",
+   "title": "Elevator",
+   "short": "Elevator",
+   "text": "The elevator cabin, lined in oak with bronze trim, a full-height mirror and a luminous ceiling. It connects the lobby with the first floor.",
+   "yaw": -95,
+   "w": 5120,
+   "v": "314399",
+   "links": [
+    {
+     "to": "lobby",
+     "label": "Lobby",
+     "d": [
+      -0.9285,
+      -0.3714,
+      -0.0
+     ],
+     "r": 1.18,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "landing_1",
+     "label": "Up to the first floor",
+     "d": [
+      -0.6556,
+      0.3746,
+      -0.6556
+     ],
+     "r": 0.71,
+     "los": false,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "hall_g",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · GROUND FLOOR",
+   "title": "Ground-floor corridor",
+   "short": "Corridor G1–G4",
+   "text": "Full-height oak doors along a softly lit corridor lead to the four ground-floor residences, G1 to G4.",
+   "yaw": 88,
+   "w": 5120,
+   "v": "b19a51",
+   "links": [
+    {
+     "to": "g1_living",
+     "label": "Residence G1",
+     "d": [
+      -0.8944,
+      -0.1315,
+      -0.4275
+     ],
+     "r": 1.22,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "g2_living",
+     "label": "Residence G2",
+     "d": [
+      0.8979,
+      -0.1294,
+      -0.4207
+     ],
+     "r": 1.24,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "g3_living",
+     "label": "Residence G3",
+     "d": [
+      0.999,
+      0.0453,
+      0.0045
+     ],
+     "r": 3.75,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "g4_living",
+     "label": "Residence G4",
+     "d": [
+      0.9422,
+      -0.1795,
+      0.2829
+     ],
+     "r": 1.84,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "lobby",
+     "label": "Lobby",
+     "d": [
+      -0.9719,
+      -0.2154,
+      0.0946
+     ],
+     "r": 1.9,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -3
+  },
+  {
+   "id": "landing_1",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · FIRST FLOOR",
+   "title": "First-floor landing",
+   "short": "Landing · First",
+   "text": "The elevator and the staircase arrive on a landing with daylight from Oitis street. From here the stair continues up to the roof terrace.",
+   "yaw": 20,
+   "w": 5120,
+   "v": "7f6dbb",
+   "links": [
+    {
+     "to": "stair",
+     "label": "Down to the lobby",
+     "d": [
+      0.1639,
+      -0.3039,
+      -0.9385
+     ],
+     "r": 3.36,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_1",
+     "label": "Residences A1 to A4",
+     "d": [
+      0.5903,
+      -0.1793,
+      -0.787
+     ],
+     "r": 2.29,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "lift",
+     "label": "Elevator",
+     "d": [
+      0.5649,
+      -0.1627,
+      0.809
+     ],
+     "r": 2.21,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "hall_1",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · FIRST FLOOR",
+   "title": "First-floor corridor",
+   "short": "Corridor A1–A4",
+   "text": "The entrances of the four first-floor residences: A1, the A2 duplex, A3 and A4.",
+   "yaw": 88,
+   "w": 5120,
+   "v": "69f094",
+   "links": [
+    {
+     "to": "a1_living",
+     "label": "Residence A1",
+     "d": [
+      -0.949,
+      -0.0927,
+      -0.3013
+     ],
+     "r": 1.73,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a2_stair",
+     "label": "Residence A2",
+     "d": [
+      0.9691,
+      -0.1481,
+      -0.1975
+     ],
+     "r": 2.63,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a3_living",
+     "label": "Residence A3",
+     "d": [
+      0.9982,
+      0.0593,
+      0.0053
+     ],
+     "r": 3.21,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a4_living",
+     "label": "Residence A4",
+     "d": [
+      0.9084,
+      -0.123,
+      0.3996
+     ],
+     "r": 1.3,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "landing_1",
+     "label": "Landing",
+     "d": [
+      -0.983,
+      -0.1679,
+      0.0737
+     ],
+     "r": 2.44,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -3
+  },
+  {
    "id": "g1_living",
    "group": "Ground floor",
    "kicker": "RESIDENCE G1 · GROUND FLOOR",
@@ -248,6 +570,18 @@
      ],
      "r": 2.56,
      "los": false
+    },
+    {
+     "to": "hall_g",
+     "label": "Corridor",
+     "d": [
+      -0.265,
+      -0.0505,
+      0.9629
+     ],
+     "r": 2.08,
+     "los": false,
+     "face": true
     }
    ]
   },
@@ -307,6 +641,18 @@
      ],
      "r": 3.05,
      "los": false
+    },
+    {
+     "to": "hall_g",
+     "label": "Corridor",
+     "d": [
+      -0.3179,
+      -0.0747,
+      0.9452
+     ],
+     "r": 4.69,
+     "los": true,
+     "face": true
     }
    ]
   },
@@ -366,6 +712,30 @@
      ],
      "r": 9.0,
      "los": true
+    },
+    {
+     "to": "g3_bath",
+     "label": "Bathroom",
+     "d": [
+      0.5734,
+      -0.1958,
+      0.7955
+     ],
+     "r": 3.58,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_g",
+     "label": "Corridor",
+     "d": [
+      -0.875,
+      -0.0906,
+      0.4756
+     ],
+     "r": 3.86,
+     "los": true,
+     "face": true
     }
    ]
   },
@@ -394,6 +764,32 @@
    ]
   },
   {
+   "id": "g3_bath",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G3 · GROUND FLOOR",
+   "title": "G3 bathroom",
+   "short": "G3 · Bathroom",
+   "text": "A walk-in shower with a stone-look feature wall and daylight from its own window, a floating oak vanity and matt black fittings.",
+   "yaw": 100,
+   "w": 5120,
+   "v": "3dbc33",
+   "links": [
+    {
+     "to": "g3_living",
+     "label": "Living room",
+     "d": [
+      -0.9441,
+      -0.3133,
+      -0.103
+     ],
+     "r": 0.93,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -5
+  },
+  {
    "id": "g4_living",
    "group": "Ground floor",
    "kicker": "RESIDENCE G4 · GROUND FLOOR",
@@ -416,17 +812,6 @@
      "los": true
     },
     {
-     "to": "g4_bath",
-     "label": "Bathroom",
-     "d": [
-      -0.9844,
-      -0.1575,
-      -0.0787
-     ],
-     "r": 2.54,
-     "los": false
-    },
-    {
      "to": "ext_oitis",
      "label": "Street",
      "d": [
@@ -436,6 +821,30 @@
      ],
      "r": 2.65,
      "los": false
+    },
+    {
+     "to": "g4_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.9833,
+      -0.144,
+      -0.1111
+     ],
+     "r": 2.43,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_g",
+     "label": "Corridor",
+     "d": [
+      -0.7541,
+      -0.1683,
+      -0.6348
+     ],
+     "r": 2.08,
+     "los": true,
+     "face": true
     }
    ]
   },
@@ -469,21 +878,22 @@
    "kicker": "RESIDENCE G4 · GROUND FLOOR",
    "title": "G4 bathroom",
    "short": "G4 · Bathroom",
-   "text": "A walk-in shower bathroom in stone-look tiles with black fittings.",
-   "yaw": 0,
+   "text": "The architect’s bathroom design: warm plaster, stone and dark veneer, a walk-in shower behind clear glass and matt black fittings.",
+   "yaw": -15,
    "w": 5120,
-   "v": "fd78d8",
+   "v": "437093",
    "links": [
     {
      "to": "g4_living",
      "label": "Living room",
      "d": [
-      0.9389,
-      -0.3414,
-      0.0427
+      0.9599,
+      -0.2796,
+      -0.0186
      ],
-     "r": 1.17,
-     "los": false
+     "r": 1.07,
+     "los": true,
+     "face": true
     }
    ]
   },
@@ -519,6 +929,18 @@
      ],
      "r": 2.97,
      "los": false
+    },
+    {
+     "to": "hall_1",
+     "label": "Corridor",
+     "d": [
+      -0.265,
+      -0.0505,
+      0.9629
+     ],
+     "r": 2.07,
+     "los": false,
+     "face": true
     }
    ]
   },
@@ -626,6 +1048,18 @@
      ],
      "r": 3.84,
      "los": true
+    },
+    {
+     "to": "hall_1",
+     "label": "Corridor",
+     "d": [
+      -0.5984,
+      -0.3198,
+      0.7346
+     ],
+     "r": 1.09,
+     "los": true,
+     "face": true
     }
    ]
   },
@@ -721,6 +1155,18 @@
      ],
      "r": 1.53,
      "los": false
+    },
+    {
+     "to": "hall_1",
+     "label": "Corridor",
+     "d": [
+      -0.875,
+      -0.0906,
+      0.4756
+     ],
+     "r": 3.86,
+     "los": true,
+     "face": true
     }
    ]
   },
@@ -837,6 +1283,18 @@
      ],
      "r": 2.34,
      "los": false
+    },
+    {
+     "to": "hall_1",
+     "label": "Corridor",
+     "d": [
+      -0.7541,
+      -0.1683,
+      -0.6348
+     ],
+     "r": 2.08,
+     "los": true,
+     "face": true
     }
    ]
   },
@@ -867,48 +1325,63 @@
   {
    "id": "roof",
    "group": "Roof",
-   "kicker": "ROOF TERRACE",
-   "title": "Roof terrace lounges",
-   "short": "Roof terrace",
-   "text": "The rooftop: a private-use lounge for each ground-floor home and a shared lounge for all residents, with sofas, dining tables, planting and open views over Ilioupoli toward the sea. The best spot at sunset.",
-   "yaw": 0,
+   "kicker": "ROOF TERRACE · SHARED LOUNGE",
+   "title": "The common lounge",
+   "short": "Common lounge",
+   "text": "The shared lounge on the sea-facing corner: sofas, armchairs and low tables between planted beds, with open views over Ilioupoli toward the sea. The best spot at sunset.",
+   "yaw": -15,
    "w": 6144,
-   "v": "69a26e",
+   "v": "8b8aff",
    "links": [
     {
-     "to": "balcony",
-     "label": "A3 balcony",
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
      "d": [
-      0.2142,
-      -0.0779,
-      0.9737
+      -0.8875,
+      -0.0112,
+      -0.4606
      ],
-     "r": 5.14,
-     "los": false
+     "r": 8.9,
+     "los": true
     },
     {
      "to": "ext_corner",
      "label": "Street corner",
      "d": [
-      0.895,
-      -0.0968,
-      0.4354
+      0.9007,
+      -0.2649,
+      0.3444
      ],
-     "r": 4.13,
-     "los": false
-    },
-    {
-     "to": "a2_roofbed",
-     "label": "A2 roof bedroom",
-     "d": [
-      -0.2464,
-      -0.0586,
-      -0.9674
-     ],
-     "r": 6.82,
-     "los": false
+     "r": 3.77,
+     "los": true,
+     "face": true
     }
    ]
+  },
+  {
+   "id": "roof_dining",
+   "group": "Roof",
+   "kicker": "ROOF TERRACE · SHARED",
+   "title": "Outdoor kitchen and dining",
+   "short": "Kitchen & dining",
+   "text": "A timber pergola shades the outdoor kitchen with its barbecue and a table for eight, a few steps from the staircase.",
+   "yaw": 65,
+   "w": 6144,
+   "v": "11a623",
+   "links": [
+    {
+     "to": "roof",
+     "label": "Common lounge",
+     "d": [
+      0.9364,
+      -0.0562,
+      0.3465
+     ],
+     "r": 10.68,
+     "los": true
+    }
+   ],
+   "lat": -4
   }
  ]
 }

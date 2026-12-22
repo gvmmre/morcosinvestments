@@ -53,6 +53,10 @@
   #drawer.open { transform:none; }
   #drawer header { display:flex; align-items:center; justify-content:space-between; padding:calc(16px + env(safe-area-inset-top)) 18px 12px; }
   #drawer header b { font-family:'Cormorant Garamond',Georgia,serif; font-size:24px; font-weight:600; letter-spacing:.04em; }
+  #chips { display:flex; flex-wrap:wrap; gap:6px; padding:0 18px 10px; }
+  .chip { font:500 12px 'DM Sans',system-ui,sans-serif; letter-spacing:.03em; color:var(--ink); background:rgba(246,240,228,.06); border:1px solid var(--line); border-radius:999px; padding:7px 12px; cursor:pointer; }
+  .chip:hover { background:rgba(246,240,228,.12); }
+  .chip.on { background:var(--gold); border-color:var(--gold); color:#1f1b17; }
   #list { overflow:auto; padding:0 12px 18px; flex:1; }
   #list h3 { margin:16px 6px 8px; font-size:10px; letter-spacing:.24em; text-transform:uppercase; color:var(--gold); font-weight:500; }
   .item { display:flex; gap:12px; align-items:center; width:100%; text-align:left; padding:7px; border-radius:12px; border:1px solid transparent; background:none; cursor:pointer; color:var(--ink); }
@@ -93,10 +97,11 @@
 <div id="scrim"></div>
 <aside id="drawer" aria-label="All views">
   <header><b>All views</b><button class="round" id="close" aria-label="Close">&#10005;</button></header>
+  <div id="chips" role="group" aria-label="Show one residence"></div>
   <div id="list"></div>
   <footer>
     <p id="vrnote"></p>
-    <p>Draft for review. G3 and G4 follow the architect's interior design. The other residences are furnished in the same style as an illustration. Neighbouring buildings are indicative.</p>
+    <p>Draft for review. G3 and G4 follow the architect's interior design. Common areas, the rooftop, the other bathrooms and furniture are illustrations in the same style, on the architect's plans. Neighbouring buildings are indicative.</p>
     <a href="../vr-preview/">Walk the 3D model (earlier version)</a> &nbsp;·&nbsp; <a href="../preview/map/">Google 3D map</a>
   </footer>
 </aside>
@@ -216,7 +221,7 @@ async function go(id, opts = {}) {
   S.cur = { stop, prev, mono: null, L: null, R: null };
   S.idx = S.stops.indexOf(stop);
   if (opts.align !== false) {
-    if (S.xr) S.psi = rad(stop.yaw) - headAz(); else { S.lon = stop.yaw; S.lat = 0; }
+    if (S.xr) S.psi = rad(stop.yaw) - headAz(); else { S.lon = stop.yaw; S.lat = stop.lat || 0; }
   }
   buildMarkers(stop); refreshSpheres(); updateUI();
   if (old) freeStop(old);
@@ -312,7 +317,7 @@ class Panel {
     x.lineWidth = 2; x.strokeStyle = on ? INK : (b.active ? GOLD : 'rgba(201,162,74,.45)'); x.stroke();
     x.fillStyle = on ? '#1f1b17' : INK; x.font = (b.font || '500 30px ') + SANS; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(fit(x, b.label, b.w - 20), b.x + b.w / 2, b.y + b.h / 2 + 2); this.buttons.push(b); }
 }
-const dock = new Panel(1280, 280, 1.24), menu = new Panel(1600, 1040, 2.5);
+const dock = new Panel(1280, 280, 1.24), menu = new Panel(2060, 1180, 2.95);
 function drawDock() {
   const p = dock, x = p.x; p.buttons = []; x.clearRect(0, 0, p.W, p.H);
   rr(x, 4, 4, p.W - 8, p.H - 8, 46); x.fillStyle = DARK + '.84)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(201,162,74,.5)'; x.stroke();
@@ -332,17 +337,17 @@ function drawMenu() {
   x.textAlign = 'left'; x.textBaseline = 'alphabetic'; x.fillStyle = INK; x.font = '600 60px ' + SERIF; x.fillText('Oitis 22 · all views', 56, 96);
   x.fillStyle = 'rgba(239,232,219,.72)'; x.font = '400 27px ' + SANS; x.fillText('Point and pull the trigger · thumbstick turns · grip opens this list', 58, 138);
   p.button({ id: 'close', x: p.W - 226, y: 44, w: 170, h: 72, r: 36, label: 'Close', act: () => closeMenu() });
-  let y = 176; const bw = 236, bh = 74, gap = 14, x0 = 56;
+  let y = 168; const bw = 232, bh = 76, gap = 12, x0 = 56;
   for (const g of GROUPS) {
     const items = S.stops.filter((s) => s.group === g); if (!items.length) continue;
     x.fillStyle = GOLD; x.font = '500 22px ' + SANS; x.textAlign = 'left'; x.fillText(g.toUpperCase(), x0 + 2, y + 22); y += 40;
     let cx = x0;
     for (const s of items) {
-      if (cx + bw > p.W - 40) { cx = x0; y += bh + gap; }
-      p.button({ id: 'go:' + s.id, x: cx, y, w: bw, h: bh, label: s.short, active: S.cur && S.cur.stop === s, font: '500 29px ', act: () => go(s.id) });
+      if (cx + bw > p.W - 50) { cx = x0; y += bh + gap; }
+      p.button({ id: 'go:' + s.id, x: cx, y, w: bw, h: bh, label: s.short, active: S.cur && S.cur.stop === s, font: '500 27px ', act: () => go(s.id) });
       cx += bw + gap;
     }
-    y += bh + 26;
+    y += bh + 20;
   }
   p.tex.needsUpdate = true;
 }
@@ -419,7 +424,7 @@ function pollPads(session) {
 }
 
 // ---------------------------------------------------------------- page UI
-const GROUPS = ['Outside', 'Ground floor', 'First floor', 'Roof'];
+const GROUPS = ['Outside', 'Common areas', 'Ground floor', 'First floor', 'Roof'];
 function updateUI() {
   const s = S.cur.stop;
   $('#k').textContent = s.kicker; $('#t').textContent = s.title; $('#b').textContent = s.text;
@@ -428,17 +433,29 @@ function updateUI() {
   document.title = s.title + ' · Oitis 22 VR tour (draft)';
   drawDock(); if (S.menu) drawMenu();
 }
+const unitOf = (s) => { const m = /RESIDENCE ([GA]\d)/.exec(s.kicker); return m ? m[1] : (s.group === 'Roof' ? 'Rooftop' : (s.group === 'Common areas' || s.id === 'entrance' ? 'Common areas' : '')); };
+const inFilter = (s, f) => !f || unitOf(s) === f || (f === 'Rooftop' && s.group === 'Roof');
+let filter = '';
 function buildList() {
   const list = $('#list'); list.textContent = '';
   for (const g of GROUPS) {
-    const items = S.stops.filter((s) => s.group === g); if (!items.length) continue;
+    const items = S.stops.filter((s) => s.group === g && inFilter(s, filter)); if (!items.length) continue;
     const h = document.createElement('h3'); h.textContent = g; list.appendChild(h);
     for (const s of items) {
-      const b = document.createElement('button'); b.className = 'item'; b.dataset.id = s.id;
+      const b = document.createElement('button'); b.className = 'item'; b.dataset.id = s.id; if (S.cur && S.cur.stop === s) b.classList.add('on');
       const im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = `pano/${s.id}_t.jpg?v=${s.v || VER.v}`;
       const d = document.createElement('div'); const t = document.createElement('b'); t.textContent = s.title; const k = document.createElement('span'); k.textContent = s.kicker;
       d.append(t, k); b.append(im, d); b.addEventListener('click', () => go(s.id)); list.appendChild(b);
     }
+  }
+}
+function buildChips() {                                         // one tap shows everything that belongs to a residence, its roof lounge included
+  const box = $('#chips'); box.textContent = '';
+  const names = ['Common areas', 'Rooftop', ...[...new Set(S.stops.map(unitOf))].filter((u) => /^[GA]\d$/.test(u)).sort((a, b) => (a[0] === b[0] ? a.localeCompare(b) : (a[0] === 'G' ? -1 : 1)))];
+  for (const n of ['All', ...names]) {
+    if (n !== 'All' && !S.stops.some((s) => inFilter(s, n))) continue;
+    const c = document.createElement('button'); c.className = 'chip'; c.textContent = n; const val = n === 'All' ? '' : n; c.classList.toggle('on', filter === val); c.setAttribute('aria-pressed', filter === val);
+    c.addEventListener('click', () => { filter = val; buildChips(); buildList(); $('#list').scrollTop = 0; }); box.appendChild(c);
   }
 }
 const openDrawer = () => { $('#drawer').classList.add('open'); $('#scrim').classList.add('on'); };
@@ -564,14 +581,14 @@ async function start() {
   try { const r = await fetch('tour.json?t=' + Date.now(), { cache: 'no-store' }); data = await r.json(); }
   catch (e) { const el = $('#err'); el.style.display = 'flex'; el.textContent = 'The tour could not be loaded. Please check the connection and reload.'; return; }
   VER.v = data.v; S.stops = data.stops; for (const s of S.stops) S.byId[s.id] = s;
-  buildList();
+  buildChips(); buildList();
   const want = decodeURIComponent(location.hash.replace('#', ''));
   if (document.fonts && document.fonts.load) { try { await Promise.race([Promise.all([document.fonts.load('600 38px "DM Sans"'), document.fonts.load('600 60px "Cormorant Garamond"')]), new Promise((ok) => setTimeout(ok, 1500))]); } catch (e) {} }
   await go(S.byId[want] ? want : S.stops[0].id);
   if (S.byId[want]) acted();
 }
 addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.replace('#', '')); if (S.byId[id] && (!S.cur || S.cur.stop.id !== id)) go(id); });
-window.__tour = { S, go, step, renderer, camera, scene, world, markers, dock, menu, THREE, enterVR, pick, sphM, sphL, sphR, rays };
+window.__tour = { S, go, step, renderer, camera, scene, world, markers, dock, menu, drawMenu, THREE, enterVR, pick, sphM, sphL, sphR, rays };
 start();
 </script>
 </body>
