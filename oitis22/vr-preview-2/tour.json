@@ -1,5 +1,5 @@
 {
- "v": "12222011",
+ "v": "12222126",
  "stops": [
   {
    "id": "ext_corner",
@@ -10,7 +10,7 @@
    "text": "A corner building in Ilioupoli: eight furnished residences over two floors, a private roof lounge for every ground-floor home and wrap-around balconies upstairs. Cream stone, bronze frames, timber screens.",
    "yaw": -65,
    "w": 6144,
-   "v": "84a85e",
+   "v": "2fd556",
    "links": [
     {
      "to": "ext_oitis",
@@ -146,7 +146,7 @@
    "text": "The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace above.",
    "yaw": -130,
    "w": 6144,
-   "v": "3d1da2",
+   "v": "a8d9fd",
    "links": [
     {
      "to": "ext_corner",
@@ -1562,7 +1562,7 @@
    "text": "The largest balcony in the building, 18.72 m², wraps the street corner, with open views and a glimpse of the sea.",
    "yaw": 108,
    "w": 6144,
-   "v": "7a34f9",
+   "v": "cfac4a",
    "links": [
     {
      "to": "a3_bed",
