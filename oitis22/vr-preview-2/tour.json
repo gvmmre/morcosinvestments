@@ -1,5 +1,5 @@
 {
- "v": "12221944",
+ "v": "12222011",
  "stops": [
   {
    "id": "ext_corner",
@@ -78,7 +78,7 @@
    "text": "The main entrance sits on Oitis Street, under a planted canopy. Bronze-framed windows and timber shutters give each residence privacy and soft daylight.",
    "yaw": 0,
    "w": 6144,
-   "v": "21b5c9",
+   "v": "e42800",
    "links": [
     {
      "to": "ext_corner",
@@ -1420,15 +1420,16 @@
      "face": true
     },
     {
-     "to": "roof",
-     "label": "Roof lounges",
+     "to": "a2_terrace",
+     "label": "Private terrace",
      "d": [
       0.9783,
       -0.1922,
       0.0775
      ],
      "r": 2.14,
-     "los": true
+     "los": true,
+     "face": true
     }
    ]
   },
@@ -1740,6 +1741,17 @@
      "los": true
     },
     {
+     "to": "a2_terrace",
+     "label": "A2 terrace",
+     "d": [
+      -0.6647,
+      -0.0407,
+      -0.746
+     ],
+     "r": 7.37,
+     "los": true
+    },
+    {
      "to": "roof_view",
      "label": "View from above",
      "d": [
@@ -1819,6 +1831,17 @@
       0.9778
      ],
      "r": 4.4,
+     "los": true
+    },
+    {
+     "to": "a2_terrace",
+     "label": "A2 terrace",
+     "d": [
+      0.968,
+      -0.066,
+      -0.242
+     ],
+     "r": 4.55,
      "los": true
     }
    ],
@@ -2050,6 +2073,54 @@
    "lat": -10
   },
   {
+   "id": "a2_terrace",
+   "group": "Roof",
+   "kicker": "RESIDENCE A2 · PRIVATE ROOF TERRACE",
+   "title": "A2 private terrace",
+   "short": "A2 · Terrace",
+   "text": "The private 27.16 m² terrace of the A2 duplex, reached straight from its roof bedroom, with a daybed, a breakfast table and planted edges.",
+   "yaw": 68,
+   "w": 6144,
+   "v": "a98d87",
+   "links": [
+    {
+     "to": "a2_roofbed",
+     "label": "Roof bedroom",
+     "d": [
+      -0.3815,
+      -0.0439,
+      -0.9233
+     ],
+     "r": 2.28,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof",
+     "label": "Common lounge",
+     "d": [
+      0.7155,
+      -0.0923,
+      0.6925
+     ],
+     "r": 6.5,
+     "los": true
+    },
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.9794,
+      0.0332,
+      -0.1992
+     ],
+     "r": 3.01,
+     "los": true
+    }
+   ],
+   "lat": -8
+  },
+  {
    "id": "roof_view",
    "group": "Roof",
    "kicker": "ROOF TERRACE · FROM ABOVE",
@@ -2129,6 +2200,18 @@
       -0.8477
      ],
      "r": 8.49,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a2_terrace",
+     "label": "A2 terrace",
+     "d": [
+      0.1495,
+      -0.5946,
+      -0.79
+     ],
+     "r": 9.37,
      "los": true,
      "face": true
     }
