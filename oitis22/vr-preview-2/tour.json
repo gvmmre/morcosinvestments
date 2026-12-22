@@ -1,5 +1,5 @@
 {
- "v": "12221803",
+ "v": "12221909",
  "stops": [
   {
    "id": "ext_corner",
@@ -703,6 +703,18 @@
      "r": 2.08,
      "los": false,
      "face": true
+    },
+    {
+     "to": "roof_g1",
+     "label": "Roof lounge G1",
+     "d": [
+      -0.2627,
+      0.1387,
+      0.9549
+     ],
+     "r": 2.1,
+     "los": false,
+     "face": true
     }
    ]
   },
@@ -790,6 +802,18 @@
      "los": false
     },
     {
+     "to": "g2_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.2118,
+      -0.3047,
+      0.9286
+     ],
+     "r": 3.45,
+     "los": true,
+     "face": true
+    },
+    {
      "to": "hall_g",
      "label": "Corridor",
      "d": [
@@ -826,6 +850,32 @@
      "los": true
     }
    ]
+  },
+  {
+   "id": "g2_bath",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G2 · GROUND FLOOR",
+   "title": "G2 bathroom",
+   "short": "G2 · Bathroom",
+   "text": "A walk-in shower with a stone-look feature wall, a wide floating vanity with a mirror cabinet, a wall-hung WC and matt black fittings.",
+   "yaw": 125,
+   "w": 5120,
+   "v": "6596ff",
+   "links": [
+    {
+     "to": "g2_living",
+     "label": "Living room",
+     "d": [
+      -0.9457,
+      -0.3249,
+      -0.0134
+     ],
+     "r": 0.9,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -10
   },
   {
    "id": "g3_living",
@@ -881,6 +931,18 @@
       0.4756
      ],
      "r": 3.86,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g3",
+     "label": "Roof lounge G3",
+     "d": [
+      -0.8602,
+      0.2036,
+      0.4675
+     ],
+     "r": 3.93,
      "los": true,
      "face": true
     }
@@ -990,6 +1052,18 @@
       -0.6348
      ],
      "r": 2.08,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g4",
+     "label": "Roof lounge G4",
+     "d": [
+      -0.6348,
+      0.4005,
+      -0.6608
+     ],
+     "r": 2.0,
      "los": true,
      "face": true
     }
@@ -1629,7 +1703,7 @@
    "text": "The shared lounge on the sea-facing corner: sofas, armchairs and low tables between planted beds, with open views over Ilioupoli toward the sea. The best spot at sunset.",
    "yaw": -15,
    "w": 6144,
-   "v": "8b8aff",
+   "v": "8531be",
    "links": [
     {
      "to": "roof_dining",
@@ -1640,6 +1714,17 @@
       -0.4606
      ],
      "r": 8.9,
+     "los": true
+    },
+    {
+     "to": "roof_g4",
+     "label": "G4 lounge",
+     "d": [
+      -0.9845,
+      -0.1664,
+      0.0555
+     ],
+     "r": 3.61,
      "los": true
     },
     {
@@ -1701,9 +1786,164 @@
      ],
      "r": 10.68,
      "los": true
+    },
+    {
+     "to": "roof_g1",
+     "label": "G1 lounge",
+     "d": [
+      -0.6617,
+      -0.147,
+      0.7352
+     ],
+     "r": 1.47,
+     "los": false
     }
    ],
    "lat": -4
+  },
+  {
+   "id": "roof_g1",
+   "group": "Roof",
+   "kicker": "RESIDENCE G1 · PRIVATE ROOF LOUNGE",
+   "title": "G1 roof lounge",
+   "short": "G1 · Roof lounge",
+   "text": "The private 11.40 m² lounge of residence G1, screened by planting and the timber wall of the stair house.",
+   "yaw": -85,
+   "w": 6144,
+   "v": "1ad01e",
+   "links": [
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      0.8761,
+      -0.1046,
+      -0.4707
+     ],
+     "r": 3.82,
+     "los": true
+    },
+    {
+     "to": "g1_living",
+     "label": "Residence G1",
+     "d": [
+      0.0692,
+      -0.5534,
+      -0.8301
+     ],
+     "r": 1.45,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -14
+  },
+  {
+   "id": "roof_g3",
+   "group": "Roof",
+   "kicker": "RESIDENCE G3 · PRIVATE ROOF LOUNGE",
+   "title": "G3 roof lounge",
+   "short": "G3 · Roof lounge",
+   "text": "The private 10.35 m² lounge of residence G3, between planted beds above Oitis Street.",
+   "yaw": 150,
+   "w": 6144,
+   "v": "2787c5",
+   "links": [
+    {
+     "to": "roof_g4",
+     "label": "G4 lounge",
+     "d": [
+      0.9316,
+      -0.1803,
+      0.3155
+     ],
+     "r": 3.33,
+     "los": true
+    },
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.5663,
+      -0.1007,
+      -0.818
+     ],
+     "r": 3.97,
+     "los": true
+    },
+    {
+     "to": "g3_living",
+     "label": "Residence G3",
+     "d": [
+      -0.768,
+      -0.4195,
+      -0.484
+     ],
+     "r": 1.55,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -10
+  },
+  {
+   "id": "roof_g4",
+   "group": "Roof",
+   "kicker": "RESIDENCE G4 · PRIVATE ROOF LOUNGE",
+   "title": "G4 roof lounge",
+   "short": "G4 · Roof lounge",
+   "text": "The private 10.35 m² lounge of residence G4, between planted beds above Oitis Street.",
+   "yaw": 155,
+   "w": 6144,
+   "v": "cb80e8",
+   "links": [
+    {
+     "to": "roof",
+     "label": "Common lounge",
+     "d": [
+      0.976,
+      -0.1604,
+      0.1471
+     ],
+     "r": 3.74,
+     "los": true
+    },
+    {
+     "to": "roof_g3",
+     "label": "G3 lounge",
+     "d": [
+      -0.9316,
+      -0.1803,
+      0.3155
+     ],
+     "r": 3.33,
+     "los": true
+    },
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.8233,
+      -0.0693,
+      -0.5633
+     ],
+     "r": 4.23,
+     "los": false
+    },
+    {
+     "to": "g4_living",
+     "label": "Residence G4",
+     "d": [
+      -0.768,
+      -0.4195,
+      -0.484
+     ],
+     "r": 1.55,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -10
   },
   {
    "id": "roof_view",
@@ -1716,6 +1956,42 @@
    "w": 6144,
    "v": "f2f45a",
    "links": [
+    {
+     "to": "roof_g1",
+     "label": "G1",
+     "d": [
+      -0.8319,
+      -0.4505,
+      -0.3241
+     ],
+     "r": 9.26,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g3",
+     "label": "G3",
+     "d": [
+      -0.0957,
+      -0.9694,
+      -0.2262
+     ],
+     "r": 5.75,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g4",
+     "label": "G4",
+     "d": [
+      0.4072,
+      -0.8894,
+      -0.2076
+     ],
+     "r": 6.26,
+     "los": true,
+     "face": true
+    },
     {
      "to": "roof",
      "label": "Common lounge",
