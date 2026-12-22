@@ -1,5 +1,5 @@
 {
- "v": "12221603",
+ "v": "12221642",
  "stops": [
   {
    "id": "ext_corner",
@@ -123,6 +123,17 @@
      ],
      "r": 12.81,
      "los": false
+    },
+    {
+     "to": "entrance",
+     "label": "Entrance",
+     "d": [
+      -0.6332,
+      0.0835,
+      -0.7695
+     ],
+     "r": 12.48,
+     "los": true
     }
    ]
   },
@@ -217,6 +228,43 @@
    ]
   },
   {
+   "id": "entrance",
+   "group": "Outside",
+   "kicker": "ARRIVAL · OITIS STREET",
+   "title": "The entrance",
+   "short": "Entrance",
+   "text": "The entrance on Oitis street: a bronze-framed glass door under the canopy, opening straight onto the lobby, the elevator and the staircase.",
+   "yaw": -10,
+   "w": 6144,
+   "v": "4ab767",
+   "links": [
+    {
+     "to": "lobby",
+     "label": "Enter the lobby",
+     "d": [
+      0.0,
+      0.0345,
+      -0.9994
+     ],
+     "r": 2.9,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "ext_oitis",
+     "label": "Oitis Street",
+     "d": [
+      0.7525,
+      -0.0429,
+      0.6572
+     ],
+     "r": 10.5,
+     "los": true
+    }
+   ],
+   "lat": 3
+  },
+  {
    "id": "lobby",
    "group": "Common areas",
    "kicker": "COMMON AREAS · GROUND FLOOR",
@@ -225,7 +273,7 @@
    "text": "Stone-look walls, an oak screen and warm linear lighting. The staircase rises ahead, the elevator stands to the right, and the corridor leads to residences G1 to G4.",
    "yaw": 18,
    "w": 5120,
-   "v": "35455f",
+   "v": "2ecef9",
    "links": [
     {
      "to": "stair",
@@ -262,6 +310,17 @@
      "r": 1.69,
      "los": true,
      "face": true
+    },
+    {
+     "to": "entrance",
+     "label": "Street",
+     "d": [
+      0.058,
+      -0.1913,
+      0.9798
+     ],
+     "r": 3.45,
+     "los": true
     }
    ],
    "lat": -2
@@ -275,7 +334,7 @@
    "text": "Stone treads, an oak screen and a softly lit bronze handrail. The staircase links the lobby, the first floor and the roof terrace.",
    "yaw": 5,
    "w": 5120,
-   "v": "ca2d2d",
+   "v": "c07496",
    "links": [
     {
      "to": "landing_1",
@@ -313,7 +372,7 @@
    "text": "The elevator cabin, lined in oak with bronze trim, a full-height mirror and a luminous ceiling. It connects the lobby with the first floor.",
    "yaw": -95,
    "w": 5120,
-   "v": "314399",
+   "v": "29e7c7",
    "links": [
     {
      "to": "lobby",
@@ -350,7 +409,7 @@
    "text": "Full-height oak doors along a softly lit corridor lead to the four ground-floor residences, G1 to G4.",
    "yaw": 88,
    "w": 5120,
-   "v": "b19a51",
+   "v": "b1a0bc",
    "links": [
     {
      "to": "g1_living",
@@ -424,8 +483,20 @@
    "text": "The elevator and the staircase arrive on a landing with daylight from Oitis street. From here the stair continues up to the roof terrace.",
    "yaw": 20,
    "w": 5120,
-   "v": "7f6dbb",
+   "v": "7905fd",
    "links": [
+    {
+     "to": "landing_r",
+     "label": "Up to the roof",
+     "d": [
+      -0.1654,
+      0.259,
+      -0.9516
+     ],
+     "r": 3.21,
+     "los": true,
+     "face": true
+    },
     {
      "to": "stair",
      "label": "Down to the lobby",
@@ -473,7 +544,7 @@
    "text": "The entrances of the four first-floor residences: A1, the A2 duplex, A3 and A4.",
    "yaw": 88,
    "w": 5120,
-   "v": "69f094",
+   "v": "69f63e",
    "links": [
     {
      "to": "a1_living",
@@ -537,6 +608,44 @@
     }
    ],
    "lat": -3
+  },
+  {
+   "id": "landing_r",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · ROOF LEVEL",
+   "title": "Roof access",
+   "short": "Roof access",
+   "text": "The staircase ends in a bright room with a glass door straight onto the roof terrace.",
+   "yaw": 82,
+   "w": 5120,
+   "v": "7c0a2",
+   "links": [
+    {
+     "to": "roof_dining",
+     "label": "Roof terrace",
+     "d": [
+      0.9562,
+      -0.2377,
+      -0.1708
+     ],
+     "r": 1.46,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "landing_1",
+     "label": "Down to the first floor",
+     "d": [
+      0.0789,
+      -0.4133,
+      -0.9072
+     ],
+     "r": 2.54,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -2
   },
   {
    "id": "g1_living",
@@ -1369,6 +1478,18 @@
    "w": 6144,
    "v": "11a623",
    "links": [
+    {
+     "to": "landing_r",
+     "label": "Stairs down",
+     "d": [
+      -0.974,
+      -0.2243,
+      0.032
+     ],
+     "r": 1.56,
+     "los": true,
+     "face": true
+    },
     {
      "to": "roof",
      "label": "Common lounge",
