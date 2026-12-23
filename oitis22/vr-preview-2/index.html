@@ -591,7 +591,8 @@ async function start() {
   if (S.byId[want]) acted();
 }
 addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.replace('#', '')); if (S.byId[id] && (!S.cur || S.cur.stop.id !== id)) go(id); });
-{ const sw = document.getElementById('swap'); if (sw) sw.addEventListener('click', () => { sw.href = sw.dataset.to + '?lon=' + Math.round(S.lon) + '&lat=' + Math.round(S.lat) + location.hash; }); }      // draft comparison: the same stop and direction in the other build
+{ const sw = document.getElementById('swap'), twin = { a2_kitchen: 'a2_living' };      // draft comparison: the same stop and direction in the other build; a stop that only this build has opens its counterpart there
+  if (sw) sw.addEventListener('click', () => { const id = (S.cur && S.cur.stop.id) || location.hash.slice(1); sw.href = sw.dataset.to + '?lon=' + Math.round(S.lon) + '&lat=' + Math.round(S.lat) + '#' + (twin[id] || id); }); }
 window.__tour = { S, go, step, renderer, camera, scene, world, markers, dock, menu, drawMenu, THREE, enterVR, pick, sphM, sphL, sphR, rays };
 start();
 </script>
