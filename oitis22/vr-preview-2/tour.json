@@ -1,5 +1,5 @@
 {
- "v": "12230931",
+ "v": "12231535",
  "stops": [
   {
    "id": "ext_corner",
@@ -146,7 +146,7 @@
    "text": "The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace above.",
    "yaw": -130,
    "w": 6144,
-   "v": "a8d9fd",
+   "v": "a56a2e",
    "links": [
     {
      "to": "ext_corner",
@@ -618,7 +618,7 @@
    "text": "The staircase ends in a bright room with a glass door straight onto the roof terrace.",
    "yaw": 82,
    "w": 5120,
-   "v": "7c0a2",
+   "v": "8b2bb",
    "links": [
     {
      "to": "roof_dining",
@@ -653,42 +653,42 @@
    "kicker": "RESIDENCE G1 · GROUND FLOOR",
    "title": "G1 living & kitchen",
    "short": "G1 · Living",
-   "text": "The largest ground-floor home: 45.10 m² inside, one bedroom, open-plan living and kitchen on the Armatolon side, and an 11.40 m² private lounge on the roof terrace.",
-   "yaw": 20,
+   "text": "The largest ground-floor home: 45.10 m² inside with one bedroom, and an 11.40 m² private lounge on the roof terrace. A full-height kitchen with built-in ovens and a stone island opens onto the living room.",
+   "yaw": 42,
    "w": 5120,
-   "v": "f9ba04",
+   "v": "db0d90",
    "links": [
     {
      "to": "g1_bed",
      "label": "Bedroom",
      "d": [
-      -0.8384,
-      -0.2096,
-      0.5031
+      -0.9331,
+      -0.3482,
+      -0.0905
      ],
-     "r": 2.39,
+     "r": 1.44,
      "los": true
     },
     {
      "to": "ext_armatolon",
      "label": "Street",
      "d": [
-      0.3123,
-      -0.1562,
-      -0.937
+      0.6396,
+      -0.0995,
+      -0.7622
      ],
-     "r": 2.56,
-     "los": false
+     "r": 4.87,
+     "los": true
     },
     {
      "to": "g1_bath",
      "label": "Bathroom",
      "d": [
-      -0.6378,
-      -0.0971,
-      0.764
+      -0.5353,
+      -0.1511,
+      0.831
      ],
-     "r": 3.61,
+     "r": 2.32,
      "los": true,
      "face": true
     },
@@ -696,27 +696,28 @@
      "to": "hall_g",
      "label": "Corridor",
      "d": [
-      -0.265,
-      -0.0505,
-      0.9629
+      -0.1316,
+      -0.0592,
+      0.9895
      ],
-     "r": 2.08,
-     "los": false,
+     "r": 5.91,
+     "los": true,
      "face": true
     },
     {
      "to": "roof_g1",
      "label": "Roof lounge G1",
      "d": [
-      -0.2627,
-      0.1387,
-      0.9549
+      -0.1301,
+      0.1622,
+      0.9781
      ],
-     "r": 2.1,
-     "los": false,
+     "r": 5.98,
+     "los": true,
      "face": true
     }
-   ]
+   ],
+   "lat": -4
   },
   {
    "id": "g1_bed",
@@ -724,23 +725,24 @@
    "kicker": "RESIDENCE G1 · GROUND FLOOR",
    "title": "G1 bedroom",
    "short": "G1 · Bedroom",
-   "text": "A bedroom alcove with a full-height oak headboard wall, integrated lighting and a fitted wardrobe.",
-   "yaw": -85,
+   "text": "The bed alcove beside the kitchen: a low oak headboard with a concealed line of light, full-height wardrobes, and a curved wall that screens the bed from the living room.",
+   "yaw": 252,
    "w": 5120,
-   "v": "edd1eb",
+   "v": "cb4234",
    "links": [
     {
      "to": "g1_living",
      "label": "Living room",
      "d": [
-      0.8384,
-      -0.2096,
-      -0.5031
+      0.9331,
+      -0.3482,
+      0.0905
      ],
-     "r": 2.39,
+     "r": 1.44,
      "los": true
     }
-   ]
+   ],
+   "lat": -10
   },
   {
    "id": "g1_bath",
@@ -869,10 +871,10 @@
    "kicker": "RESIDENCE G2 · GROUND FLOOR",
    "title": "G2 bathroom",
    "short": "G2 · Bathroom",
-   "text": "A walk-in shower with a stone-look feature wall, a wide floating vanity with a mirror cabinet, a wall-hung WC and matt black fittings.",
-   "yaw": 125,
+   "text": "A walk-in shower with a rain head and a tall niche behind clear glass, a long stone counter with an integrated basin over oak doors, a wide mirror above a line of light, and brushed bronze fittings.",
+   "yaw": 75,
    "w": 5120,
-   "v": "6596ff",
+   "v": "528e28",
    "links": [
     {
      "to": "g2_living",
@@ -887,7 +889,7 @@
      "face": true
     }
    ],
-   "lat": -10
+   "lat": -8
   },
   {
    "id": "g3_living",
@@ -990,10 +992,10 @@
    "kicker": "RESIDENCE G3 · GROUND FLOOR",
    "title": "G3 bathroom",
    "short": "G3 · Bathroom",
-   "text": "A walk-in shower with a stone-look feature wall and daylight from its own window, a floating oak vanity and matt black fittings.",
-   "yaw": 100,
+   "text": "Natural stone on every wall, a walk-in shower behind frameless glass with daylight from its own window, a floating oak vanity under a stone top, and matt black fittings.",
+   "yaw": 150,
    "w": 5120,
-   "v": "3dbc33",
+   "v": "91d21f",
    "links": [
     {
      "to": "g3_living",
@@ -1008,7 +1010,7 @@
      "face": true
     }
    ],
-   "lat": -5
+   "lat": -8
   },
   {
    "id": "g4_living",
@@ -1139,7 +1141,7 @@
    "text": "45.10 m² inside with one bedroom and a 4.50 m² balcony on Armatolon Street. A full-height kitchen with built-in ovens and a stone island opens onto the living room, with lit oak shelving beside the balcony door.",
    "yaw": 42,
    "w": 5120,
-   "v": "d85eb2",
+   "v": "da4887",
    "links": [
     {
      "to": "a1_bed",
@@ -1199,7 +1201,7 @@
    "text": "The bed alcove beside the kitchen: a low oak headboard with a concealed line of light, full-height wardrobes, and a curved wall that screens the bed from the living room.",
    "yaw": 252,
    "w": 5120,
-   "v": "c55acc",
+   "v": "cbbe04",
    "links": [
     {
      "to": "a1_living",
@@ -1245,22 +1247,33 @@
    "id": "a2_living",
    "group": "First floor",
    "kicker": "RESIDENCE A2 · DUPLEX",
-   "title": "A2 living & kitchen",
+   "title": "A2 living room",
    "short": "A2 · Living",
-   "text": "The duplex: 52.74 m² over two levels with two bedrooms, a 6.13 m² balcony, and an internal stair to a roof-level bedroom that opens onto a private 27.16 m² terrace.",
-   "yaw": 36,
+   "text": "The duplex: 52.74 m² over two levels with two bedrooms, a 6.13 m² balcony and a private 27.16 m² roof terrace. On this level, a living room with a panelled wall and a stone bench under the television, a round walnut dining table and a stone-topped kitchen.",
+   "yaw": 225,
    "w": 5120,
-   "v": "e1b696",
+   "v": "9ca1a6",
    "links": [
+    {
+     "to": "a2_kitchen",
+     "label": "Kitchen and dining",
+     "d": [
+      -0.7272,
+      -0.18,
+      0.6624
+     ],
+     "r": 2.78,
+     "los": true
+    },
     {
      "to": "a2_stair",
      "label": "Entrance and stair",
      "d": [
-      0.3014,
-      -0.1302,
-      0.9446
+      -0.043,
+      -0.1794,
+      0.9828
      ],
-     "r": 3.84,
+     "r": 2.79,
      "los": true,
      "face": true
     },
@@ -1268,11 +1281,11 @@
      "to": "a2_bed",
      "label": "Bedroom",
      "d": [
-      0.6631,
-      -0.2018,
-      0.7208
+      0.291,
+      -0.1997,
+      0.9357
      ],
-     "r": 1.73,
+     "r": 1.75,
      "los": true,
      "face": true
     },
@@ -1280,14 +1293,52 @@
      "to": "ext_armatolon",
      "label": "Street",
      "d": [
-      0.7802,
-      -0.1357,
-      -0.6106
+      0.7841,
+      -0.0995,
+      -0.6126
      ],
-     "r": 2.95,
-     "los": false
+     "r": 2.87,
+     "los": true
     }
-   ]
+   ],
+   "lat": -8
+  },
+  {
+   "id": "a2_kitchen",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX",
+   "title": "A2 kitchen & dining",
+   "short": "A2 · Kitchen",
+   "text": "The kitchen and dining end of the living room: an L-shaped kitchen with a stone worktop, built-in oven and hob behind plain cream fronts, and a round walnut table under a disc pendant, looking through to the living room and the balcony.",
+   "yaw": 40,
+   "w": 5120,
+   "v": "b78e6c",
+   "links": [
+    {
+     "to": "a2_living",
+     "label": "Living room",
+     "d": [
+      0.7272,
+      -0.18,
+      -0.6624
+     ],
+     "r": 2.78,
+     "los": true
+    },
+    {
+     "to": "a2_bed",
+     "label": "Bedroom",
+     "d": [
+      0.9875,
+      -0.1366,
+      -0.0781
+     ],
+     "r": 2.56,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -6
   },
   {
    "id": "a2_stair",
@@ -1298,7 +1349,7 @@
    "text": "The internal stair of the duplex starts beside the entrance, in its own run between the bedroom wall and the neighbouring residence, and leads up to the second bedroom and the private roof terrace.",
    "yaw": 58,
    "w": 5120,
-   "v": "e2e219",
+   "v": "99185e",
    "links": [
     {
      "to": "a2_roofbed",
@@ -1315,11 +1366,11 @@
      "to": "a2_living",
      "label": "Living room",
      "d": [
-      -0.3014,
-      -0.1302,
-      -0.9446
+      -0.1435,
+      -0.1223,
+      -0.9821
      ],
-     "r": 3.84,
+     "r": 4.09,
      "los": true
     },
     {
@@ -1354,10 +1405,10 @@
    "kicker": "RESIDENCE A2 · DUPLEX",
    "title": "A2 bedroom",
    "short": "A2 · Bedroom",
-   "text": "The first-floor bedroom: the bed is set into an oak-lined alcove beneath the stair to the roof level, with a fitted wardrobe and a door onto the balcony.",
-   "yaw": 88,
+   "text": "The first-floor bedroom: the bed stands in the niche beneath the stair to the roof level, against an upholstered headboard and a softly lit band of travertine, with walnut bedside shelves, a full-height wardrobe and a sliding door to the balcony.",
+   "yaw": 100,
    "w": 5120,
-   "v": "884871",
+   "v": "68d855",
    "links": [
     {
      "to": "a2_living",
@@ -1370,7 +1421,8 @@
      "r": 0.51,
      "los": true
     }
-   ]
+   ],
+   "lat": -8
   },
   {
    "id": "a2_bath",
@@ -1404,10 +1456,10 @@
    "kicker": "RESIDENCE A2 · DUPLEX · ROOF LEVEL",
    "title": "A2 roof bedroom",
    "short": "A2 · Roof room",
-   "text": "The second bedroom of the duplex, on the roof level: 12.04 m², with a high ceiling, a fitted wardrobe and a sliding door straight onto the private 27.16 m² roof terrace.",
-   "yaw": -125,
+   "text": "The second bedroom of the duplex, on the roof level: 12.04 m², with a high ceiling, a bed on an oak base with drawers, panelled walls, a full-height wardrobe and a sliding door straight onto the private 27.16 m² roof terrace.",
+   "yaw": -112,
    "w": 5120,
-   "v": "1cde13",
+   "v": "e05e2d",
    "links": [
     {
      "to": "a2_stair",
@@ -1433,7 +1485,8 @@
      "los": true,
      "face": true
     }
-   ]
+   ],
+   "lat": -8
   },
   {
    "id": "a3_living",
@@ -1535,10 +1588,10 @@
    "kicker": "RESIDENCE A3 · FIRST FLOOR",
    "title": "A3 bathroom",
    "short": "A3 · Bathroom",
-   "text": "A walk-in shower with a stone-look feature wall and daylight from its own window, a floating oak vanity and matt black fittings.",
-   "yaw": 100,
+   "text": "Natural stone on every wall, a walk-in shower behind frameless glass with daylight from its own window, a floating oak vanity under a stone top, and matt black fittings.",
+   "yaw": 150,
    "w": 5120,
-   "v": "48e438",
+   "v": "a42cad",
    "links": [
     {
      "to": "a3_living",
@@ -1553,7 +1606,7 @@
      "face": true
     }
    ],
-   "lat": -5
+   "lat": -8
   },
   {
    "id": "balcony",
@@ -1788,7 +1841,7 @@
    "text": "A timber pergola shades the outdoor kitchen with its barbecue and a table for eight, a few steps from the staircase.",
    "yaw": 65,
    "w": 6144,
-   "v": "11a623",
+   "v": "765b9",
    "links": [
     {
      "to": "landing_r",
@@ -1858,7 +1911,7 @@
    "text": "The private 11.40 m² lounge of residence G1, screened by planting and the timber wall of the stair house.",
    "yaw": -85,
    "w": 6144,
-   "v": "1ad01e",
+   "v": "15f7ba",
    "links": [
     {
      "to": "roof_dining",
@@ -1906,7 +1959,7 @@
    "text": "The private 10.35 m² lounge of residence G2, between planted beds above Oitis Street.",
    "yaw": -10,
    "w": 6144,
-   "v": "a05159",
+   "v": "99ce71",
    "links": [
     {
      "to": "roof_g3",
@@ -1965,7 +2018,7 @@
    "text": "The private 10.35 m² lounge of residence G3, between planted beds above Oitis Street.",
    "yaw": 150,
    "w": 6144,
-   "v": "2787c5",
+   "v": "20d393",
    "links": [
     {
      "to": "roof_g4",
@@ -2024,7 +2077,7 @@
    "text": "The private 10.35 m² lounge of residence G4, between planted beds above Oitis Street.",
    "yaw": 155,
    "w": 6144,
-   "v": "cb80e8",
+   "v": "c48e23",
    "links": [
     {
      "to": "roof",
@@ -2083,7 +2136,7 @@
    "text": "The private 27.16 m² terrace of the A2 duplex, reached straight from its roof bedroom, with a daybed, a breakfast table and planted edges.",
    "yaw": 68,
    "w": 6144,
-   "v": "a98d87",
+   "v": "a92266",
    "links": [
     {
      "to": "a2_roofbed",
@@ -2131,7 +2184,7 @@
    "text": "The whole rooftop at a glance: a private lounge for each ground-floor residence, the shared kitchen, dining and lounge, and the private terrace of A2.",
    "yaw": -10,
    "w": 6144,
-   "v": "f2f45a",
+   "v": "ede6a4",
    "links": [
     {
      "to": "roof_g1",

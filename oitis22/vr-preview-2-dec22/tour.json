@@ -1,0 +1,2222 @@
+{
+ "v": "12222147",
+ "stops": [
+  {
+   "id": "ext_corner",
+   "group": "Outside",
+   "kicker": "ARRIVAL · STREET CORNER",
+   "title": "Oitis & Armatolon",
+   "short": "Street corner",
+   "text": "A corner building in Ilioupoli: eight furnished residences over two floors, a private roof lounge for every ground-floor home and wrap-around balconies upstairs. Cream stone, bronze frames, timber screens.",
+   "yaw": -65,
+   "w": 6144,
+   "v": "2fd556",
+   "links": [
+    {
+     "to": "ext_oitis",
+     "label": "Oitis Street",
+     "d": [
+      -0.9211,
+      0.0846,
+      0.38
+     ],
+     "r": 14.0,
+     "los": true
+    },
+    {
+     "to": "ext_armatolon",
+     "label": "Armatolon Street",
+     "d": [
+      -0.3422,
+      0.0615,
+      -0.9376
+     ],
+     "r": 14.0,
+     "los": true
+    },
+    {
+     "to": "g3_living",
+     "label": "G3",
+     "d": [
+      -0.7272,
+      0.1521,
+      -0.6693
+     ],
+     "r": 14.0,
+     "los": false
+    },
+    {
+     "to": "balcony",
+     "label": "A3 balcony",
+     "d": [
+      -0.7857,
+      0.6029,
+      -0.1386
+     ],
+     "r": 10.82,
+     "los": false
+    },
+    {
+     "to": "roof",
+     "label": "Roof terrace",
+     "d": [
+      -0.563,
+      0.7698,
+      -0.3008
+     ],
+     "r": 12.97,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "ext_oitis",
+   "group": "Outside",
+   "kicker": "FACADE · OITIS STREET",
+   "title": "The Oitis facade",
+   "short": "Oitis Street",
+   "text": "The main entrance sits on Oitis Street, under a planted canopy. Bronze-framed windows and timber shutters give each residence privacy and soft daylight.",
+   "yaw": 0,
+   "w": 6144,
+   "v": "e42800",
+   "links": [
+    {
+     "to": "ext_corner",
+     "label": "Street corner",
+     "d": [
+      0.9211,
+      -0.0846,
+      -0.38
+     ],
+     "r": 14.0,
+     "los": true
+    },
+    {
+     "to": "g4_living",
+     "label": "G4",
+     "d": [
+      -0.1197,
+      0.0928,
+      -0.9885
+     ],
+     "r": 9.61,
+     "los": false
+    },
+    {
+     "to": "a4_living",
+     "label": "A4",
+     "d": [
+      -0.1215,
+      0.4548,
+      -0.8822
+     ],
+     "r": 11.11,
+     "los": false
+    },
+    {
+     "to": "roof",
+     "label": "Roof terrace",
+     "d": [
+      0.3279,
+      0.6646,
+      -0.6714
+     ],
+     "r": 12.81,
+     "los": false
+    },
+    {
+     "to": "entrance",
+     "label": "Entrance",
+     "d": [
+      -0.6332,
+      0.0835,
+      -0.7695
+     ],
+     "r": 12.48,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "ext_armatolon",
+   "group": "Outside",
+   "kicker": "FACADE · ARMATOLON STREET",
+   "title": "The Armatolon side",
+   "short": "Armatolon St.",
+   "text": "The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace above.",
+   "yaw": -130,
+   "w": 6144,
+   "v": "a8d9fd",
+   "links": [
+    {
+     "to": "ext_corner",
+     "label": "Street corner",
+     "d": [
+      0.3422,
+      -0.0615,
+      0.9376
+     ],
+     "r": 14.0,
+     "los": true
+    },
+    {
+     "to": "g1_living",
+     "label": "G1",
+     "d": [
+      -0.9935,
+      0.0919,
+      0.0669
+     ],
+     "r": 12.55,
+     "los": false
+    },
+    {
+     "to": "g2_living",
+     "label": "G2",
+     "d": [
+      -0.9139,
+      0.1182,
+      0.3883
+     ],
+     "r": 9.76,
+     "los": false
+    },
+    {
+     "to": "g3_living",
+     "label": "G3",
+     "d": [
+      -0.5865,
+      0.1387,
+      0.798
+     ],
+     "r": 11.2,
+     "los": true
+    },
+    {
+     "to": "a1_living",
+     "label": "A1",
+     "d": [
+      -0.9068,
+      0.4164,
+      0.0658
+     ],
+     "r": 12.76,
+     "los": false
+    },
+    {
+     "to": "a2_living",
+     "label": "A2",
+     "d": [
+      -0.8156,
+      0.4752,
+      0.33
+     ],
+     "r": 11.18,
+     "los": false
+    },
+    {
+     "to": "a3_living",
+     "label": "A3",
+     "d": [
+      -0.5335,
+      0.4829,
+      0.6944
+     ],
+     "r": 11.0,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "entrance",
+   "group": "Outside",
+   "kicker": "ARRIVAL · OITIS STREET",
+   "title": "The entrance",
+   "short": "Entrance",
+   "text": "The entrance on Oitis Street: a bronze-framed glass door under the canopy, opening straight onto the lobby, the elevator and the staircase.",
+   "yaw": -10,
+   "w": 6144,
+   "v": "4ab767",
+   "links": [
+    {
+     "to": "lobby",
+     "label": "Enter the lobby",
+     "d": [
+      0.0,
+      0.0345,
+      -0.9994
+     ],
+     "r": 2.9,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "ext_oitis",
+     "label": "Oitis Street",
+     "d": [
+      0.7525,
+      -0.0429,
+      0.6572
+     ],
+     "r": 10.5,
+     "los": true
+    }
+   ],
+   "lat": 3
+  },
+  {
+   "id": "lobby",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · GROUND FLOOR",
+   "title": "Entrance lobby",
+   "short": "Lobby",
+   "text": "Stone-look walls, an oak screen and warm linear lighting. The staircase rises ahead, the elevator stands to the right, and the corridor leads to residences G1 to G4.",
+   "yaw": 18,
+   "w": 5120,
+   "v": "2ecef9",
+   "links": [
+    {
+     "to": "stair",
+     "label": "Staircase",
+     "d": [
+      -0.1433,
+      0.0528,
+      -0.9883
+     ],
+     "r": 2.65,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_g",
+     "label": "Residences G1 to G4",
+     "d": [
+      0.3671,
+      -0.114,
+      -0.9232
+     ],
+     "r": 3.6,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "lift",
+     "label": "Elevator",
+     "d": [
+      0.9745,
+      -0.1831,
+      0.1299
+     ],
+     "r": 1.69,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "entrance",
+     "label": "Street",
+     "d": [
+      0.058,
+      -0.1913,
+      0.9798
+     ],
+     "r": 3.45,
+     "los": true
+    }
+   ],
+   "lat": -2
+  },
+  {
+   "id": "stair",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · STAIRCASE",
+   "title": "Main staircase",
+   "short": "Staircase",
+   "text": "Stone treads, an oak screen and a softly lit bronze handrail. The staircase links the lobby, the first floor and the roof terrace.",
+   "yaw": 5,
+   "w": 5120,
+   "v": "c07496",
+   "links": [
+    {
+     "to": "landing_1",
+     "label": "First floor",
+     "d": [
+      -0.0128,
+      0.1713,
+      -0.9851
+     ],
+     "r": 2.33,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "lobby",
+     "label": "Lobby",
+     "d": [
+      0.1756,
+      -0.5418,
+      0.822
+     ],
+     "r": 2.68,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": 4
+  },
+  {
+   "id": "lift",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · ELEVATOR",
+   "title": "Elevator",
+   "short": "Elevator",
+   "text": "The elevator cabin, lined in oak with bronze trim, a full-height mirror and a luminous ceiling. It connects the lobby with the first floor.",
+   "yaw": -95,
+   "w": 5120,
+   "v": "29e7c7",
+   "links": [
+    {
+     "to": "lobby",
+     "label": "Lobby",
+     "d": [
+      -0.9285,
+      -0.3714,
+      -0.0
+     ],
+     "r": 1.18,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "landing_1",
+     "label": "Up to the first floor",
+     "d": [
+      -0.6556,
+      0.3746,
+      -0.6556
+     ],
+     "r": 0.71,
+     "los": false,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "hall_g",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · GROUND FLOOR",
+   "title": "Ground-floor corridor",
+   "short": "Corridor G1–G4",
+   "text": "Full-height oak doors along a softly lit corridor lead to the four ground-floor residences, G1 to G4.",
+   "yaw": 88,
+   "w": 5120,
+   "v": "b1a0bc",
+   "links": [
+    {
+     "to": "g1_living",
+     "label": "Residence G1",
+     "d": [
+      -0.8944,
+      -0.1315,
+      -0.4275
+     ],
+     "r": 1.22,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "g2_living",
+     "label": "Residence G2",
+     "d": [
+      0.8979,
+      -0.1294,
+      -0.4207
+     ],
+     "r": 1.24,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "g3_living",
+     "label": "Residence G3",
+     "d": [
+      0.999,
+      0.0453,
+      0.0045
+     ],
+     "r": 3.75,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "g4_living",
+     "label": "Residence G4",
+     "d": [
+      0.9422,
+      -0.1795,
+      0.2829
+     ],
+     "r": 1.84,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "lobby",
+     "label": "Lobby",
+     "d": [
+      -0.9719,
+      -0.2154,
+      0.0946
+     ],
+     "r": 1.9,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -3
+  },
+  {
+   "id": "landing_1",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · FIRST FLOOR",
+   "title": "First-floor landing",
+   "short": "Landing · First",
+   "text": "The elevator and the staircase arrive on a landing with daylight from Oitis Street. From here the stair continues up to the roof terrace.",
+   "yaw": 20,
+   "w": 5120,
+   "v": "7905fd",
+   "links": [
+    {
+     "to": "landing_r",
+     "label": "Up to the roof",
+     "d": [
+      -0.1654,
+      0.259,
+      -0.9516
+     ],
+     "r": 3.21,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "stair",
+     "label": "Down to the lobby",
+     "d": [
+      0.1639,
+      -0.3039,
+      -0.9385
+     ],
+     "r": 3.36,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_1",
+     "label": "Residences A1 to A4",
+     "d": [
+      0.5903,
+      -0.1793,
+      -0.787
+     ],
+     "r": 2.29,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "lift",
+     "label": "Elevator",
+     "d": [
+      0.5649,
+      -0.1627,
+      0.809
+     ],
+     "r": 2.21,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "hall_1",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · FIRST FLOOR",
+   "title": "First-floor corridor",
+   "short": "Corridor A1–A4",
+   "text": "The entrances of the four first-floor residences: A1, the A2 duplex, A3 and A4.",
+   "yaw": 88,
+   "w": 5120,
+   "v": "69f63e",
+   "links": [
+    {
+     "to": "a1_living",
+     "label": "Residence A1",
+     "d": [
+      -0.949,
+      -0.0927,
+      -0.3013
+     ],
+     "r": 1.73,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a2_stair",
+     "label": "Residence A2",
+     "d": [
+      0.9691,
+      -0.1481,
+      -0.1975
+     ],
+     "r": 2.63,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a3_living",
+     "label": "Residence A3",
+     "d": [
+      0.9982,
+      0.0593,
+      0.0053
+     ],
+     "r": 3.21,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a4_living",
+     "label": "Residence A4",
+     "d": [
+      0.9084,
+      -0.123,
+      0.3996
+     ],
+     "r": 1.3,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "landing_1",
+     "label": "Landing",
+     "d": [
+      -0.983,
+      -0.1679,
+      0.0737
+     ],
+     "r": 2.44,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -3
+  },
+  {
+   "id": "landing_r",
+   "group": "Common areas",
+   "kicker": "COMMON AREAS · ROOF LEVEL",
+   "title": "Roof access",
+   "short": "Roof access",
+   "text": "The staircase ends in a bright room with a glass door straight onto the roof terrace.",
+   "yaw": 82,
+   "w": 5120,
+   "v": "7c0a2",
+   "links": [
+    {
+     "to": "roof_dining",
+     "label": "Roof terrace",
+     "d": [
+      0.9562,
+      -0.2377,
+      -0.1708
+     ],
+     "r": 1.46,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "landing_1",
+     "label": "Down to the first floor",
+     "d": [
+      0.0789,
+      -0.4133,
+      -0.9072
+     ],
+     "r": 2.54,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -2
+  },
+  {
+   "id": "g1_living",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G1 · GROUND FLOOR",
+   "title": "G1 living & kitchen",
+   "short": "G1 · Living",
+   "text": "The largest ground-floor home: 45.10 m² inside, one bedroom, open-plan living and kitchen on the Armatolon side, and an 11.40 m² private lounge on the roof terrace.",
+   "yaw": 20,
+   "w": 5120,
+   "v": "f9ba04",
+   "links": [
+    {
+     "to": "g1_bed",
+     "label": "Bedroom",
+     "d": [
+      -0.8384,
+      -0.2096,
+      0.5031
+     ],
+     "r": 2.39,
+     "los": true
+    },
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.3123,
+      -0.1562,
+      -0.937
+     ],
+     "r": 2.56,
+     "los": false
+    },
+    {
+     "to": "g1_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.6378,
+      -0.0971,
+      0.764
+     ],
+     "r": 3.61,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_g",
+     "label": "Corridor",
+     "d": [
+      -0.265,
+      -0.0505,
+      0.9629
+     ],
+     "r": 2.08,
+     "los": false,
+     "face": true
+    },
+    {
+     "to": "roof_g1",
+     "label": "Roof lounge G1",
+     "d": [
+      -0.2627,
+      0.1387,
+      0.9549
+     ],
+     "r": 2.1,
+     "los": false,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "g1_bed",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G1 · GROUND FLOOR",
+   "title": "G1 bedroom",
+   "short": "G1 · Bedroom",
+   "text": "A bedroom alcove with a full-height oak headboard wall, integrated lighting and a fitted wardrobe.",
+   "yaw": -85,
+   "w": 5120,
+   "v": "edd1eb",
+   "links": [
+    {
+     "to": "g1_living",
+     "label": "Living room",
+     "d": [
+      0.8384,
+      -0.2096,
+      -0.5031
+     ],
+     "r": 2.39,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "g1_bath",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G1 · GROUND FLOOR",
+   "title": "G1 bathroom",
+   "short": "G1 · Bathroom",
+   "text": "A walk-in shower behind clear glass, a floating vanity with an integrated stone basin, a mirror cabinet, a wall-hung WC and matt black fittings.",
+   "yaw": 240,
+   "w": 5120,
+   "v": "604a1f",
+   "links": [
+    {
+     "to": "g1_living",
+     "label": "Living room",
+     "d": [
+      0.9507,
+      -0.2776,
+      -0.1379
+     ],
+     "r": 1.05,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -8
+  },
+  {
+   "id": "g2_living",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G2 · GROUND FLOOR",
+   "title": "G2 living & kitchen",
+   "short": "G2 · Living",
+   "text": "40.70 m² inside, one bedroom, open-plan living with a fitted kitchen and a dining corner. Private 10.35 m² lounge on the roof terrace.",
+   "yaw": 36,
+   "w": 5120,
+   "v": "d9125b",
+   "links": [
+    {
+     "to": "g2_bed",
+     "label": "Bedroom",
+     "d": [
+      0.4373,
+      -0.2355,
+      0.8679
+     ],
+     "r": 1.49,
+     "los": true
+    },
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.8198,
+      -0.1312,
+      -0.5575
+     ],
+     "r": 3.05,
+     "los": false
+    },
+    {
+     "to": "g2_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.2118,
+      -0.3047,
+      0.9286
+     ],
+     "r": 3.45,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_g",
+     "label": "Corridor",
+     "d": [
+      -0.3179,
+      -0.0747,
+      0.9452
+     ],
+     "r": 4.69,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g2",
+     "label": "Roof lounge G2",
+     "d": [
+      -0.3142,
+      0.1687,
+      0.9342
+     ],
+     "r": 4.74,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "g2_bed",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G2 · GROUND FLOOR",
+   "title": "G2 bedroom",
+   "short": "G2 · Bedroom",
+   "text": "A separate bedroom with an oak headboard wall, a fitted wardrobe and soft daylight through sheer curtains.",
+   "yaw": 65,
+   "w": 5120,
+   "v": "aa05ce",
+   "links": [
+    {
+     "to": "g2_living",
+     "label": "Living room",
+     "d": [
+      -0.9089,
+      -0.3348,
+      -0.2487
+     ],
+     "r": 1.05,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "g2_bath",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G2 · GROUND FLOOR",
+   "title": "G2 bathroom",
+   "short": "G2 · Bathroom",
+   "text": "A walk-in shower with a stone-look feature wall, a wide floating vanity with a mirror cabinet, a wall-hung WC and matt black fittings.",
+   "yaw": 125,
+   "w": 5120,
+   "v": "6596ff",
+   "links": [
+    {
+     "to": "g2_living",
+     "label": "Living room",
+     "d": [
+      -0.9457,
+      -0.3249,
+      -0.0134
+     ],
+     "r": 0.9,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -10
+  },
+  {
+   "id": "g3_living",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G3 · GROUND FLOOR",
+   "title": "G3 living & kitchen",
+   "short": "G3 · Living",
+   "text": "The street-corner home: 40.60 m² inside, one bedroom, open-plan living with a fitted kitchen, and a 10.35 m² private lounge on the roof terrace.",
+   "yaw": 20,
+   "w": 5120,
+   "v": "e2fe1a",
+   "links": [
+    {
+     "to": "g3_bed",
+     "label": "Bedroom",
+     "d": [
+      0.3363,
+      0.0,
+      0.9417
+     ],
+     "r": 2.45,
+     "los": false
+    },
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.5865,
+      -0.1387,
+      -0.798
+     ],
+     "r": 9.0,
+     "los": true
+    },
+    {
+     "to": "g3_bath",
+     "label": "Bathroom",
+     "d": [
+      0.5734,
+      -0.1958,
+      0.7955
+     ],
+     "r": 3.58,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_g",
+     "label": "Corridor",
+     "d": [
+      -0.875,
+      -0.0906,
+      0.4756
+     ],
+     "r": 3.86,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g3",
+     "label": "Roof lounge G3",
+     "d": [
+      -0.8602,
+      0.2036,
+      0.4675
+     ],
+     "r": 3.93,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "g3_bed",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G3 · GROUND FLOOR",
+   "title": "G3 bedroom",
+   "short": "G3 · Bedroom",
+   "text": "A full-wall oak headboard with integrated lighting, fitted storage and full-height curtains.",
+   "yaw": 36,
+   "w": 5120,
+   "v": "174dae",
+   "links": [
+    {
+     "to": "g3_living",
+     "label": "Living room",
+     "d": [
+      -0.3363,
+      0.0,
+      -0.9417
+     ],
+     "r": 2.45,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "g3_bath",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G3 · GROUND FLOOR",
+   "title": "G3 bathroom",
+   "short": "G3 · Bathroom",
+   "text": "A walk-in shower with a stone-look feature wall and daylight from its own window, a floating oak vanity and matt black fittings.",
+   "yaw": 100,
+   "w": 5120,
+   "v": "3dbc33",
+   "links": [
+    {
+     "to": "g3_living",
+     "label": "Living room",
+     "d": [
+      -0.9441,
+      -0.3133,
+      -0.103
+     ],
+     "r": 0.93,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -5
+  },
+  {
+   "id": "g4_living",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G4 · GROUND FLOOR",
+   "title": "G4 living & kitchen",
+   "short": "G4 · Living",
+   "text": "Facing Oitis Street: 40.29 m² inside, one bedroom, an oak kitchen wall and a sculpted media wall. Private 10.35 m² lounge on the roof terrace.",
+   "yaw": 128,
+   "w": 5120,
+   "v": "4df1f8",
+   "links": [
+    {
+     "to": "g4_bed",
+     "label": "Bedroom",
+     "d": [
+      0.9796,
+      -0.1704,
+      -0.1065
+     ],
+     "r": 2.35,
+     "los": true
+    },
+    {
+     "to": "ext_oitis",
+     "label": "Street",
+     "d": [
+      0.1133,
+      -0.1511,
+      0.982
+     ],
+     "r": 2.65,
+     "los": false
+    },
+    {
+     "to": "g4_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.9833,
+      -0.144,
+      -0.1111
+     ],
+     "r": 2.43,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_g",
+     "label": "Corridor",
+     "d": [
+      -0.7541,
+      -0.1683,
+      -0.6348
+     ],
+     "r": 2.08,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g4",
+     "label": "Roof lounge G4",
+     "d": [
+      -0.6348,
+      0.4005,
+      -0.6608
+     ],
+     "r": 2.0,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "g4_bed",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G4 · GROUND FLOOR",
+   "title": "G4 bedroom",
+   "short": "G4 · Bedroom",
+   "text": "A calm bedroom in warm oak and linen, with full-height curtains, pendant lights and fitted storage.",
+   "yaw": 80,
+   "w": 5120,
+   "v": "9798c6",
+   "links": [
+    {
+     "to": "g4_living",
+     "label": "Living room",
+     "d": [
+      -0.3749,
+      -0.2999,
+      -0.8772
+     ],
+     "r": 1.33,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "g4_bath",
+   "group": "Ground floor",
+   "kicker": "RESIDENCE G4 · GROUND FLOOR",
+   "title": "G4 bathroom",
+   "short": "G4 · Bathroom",
+   "text": "The architect’s bathroom design: warm plaster, stone and dark veneer, a walk-in shower behind clear glass and matt black fittings.",
+   "yaw": -15,
+   "w": 5120,
+   "v": "437093",
+   "links": [
+    {
+     "to": "g4_living",
+     "label": "Living room",
+     "d": [
+      0.9599,
+      -0.2796,
+      -0.0186
+     ],
+     "r": 1.07,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "a1_living",
+   "group": "First floor",
+   "kicker": "RESIDENCE A1 · FIRST FLOOR",
+   "title": "A1 living & kitchen",
+   "short": "A1 · Living",
+   "text": "45.10 m² inside, one bedroom, open-plan living and kitchen, and a 4.50 m² balcony on Armatolon Street.",
+   "yaw": 20,
+   "w": 5120,
+   "v": "ea6da9",
+   "links": [
+    {
+     "to": "a1_bed",
+     "label": "Bedroom",
+     "d": [
+      -0.8384,
+      -0.2096,
+      0.5031
+     ],
+     "r": 2.39,
+     "los": true
+    },
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.5727,
+      -0.1348,
+      -0.8086
+     ],
+     "r": 2.97,
+     "los": false
+    },
+    {
+     "to": "a1_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.6378,
+      -0.0971,
+      0.764
+     ],
+     "r": 3.61,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_1",
+     "label": "Corridor",
+     "d": [
+      -0.265,
+      -0.0505,
+      0.9629
+     ],
+     "r": 2.07,
+     "los": false,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "a1_bed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A1 · FIRST FLOOR",
+   "title": "A1 bedroom",
+   "short": "A1 · Bedroom",
+   "text": "A bedroom alcove with a full-height oak headboard wall, integrated lighting and a fitted wardrobe.",
+   "yaw": -85,
+   "w": 5120,
+   "v": "ed33d5",
+   "links": [
+    {
+     "to": "a1_living",
+     "label": "Living room",
+     "d": [
+      0.8384,
+      -0.2096,
+      -0.5031
+     ],
+     "r": 2.39,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "a1_bath",
+   "group": "First floor",
+   "kicker": "RESIDENCE A1 · FIRST FLOOR",
+   "title": "A1 bathroom",
+   "short": "A1 · Bathroom",
+   "text": "A walk-in shower behind clear glass, a floating vanity with an integrated stone basin, a mirror cabinet, a wall-hung WC and matt black fittings.",
+   "yaw": 240,
+   "w": 5120,
+   "v": "56a4cf",
+   "links": [
+    {
+     "to": "a1_living",
+     "label": "Living room",
+     "d": [
+      0.9507,
+      -0.2776,
+      -0.1379
+     ],
+     "r": 1.05,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -8
+  },
+  {
+   "id": "a2_living",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX",
+   "title": "A2 living & kitchen",
+   "short": "A2 · Living",
+   "text": "The duplex: 52.74 m² over two levels with two bedrooms, a 6.13 m² balcony, and an internal stair to a roof-level bedroom that opens onto a private 27.16 m² terrace.",
+   "yaw": 36,
+   "w": 5120,
+   "v": "e1b696",
+   "links": [
+    {
+     "to": "a2_stair",
+     "label": "Entrance and stair",
+     "d": [
+      0.3014,
+      -0.1302,
+      0.9446
+     ],
+     "r": 3.84,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a2_bed",
+     "label": "Bedroom",
+     "d": [
+      0.6631,
+      -0.2018,
+      0.7208
+     ],
+     "r": 1.73,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.7802,
+      -0.1357,
+      -0.6106
+     ],
+     "r": 2.95,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "a2_stair",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX",
+   "title": "A2 entrance and stair",
+   "short": "A2 · Stair",
+   "text": "The internal stair of the duplex starts beside the entrance, in its own run between the bedroom wall and the neighbouring residence, and leads up to the second bedroom and the private roof terrace.",
+   "yaw": 58,
+   "w": 5120,
+   "v": "e2e219",
+   "links": [
+    {
+     "to": "a2_roofbed",
+     "label": "Upstairs bedroom",
+     "d": [
+      0.7366,
+      0.3794,
+      -0.5599
+     ],
+     "r": 3.43,
+     "los": true
+    },
+    {
+     "to": "a2_living",
+     "label": "Living room",
+     "d": [
+      -0.3014,
+      -0.1302,
+      -0.9446
+     ],
+     "r": 3.84,
+     "los": true
+    },
+    {
+     "to": "a2_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.945,
+      -0.2884,
+      -0.1541
+     ],
+     "r": 1.21,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_1",
+     "label": "Corridor",
+     "d": [
+      -0.5984,
+      -0.3198,
+      0.7346
+     ],
+     "r": 1.09,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "a2_bed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX",
+   "title": "A2 bedroom",
+   "short": "A2 · Bedroom",
+   "text": "The first-floor bedroom: the bed is set into an oak-lined alcove beneath the stair to the roof level, with a fitted wardrobe and a door onto the balcony.",
+   "yaw": 88,
+   "w": 5120,
+   "v": "884871",
+   "links": [
+    {
+     "to": "a2_living",
+     "label": "Living room",
+     "d": [
+      -0.918,
+      -0.3923,
+      0.0588
+     ],
+     "r": 0.51,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "a2_bath",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX",
+   "title": "A2 bathroom",
+   "short": "A2 · Bathroom",
+   "text": "The bathroom of the duplex: a walk-in shower with a stone-look feature wall, a floating oak vanity, a wall-hung WC and matt black fittings.",
+   "yaw": 240,
+   "w": 5120,
+   "v": "5ad6d8",
+   "links": [
+    {
+     "to": "a2_stair",
+     "label": "Entrance and stair",
+     "d": [
+      0.9689,
+      -0.246,
+      -0.0261
+     ],
+     "r": 1.19,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -8
+  },
+  {
+   "id": "a2_roofbed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A2 · DUPLEX · ROOF LEVEL",
+   "title": "A2 roof bedroom",
+   "short": "A2 · Roof room",
+   "text": "The second bedroom of the duplex, on the roof level: 12.04 m², with a high ceiling, a fitted wardrobe and a sliding door straight onto the private 27.16 m² roof terrace.",
+   "yaw": -125,
+   "w": 5120,
+   "v": "1cde13",
+   "links": [
+    {
+     "to": "a2_stair",
+     "label": "Downstairs",
+     "d": [
+      -0.051,
+      -0.4493,
+      0.8919
+     ],
+     "r": 1.72,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a2_terrace",
+     "label": "Private terrace",
+     "d": [
+      0.9783,
+      -0.1922,
+      0.0775
+     ],
+     "r": 2.14,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "a3_living",
+   "group": "First floor",
+   "kicker": "RESIDENCE A3 · FIRST FLOOR",
+   "title": "A3 living & kitchen",
+   "short": "A3 · Living",
+   "text": "The corner residence: 40.60 m² inside, one bedroom, wrapped by the largest balcony in the building, 18.72 m², with a sea view.",
+   "yaw": 30,
+   "w": 5120,
+   "v": "d8dcd7",
+   "links": [
+    {
+     "to": "a3_bed",
+     "label": "Bedroom",
+     "d": [
+      0.3363,
+      0.0,
+      0.9417
+     ],
+     "r": 2.45,
+     "los": false
+    },
+    {
+     "to": "ext_armatolon",
+     "label": "Street",
+     "d": [
+      0.4576,
+      -0.2615,
+      -0.8498
+     ],
+     "r": 1.53,
+     "los": false
+    },
+    {
+     "to": "a3_bath",
+     "label": "Bathroom",
+     "d": [
+      0.5734,
+      -0.1958,
+      0.7955
+     ],
+     "r": 3.58,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_1",
+     "label": "Corridor",
+     "d": [
+      -0.875,
+      -0.0906,
+      0.4756
+     ],
+     "r": 3.86,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "a3_bed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A3 · FIRST FLOOR",
+   "title": "A3 bedroom",
+   "short": "A3 · Bedroom",
+   "text": "A full-wall oak headboard with integrated lighting, and a door straight onto the corner balcony.",
+   "yaw": 36,
+   "w": 5120,
+   "v": "218353",
+   "links": [
+    {
+     "to": "a3_living",
+     "label": "Living room",
+     "d": [
+      -0.3363,
+      0.0,
+      -0.9417
+     ],
+     "r": 2.45,
+     "los": false
+    },
+    {
+     "to": "balcony",
+     "label": "Balcony",
+     "d": [
+      0.7276,
+      -0.4851,
+      0.4851
+     ],
+     "r": 0.82,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "a3_bath",
+   "group": "First floor",
+   "kicker": "RESIDENCE A3 · FIRST FLOOR",
+   "title": "A3 bathroom",
+   "short": "A3 · Bathroom",
+   "text": "A walk-in shower with a stone-look feature wall and daylight from its own window, a floating oak vanity and matt black fittings.",
+   "yaw": 100,
+   "w": 5120,
+   "v": "48e438",
+   "links": [
+    {
+     "to": "a3_living",
+     "label": "Living room",
+     "d": [
+      -0.9441,
+      -0.3133,
+      -0.103
+     ],
+     "r": 0.93,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -5
+  },
+  {
+   "id": "balcony",
+   "group": "First floor",
+   "kicker": "RESIDENCE A3 · FIRST FLOOR",
+   "title": "A3 corner balcony",
+   "short": "A3 · Balcony",
+   "text": "The largest balcony in the building, 18.72 m², wraps the street corner, with open views and a glimpse of the sea.",
+   "yaw": 108,
+   "w": 6144,
+   "v": "cfac4a",
+   "links": [
+    {
+     "to": "a3_bed",
+     "label": "A3 bedroom",
+     "d": [
+      -0.8404,
+      -0.2689,
+      -0.4706
+     ],
+     "r": 1.49,
+     "los": false
+    },
+    {
+     "to": "ext_corner",
+     "label": "Street corner",
+     "d": [
+      0.6965,
+      -0.398,
+      0.597
+     ],
+     "r": 1.0,
+     "los": false
+    },
+    {
+     "to": "roof",
+     "label": "Roof terrace",
+     "d": [
+      -0.2037,
+      0.8903,
+      0.4073
+     ],
+     "r": 3.44,
+     "los": false
+    }
+   ]
+  },
+  {
+   "id": "a4_living",
+   "group": "First floor",
+   "kicker": "RESIDENCE A4 · FIRST FLOOR",
+   "title": "A4 living & kitchen",
+   "short": "A4 · Living",
+   "text": "Above Oitis Street: 40.29 m² inside, one bedroom, an oak kitchen wall and a 9.57 m² balcony.",
+   "yaw": 128,
+   "w": 5120,
+   "v": "1b2c49",
+   "links": [
+    {
+     "to": "a4_bed",
+     "label": "Bedroom",
+     "d": [
+      0.9796,
+      -0.1704,
+      -0.1065
+     ],
+     "r": 2.35,
+     "los": true
+    },
+    {
+     "to": "ext_oitis",
+     "label": "Street",
+     "d": [
+      0.0428,
+      -0.1712,
+      0.9843
+     ],
+     "r": 2.34,
+     "los": false
+    },
+    {
+     "to": "a4_bath",
+     "label": "Bathroom",
+     "d": [
+      -0.9833,
+      -0.144,
+      -0.1111
+     ],
+     "r": 2.43,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "hall_1",
+     "label": "Corridor",
+     "d": [
+      -0.7541,
+      -0.1683,
+      -0.6348
+     ],
+     "r": 2.08,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "a4_bed",
+   "group": "First floor",
+   "kicker": "RESIDENCE A4 · FIRST FLOOR",
+   "title": "A4 bedroom",
+   "short": "A4 · Bedroom",
+   "text": "A calm bedroom in warm oak and linen, with pendant lights, fitted storage and a door to the balcony.",
+   "yaw": 80,
+   "w": 5120,
+   "v": "9569be",
+   "links": [
+    {
+     "to": "a4_living",
+     "label": "Living room",
+     "d": [
+      -0.3749,
+      -0.2999,
+      -0.8772
+     ],
+     "r": 1.33,
+     "los": true
+    }
+   ]
+  },
+  {
+   "id": "a4_bath",
+   "group": "First floor",
+   "kicker": "RESIDENCE A4 · FIRST FLOOR",
+   "title": "A4 bathroom",
+   "short": "A4 · Bathroom",
+   "text": "Warm plaster, stone and dark veneer, a walk-in shower behind clear glass and matt black fittings.",
+   "yaw": -15,
+   "w": 5120,
+   "v": "4e2a33",
+   "links": [
+    {
+     "to": "a4_living",
+     "label": "Living room",
+     "d": [
+      0.9599,
+      -0.2796,
+      -0.0186
+     ],
+     "r": 1.07,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "roof",
+   "group": "Roof",
+   "kicker": "ROOF TERRACE · SHARED LOUNGE",
+   "title": "The common lounge",
+   "short": "Common lounge",
+   "text": "The shared lounge on the sea-facing corner: sofas, armchairs and low tables between planted beds, with open views over Ilioupoli toward the sea. The best spot at sunset.",
+   "yaw": -15,
+   "w": 6144,
+   "v": "8531be",
+   "links": [
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.8875,
+      -0.0112,
+      -0.4606
+     ],
+     "r": 8.9,
+     "los": true
+    },
+    {
+     "to": "roof_g4",
+     "label": "G4 lounge",
+     "d": [
+      -0.9845,
+      -0.1664,
+      0.0555
+     ],
+     "r": 3.61,
+     "los": true
+    },
+    {
+     "to": "a2_terrace",
+     "label": "A2 terrace",
+     "d": [
+      -0.6647,
+      -0.0407,
+      -0.746
+     ],
+     "r": 7.37,
+     "los": true
+    },
+    {
+     "to": "roof_view",
+     "label": "View from above",
+     "d": [
+      -0.7035,
+      0.6808,
+      0.2042
+     ],
+     "r": 4.41,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "ext_corner",
+     "label": "Street corner",
+     "d": [
+      0.9007,
+      -0.2649,
+      0.3444
+     ],
+     "r": 3.77,
+     "los": true,
+     "face": true
+    }
+   ]
+  },
+  {
+   "id": "roof_dining",
+   "group": "Roof",
+   "kicker": "ROOF TERRACE · SHARED",
+   "title": "Outdoor kitchen and dining",
+   "short": "Kitchen & dining",
+   "text": "A timber pergola shades the outdoor kitchen with its barbecue and a table for eight, a few steps from the staircase.",
+   "yaw": 65,
+   "w": 6144,
+   "v": "11a623",
+   "links": [
+    {
+     "to": "landing_r",
+     "label": "Stairs down",
+     "d": [
+      -0.974,
+      -0.2243,
+      0.032
+     ],
+     "r": 1.56,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof",
+     "label": "Common lounge",
+     "d": [
+      0.9364,
+      -0.0562,
+      0.3465
+     ],
+     "r": 10.68,
+     "los": true
+    },
+    {
+     "to": "roof_g1",
+     "label": "G1 lounge",
+     "d": [
+      -0.6617,
+      -0.147,
+      0.7352
+     ],
+     "r": 1.47,
+     "los": false
+    },
+    {
+     "to": "roof_g2",
+     "label": "G2 lounge",
+     "d": [
+      0.1592,
+      -0.1364,
+      0.9778
+     ],
+     "r": 4.4,
+     "los": true
+    },
+    {
+     "to": "a2_terrace",
+     "label": "A2 terrace",
+     "d": [
+      0.968,
+      -0.066,
+      -0.242
+     ],
+     "r": 4.55,
+     "los": true
+    }
+   ],
+   "lat": -4
+  },
+  {
+   "id": "roof_g1",
+   "group": "Roof",
+   "kicker": "RESIDENCE G1 · PRIVATE ROOF LOUNGE",
+   "title": "G1 roof lounge",
+   "short": "G1 · Roof lounge",
+   "text": "The private 11.40 m² lounge of residence G1, screened by planting and the timber wall of the stair house.",
+   "yaw": -85,
+   "w": 6144,
+   "v": "1ad01e",
+   "links": [
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      0.8761,
+      -0.1046,
+      -0.4707
+     ],
+     "r": 3.82,
+     "los": true
+    },
+    {
+     "to": "roof_g2",
+     "label": "G2 lounge",
+     "d": [
+      0.8724,
+      -0.1716,
+      0.4577
+     ],
+     "r": 2.44,
+     "los": false
+    },
+    {
+     "to": "g1_living",
+     "label": "Residence G1",
+     "d": [
+      0.0692,
+      -0.5534,
+      -0.8301
+     ],
+     "r": 1.45,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -14
+  },
+  {
+   "id": "roof_g2",
+   "group": "Roof",
+   "kicker": "RESIDENCE G2 · PRIVATE ROOF LOUNGE",
+   "title": "G2 roof lounge",
+   "short": "G2 · Roof lounge",
+   "text": "The private 10.35 m² lounge of residence G2, between planted beds above Oitis Street.",
+   "yaw": -10,
+   "w": 6144,
+   "v": "a05159",
+   "links": [
+    {
+     "to": "roof_g3",
+     "label": "G3 lounge",
+     "d": [
+      0.9769,
+      -0.2131,
+      0.0178
+     ],
+     "r": 2.82,
+     "los": true
+    },
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.1736,
+      -0.0992,
+      -0.9798
+     ],
+     "r": 4.03,
+     "los": true
+    },
+    {
+     "to": "roof_g1",
+     "label": "G1 lounge",
+     "d": [
+      -0.9381,
+      -0.1407,
+      -0.3166
+     ],
+     "r": 4.26,
+     "los": true
+    },
+    {
+     "to": "g2_living",
+     "label": "Residence G2",
+     "d": [
+      0.4103,
+      -0.3175,
+      -0.8549
+     ],
+     "r": 2.05,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -10
+  },
+  {
+   "id": "roof_g3",
+   "group": "Roof",
+   "kicker": "RESIDENCE G3 · PRIVATE ROOF LOUNGE",
+   "title": "G3 roof lounge",
+   "short": "G3 · Roof lounge",
+   "text": "The private 10.35 m² lounge of residence G3, between planted beds above Oitis Street.",
+   "yaw": 150,
+   "w": 6144,
+   "v": "2787c5",
+   "links": [
+    {
+     "to": "roof_g4",
+     "label": "G4 lounge",
+     "d": [
+      0.9316,
+      -0.1803,
+      0.3155
+     ],
+     "r": 3.33,
+     "los": true
+    },
+    {
+     "to": "roof_g2",
+     "label": "G2 lounge",
+     "d": [
+      -0.9336,
+      -0.1778,
+      0.3112
+     ],
+     "r": 3.37,
+     "los": true
+    },
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.5663,
+      -0.1007,
+      -0.818
+     ],
+     "r": 3.97,
+     "los": true
+    },
+    {
+     "to": "g3_living",
+     "label": "Residence G3",
+     "d": [
+      -0.768,
+      -0.4195,
+      -0.484
+     ],
+     "r": 1.55,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -10
+  },
+  {
+   "id": "roof_g4",
+   "group": "Roof",
+   "kicker": "RESIDENCE G4 · PRIVATE ROOF LOUNGE",
+   "title": "G4 roof lounge",
+   "short": "G4 · Roof lounge",
+   "text": "The private 10.35 m² lounge of residence G4, between planted beds above Oitis Street.",
+   "yaw": 155,
+   "w": 6144,
+   "v": "cb80e8",
+   "links": [
+    {
+     "to": "roof",
+     "label": "Common lounge",
+     "d": [
+      0.976,
+      -0.1604,
+      0.1471
+     ],
+     "r": 3.74,
+     "los": true
+    },
+    {
+     "to": "roof_g3",
+     "label": "G3 lounge",
+     "d": [
+      -0.9316,
+      -0.1803,
+      0.3155
+     ],
+     "r": 3.33,
+     "los": true
+    },
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.8233,
+      -0.0693,
+      -0.5633
+     ],
+     "r": 4.23,
+     "los": false
+    },
+    {
+     "to": "g4_living",
+     "label": "Residence G4",
+     "d": [
+      -0.768,
+      -0.4195,
+      -0.484
+     ],
+     "r": 1.55,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -10
+  },
+  {
+   "id": "a2_terrace",
+   "group": "Roof",
+   "kicker": "RESIDENCE A2 · PRIVATE ROOF TERRACE",
+   "title": "A2 private terrace",
+   "short": "A2 · Terrace",
+   "text": "The private 27.16 m² terrace of the A2 duplex, reached straight from its roof bedroom, with a daybed, a breakfast table and planted edges.",
+   "yaw": 68,
+   "w": 6144,
+   "v": "a98d87",
+   "links": [
+    {
+     "to": "a2_roofbed",
+     "label": "Roof bedroom",
+     "d": [
+      -0.3815,
+      -0.0439,
+      -0.9233
+     ],
+     "r": 2.28,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof",
+     "label": "Common lounge",
+     "d": [
+      0.7155,
+      -0.0923,
+      0.6925
+     ],
+     "r": 6.5,
+     "los": true
+    },
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.9794,
+      0.0332,
+      -0.1992
+     ],
+     "r": 3.01,
+     "los": true
+    }
+   ],
+   "lat": -8
+  },
+  {
+   "id": "roof_view",
+   "group": "Roof",
+   "kicker": "ROOF TERRACE · FROM ABOVE",
+   "title": "The rooftop from above",
+   "short": "Roof from above",
+   "text": "The whole rooftop at a glance: a private lounge for each ground-floor residence, the shared kitchen, dining and lounge, and the private terrace of A2.",
+   "yaw": -10,
+   "w": 6144,
+   "v": "f2f45a",
+   "links": [
+    {
+     "to": "roof_g1",
+     "label": "G1",
+     "d": [
+      -0.8319,
+      -0.4505,
+      -0.3241
+     ],
+     "r": 9.26,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g2",
+     "label": "G2",
+     "d": [
+      -0.5416,
+      -0.8153,
+      -0.2049
+     ],
+     "r": 6.83,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g3",
+     "label": "G3",
+     "d": [
+      -0.0957,
+      -0.9694,
+      -0.2262
+     ],
+     "r": 5.75,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_g4",
+     "label": "G4",
+     "d": [
+      0.4072,
+      -0.8894,
+      -0.2076
+     ],
+     "r": 6.26,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof",
+     "label": "Common lounge",
+     "d": [
+      0.7294,
+      -0.6156,
+      -0.2984
+     ],
+     "r": 9.05,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "roof_dining",
+     "label": "Kitchen & dining",
+     "d": [
+      -0.365,
+      -0.385,
+      -0.8477
+     ],
+     "r": 8.49,
+     "los": true,
+     "face": true
+    },
+    {
+     "to": "a2_terrace",
+     "label": "A2 terrace",
+     "d": [
+      0.1495,
+      -0.5946,
+      -0.79
+     ],
+     "r": 9.37,
+     "los": true,
+     "face": true
+    }
+   ],
+   "lat": -38
+  }
+ ]
+}
