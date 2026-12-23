@@ -26,7 +26,6 @@
   .brand b { display:block; font-family:'Cormorant Garamond',Georgia,serif; font-weight:600; font-size:25px; letter-spacing:.2em; }
   .brand span { display:block; margin-top:5px; font-size:10.5px; letter-spacing:.24em; text-transform:uppercase; color:var(--soft); opacity:.85; }
   .draft { display:inline-block; margin-top:9px; padding:3px 9px; border:1px solid var(--line); border-radius:99px; font-size:9.5px; letter-spacing:.2em; color:var(--gold); background:rgba(20,17,14,.5); }
-  i.draft { margin-right:6px; } a.draft { text-decoration:none; color:var(--soft); cursor:pointer; } a.draft:hover { color:var(--gold); border-color:var(--gold); }
   .actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
   button { font:inherit; color:inherit; }
   .btn { border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:99px; padding:10px 16px; font-size:12px; letter-spacing:.14em; text-transform:uppercase; cursor:pointer;
@@ -83,7 +82,7 @@
 <canvas id="c" tabindex="0" aria-label="360 degree view of Oitis 22"></canvas>
 
 <div id="top">
-  <div class="brand"><b>OITIS 22</b><span>Ilioupoli · Athens</span><i class="draft" style="font-style:normal">DRAFT · BUILD OF 23 DEC</i><a class="draft" id="swap" data-to="../vr-preview-2-dec22/" href="../vr-preview-2-dec22/">⇄ SAME VIEW · BUILD OF 22 DEC</a></div>
+  <div class="brand"><b>OITIS 22</b><span>Ilioupoli · Athens</span><i class="draft" style="font-style:normal">DRAFT · BUILD OF 23 DEC</i></div>
   <div class="actions">
     <button class="btn gold" id="vr" hidden>Enter VR</button>
     <button class="btn" id="open">All views</button>
@@ -102,7 +101,7 @@
   <div id="list"></div>
   <footer>
     <p id="vrnote"></p>
-    <p>Draft for review. G3, G4, A1 and the living room and bedrooms of A2 follow the architect's interior renders, as does the G2 bathroom. G1 takes the design of A1, A3 that of G3 and A4 that of G4. Common areas, the rooftop and the remaining rooms are illustrations in the same style, on the architect's plans. Neighbouring buildings are indicative.</p>
+    <p>Draft for review. G3, G4, the living room and kitchen of A1 and the two bedrooms of A2 follow the architect's interior renders, as does the G2 bathroom. G1 takes the design of A1, A3 that of G3 and A4 that of G4. Common areas, the rooftop and the remaining rooms are illustrations in the same style, on the architect's plans. Neighbouring buildings are indicative.</p>
     <a href="../vr-preview/">Walk the 3D model (earlier version)</a> &nbsp;·&nbsp; <a href="../preview/map/">Google 3D map</a>
   </footer>
 </aside>
@@ -591,8 +590,6 @@ async function start() {
   if (S.byId[want]) acted();
 }
 addEventListener('hashchange', () => { const id = decodeURIComponent(location.hash.replace('#', '')); if (S.byId[id] && (!S.cur || S.cur.stop.id !== id)) go(id); });
-{ const sw = document.getElementById('swap'), twin = { a2_kitchen: 'a2_living' };      // draft comparison: the same stop and direction in the other build; a stop that only this build has opens its counterpart there
-  if (sw) sw.addEventListener('click', () => { const id = (S.cur && S.cur.stop.id) || location.hash.slice(1); sw.href = sw.dataset.to + '?lon=' + Math.round(S.lon) + '&lat=' + Math.round(S.lat) + '#' + (twin[id] || id); }); }
 window.__tour = { S, go, step, renderer, camera, scene, world, markers, dock, menu, drawMenu, THREE, enterVR, pick, sphM, sphL, sphR, rays };
 start();
 </script>

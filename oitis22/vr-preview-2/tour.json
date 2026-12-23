@@ -1,5 +1,5 @@
 {
- "v": "12231535",
+ "v": "12231807",
  "stops": [
   {
    "id": "ext_corner",
@@ -146,7 +146,7 @@
    "text": "The long Armatolon frontage: balconies on the first floor, raised ground-floor homes behind planted beds, and the roof terrace above.",
    "yaw": -130,
    "w": 6144,
-   "v": "a56a2e",
+   "v": "a5cc93",
    "links": [
     {
      "to": "ext_corner",
@@ -656,7 +656,7 @@
    "text": "The largest ground-floor home: 45.10 m² inside with one bedroom, and an 11.40 m² private lounge on the roof terrace. A full-height kitchen with built-in ovens and a stone island opens onto the living room.",
    "yaw": 42,
    "w": 5120,
-   "v": "db0d90",
+   "v": "e9697a",
    "links": [
     {
      "to": "g1_bed",
@@ -725,10 +725,10 @@
    "kicker": "RESIDENCE G1 · GROUND FLOOR",
    "title": "G1 bedroom",
    "short": "G1 · Bedroom",
-   "text": "The bed alcove beside the kitchen: a low oak headboard with a concealed line of light, full-height wardrobes, and a curved wall that screens the bed from the living room.",
+   "text": "The bed alcove beside the kitchen: a double bed against a full-height oak wall with a concealed line of light, full-height wardrobes, and a curved wall that screens the bed from the living room.",
    "yaw": 252,
    "w": 5120,
-   "v": "cb4234",
+   "v": "ee3e50",
    "links": [
     {
      "to": "g1_living",
@@ -1141,7 +1141,7 @@
    "text": "45.10 m² inside with one bedroom and a 4.50 m² balcony on Armatolon Street. A full-height kitchen with built-in ovens and a stone island opens onto the living room, with lit oak shelving beside the balcony door.",
    "yaw": 42,
    "w": 5120,
-   "v": "da4887",
+   "v": "e6a652",
    "links": [
     {
      "to": "a1_bed",
@@ -1198,10 +1198,10 @@
    "kicker": "RESIDENCE A1 · FIRST FLOOR",
    "title": "A1 bedroom",
    "short": "A1 · Bedroom",
-   "text": "The bed alcove beside the kitchen: a low oak headboard with a concealed line of light, full-height wardrobes, and a curved wall that screens the bed from the living room.",
+   "text": "The bed alcove beside the kitchen: a double bed against a full-height oak wall with a concealed line of light, full-height wardrobes, and a curved wall that screens the bed from the living room.",
    "yaw": 252,
    "w": 5120,
-   "v": "cbbe04",
+   "v": "eed9cd",
    "links": [
     {
      "to": "a1_living",
@@ -1247,33 +1247,22 @@
    "id": "a2_living",
    "group": "First floor",
    "kicker": "RESIDENCE A2 · DUPLEX",
-   "title": "A2 living room",
+   "title": "A2 living & kitchen",
    "short": "A2 · Living",
-   "text": "The duplex: 52.74 m² over two levels with two bedrooms, a 6.13 m² balcony and a private 27.16 m² roof terrace. On this level, a living room with a panelled wall and a stone bench under the television, a round walnut dining table and a stone-topped kitchen.",
-   "yaw": 225,
+   "text": "The duplex: 52.74 m² over two levels with two bedrooms, a 6.13 m² balcony, and an internal stair to a roof-level bedroom that opens onto a private 27.16 m² terrace.",
+   "yaw": 36,
    "w": 5120,
-   "v": "9ca1a6",
+   "v": "e1b696",
    "links": [
-    {
-     "to": "a2_kitchen",
-     "label": "Kitchen and dining",
-     "d": [
-      -0.7272,
-      -0.18,
-      0.6624
-     ],
-     "r": 2.78,
-     "los": true
-    },
     {
      "to": "a2_stair",
      "label": "Entrance and stair",
      "d": [
-      -0.043,
-      -0.1794,
-      0.9828
+      0.3014,
+      -0.1302,
+      0.9446
      ],
-     "r": 2.79,
+     "r": 3.84,
      "los": true,
      "face": true
     },
@@ -1281,11 +1270,11 @@
      "to": "a2_bed",
      "label": "Bedroom",
      "d": [
-      0.291,
-      -0.1997,
-      0.9357
+      0.6631,
+      -0.2018,
+      0.7208
      ],
-     "r": 1.75,
+     "r": 1.73,
      "los": true,
      "face": true
     },
@@ -1293,52 +1282,14 @@
      "to": "ext_armatolon",
      "label": "Street",
      "d": [
-      0.7841,
-      -0.0995,
-      -0.6126
+      0.7802,
+      -0.1357,
+      -0.6106
      ],
-     "r": 2.87,
-     "los": true
+     "r": 2.95,
+     "los": false
     }
-   ],
-   "lat": -8
-  },
-  {
-   "id": "a2_kitchen",
-   "group": "First floor",
-   "kicker": "RESIDENCE A2 · DUPLEX",
-   "title": "A2 kitchen & dining",
-   "short": "A2 · Kitchen",
-   "text": "The kitchen and dining end of the living room: an L-shaped kitchen with a stone worktop, built-in oven and hob behind plain cream fronts, and a round walnut table under a disc pendant, looking through to the living room and the balcony.",
-   "yaw": 40,
-   "w": 5120,
-   "v": "b78e6c",
-   "links": [
-    {
-     "to": "a2_living",
-     "label": "Living room",
-     "d": [
-      0.7272,
-      -0.18,
-      -0.6624
-     ],
-     "r": 2.78,
-     "los": true
-    },
-    {
-     "to": "a2_bed",
-     "label": "Bedroom",
-     "d": [
-      0.9875,
-      -0.1366,
-      -0.0781
-     ],
-     "r": 2.56,
-     "los": true,
-     "face": true
-    }
-   ],
-   "lat": -6
+   ]
   },
   {
    "id": "a2_stair",
@@ -1349,7 +1300,7 @@
    "text": "The internal stair of the duplex starts beside the entrance, in its own run between the bedroom wall and the neighbouring residence, and leads up to the second bedroom and the private roof terrace.",
    "yaw": 58,
    "w": 5120,
-   "v": "99185e",
+   "v": "f3d806",
    "links": [
     {
      "to": "a2_roofbed",
@@ -1366,11 +1317,11 @@
      "to": "a2_living",
      "label": "Living room",
      "d": [
-      -0.1435,
-      -0.1223,
-      -0.9821
+      -0.3014,
+      -0.1302,
+      -0.9446
      ],
-     "r": 4.09,
+     "r": 3.84,
      "los": true
     },
     {
