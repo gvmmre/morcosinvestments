@@ -1,5 +1,5 @@
 {
- "v": "12222147",
+ "v": "12230931",
  "stops": [
   {
    "id": "ext_corner",
@@ -1136,42 +1136,42 @@
    "kicker": "RESIDENCE A1 · FIRST FLOOR",
    "title": "A1 living & kitchen",
    "short": "A1 · Living",
-   "text": "45.10 m² inside, one bedroom, open-plan living and kitchen, and a 4.50 m² balcony on Armatolon Street.",
-   "yaw": 20,
+   "text": "45.10 m² inside with one bedroom and a 4.50 m² balcony on Armatolon Street. A full-height kitchen with built-in ovens and a stone island opens onto the living room, with lit oak shelving beside the balcony door.",
+   "yaw": 42,
    "w": 5120,
-   "v": "ea6da9",
+   "v": "d85eb2",
    "links": [
     {
      "to": "a1_bed",
      "label": "Bedroom",
      "d": [
-      -0.8384,
-      -0.2096,
-      0.5031
+      -0.9331,
+      -0.3482,
+      -0.0905
      ],
-     "r": 2.39,
+     "r": 1.44,
      "los": true
     },
     {
      "to": "ext_armatolon",
      "label": "Street",
      "d": [
-      0.5727,
-      -0.1348,
-      -0.8086
+      0.6396,
+      -0.0995,
+      -0.7622
      ],
-     "r": 2.97,
-     "los": false
+     "r": 4.87,
+     "los": true
     },
     {
      "to": "a1_bath",
      "label": "Bathroom",
      "d": [
-      -0.6378,
-      -0.0971,
-      0.764
+      -0.5353,
+      -0.1511,
+      0.831
      ],
-     "r": 3.61,
+     "r": 2.32,
      "los": true,
      "face": true
     },
@@ -1179,15 +1179,16 @@
      "to": "hall_1",
      "label": "Corridor",
      "d": [
-      -0.265,
-      -0.0505,
-      0.9629
+      -0.1316,
+      -0.0592,
+      0.9895
      ],
-     "r": 2.07,
-     "los": false,
+     "r": 5.91,
+     "los": true,
      "face": true
     }
-   ]
+   ],
+   "lat": -4
   },
   {
    "id": "a1_bed",
@@ -1195,23 +1196,24 @@
    "kicker": "RESIDENCE A1 · FIRST FLOOR",
    "title": "A1 bedroom",
    "short": "A1 · Bedroom",
-   "text": "A bedroom alcove with a full-height oak headboard wall, integrated lighting and a fitted wardrobe.",
-   "yaw": -85,
+   "text": "The bed alcove beside the kitchen: a low oak headboard with a concealed line of light, full-height wardrobes, and a curved wall that screens the bed from the living room.",
+   "yaw": 252,
    "w": 5120,
-   "v": "ed33d5",
+   "v": "c55acc",
    "links": [
     {
      "to": "a1_living",
      "label": "Living room",
      "d": [
-      0.8384,
-      -0.2096,
-      -0.5031
+      0.9331,
+      -0.3482,
+      0.0905
      ],
-     "r": 2.39,
+     "r": 1.44,
      "los": true
     }
-   ]
+   ],
+   "lat": -10
   },
   {
    "id": "a1_bath",
