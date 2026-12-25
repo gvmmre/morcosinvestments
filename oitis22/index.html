@@ -43,7 +43,7 @@ a:hover{color:#e2c27a}
     <div style="display:flex;flex-direction:column;gap:8px">
       <div style="font-size:11px;letter-spacing:0.22em;font-weight:600;color:#c9a24a">ILIOUPOLI · ATHENS</div>
       <div style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1;font-weight:600;color:#f6f0e4">Oitis 22</div>
-      <div style="font-size:13px;line-height:1.5;color:#b3a894;text-wrap:pretty">Eight renovated residences. Detailed 3D model built from the architectural plans, set on its real street corner. Drag to orbit, scroll to zoom, click a residence to highlight it.</div>
+      <div style="font-size:13px;line-height:1.5;color:#b3a894;text-wrap:pretty">Eight renovated residences in full detail: true finishes, furnished and lit interiors and the rooftop lounge at golden hour, on the real street corner. Drag to orbit, scroll to zoom, open a floor or click a residence to look inside.</div>
     </div>
 
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -105,7 +105,7 @@ a:hover{color:#e2c27a}
       </div>
     </sc-if>
 
-    <div style="margin-top:auto;font-size:11px;line-height:1.5;color:#6f665a">Walls, doors, windows and furniture placed from the R TECO plans; raised ground floor, street levels and neighbours from Street View and satellite imagery. Finishes follow the Oitis 22 presentation renders.</div>
+    <div style="margin-top:auto;font-size:11px;line-height:1.5;color:#6f665a">The building, its finishes, furniture and light come from the project's rendered 3D scene, built on the architect's design model and the R TECO plans. Furnishing and styling are illustrative. Street levels and neighbours from Street View and satellite imagery.</div>
   </aside>
 
   <main class="o22-main" style="flex:999 1 480px;position:relative;min-height:520px;height:100vh;background:#c9d6e2;overflow:hidden">
@@ -161,8 +161,11 @@ class DCLogic{constructor(){this.props={};this.state={};}
 </script>
 <script>
 
+// The building of the VR tour as a web model: every surface with its rendered light and colours (files made from the tour's 3D scene).
+const O22_VR = { base: './vr-model/', v: '1', arch: false };
+
 class Component extends DCLogic {
-  state = { cut: 2, explode: false, sel: null, view: 'axon', loading: true, nb: true, ctx: null, fu: null, avail: {}, availDate: '' };
+  state = { cut: 2, explode: false, sel: null, view: 'axon', loading: true, nb: true, ctx: null, fu: null, avail: {}, availDate: '', arch: true, archReady: false, archErr: false, vr: 0, vrErr: false };
   hostRef = React.createRef();
   labelRef = React.createRef();
   UNITS = [
@@ -276,13 +279,14 @@ class Component extends DCLogic {
   sync() {
     if (!this.T || !this.reg) return;
     const p = this.props || {}, s = this.state, o = this._prev || {};
-    const cur = { rs: p.renderStyle, li: this.lightName(), sf: p.showFurniture, sc: p.showContext, cut: s.cut, ex: s.explode, sel: s.sel, nb: s.nb, cx: s.ctx, fu: s.fu };
+    const cur = { rs: p.renderStyle, li: this.lightName(), sf: p.showFurniture, sc: p.showContext, cut: s.cut, ex: s.explode, sel: s.sel, nb: s.nb, cx: s.ctx, fu: s.fu, ar: s.arch, rd: s.archReady, vr: s.vr };
     this._prev = cur;
+    if (['cut', 'ex', 'sel', 'ar', 'rd', 'fu', 'sf', 'cx', 'sc', 'vr'].some(k => o[k] !== cur[k])) this.applyArch();
     if (o.rs !== cur.rs) this.applyStyle();
     if (o.li !== cur.li || !this._lit) { this._lit = true; this.applyLight(); }
     if (o.sf !== cur.sf || o.sc !== cur.sc || o.nb !== cur.nb || o.cx !== cur.cx || o.fu !== cur.fu) this.applyVis();
     if (o.cut !== cur.cut || o.ex !== cur.ex) this.applyLevels();
-    if (o.sel !== cur.sel) this.applySel();
+    if (o.sel !== cur.sel || o.vr !== cur.vr || o.cut !== cur.cut || o.ex !== cur.ex) this.applySel();
   }
 
   async init() {
@@ -294,6 +298,7 @@ class Component extends DCLogic {
       import(B + 'examples/jsm/geometries/RoundedBoxGeometry.js/+esm'),
       import(B + 'examples/jsm/utils/BufferGeometryUtils.js/+esm')
     ]);
+    this._gltf = import(B + 'examples/jsm/loaders/GLTFLoader.js/+esm').catch(() => null);
     // optional high-quality pass (ambient occlusion); the model works without it
     let PP = null;
     try {
@@ -367,9 +372,11 @@ class Component extends DCLogic {
       const b = r.domElement.getBoundingClientRect();
       ndc.set(((e.clientX - b.left) / b.width) * 2 - 1, -((e.clientY - b.top) / b.height) * 2 + 1);
       ray.setFromCamera(ndc, cam);
-      const hits = ray.intersectObjects(this.floors, false).filter(h => this.isShown(h.object));
       clearTimeout(this._clickT);
+      if (this.vrOn()) { const id = this.unitAtVR(ray); if (id) this._clickT = setTimeout(() => this.pick(id, true), 260); return; }
+      const hits = ray.intersectObjects(this.floors, false).filter(h => this.isShown(h.object));
       if (hits.length) { const id = hits[0].object.userData.unit; this._clickT = setTimeout(() => this.pick(id, true), 260); }
+      else if (this.archOn()) { const id = this.unitAtArch(ray); if (id) this._clickT = setTimeout(() => this.pick(id, true), 260); }
     });
     // double-click: fly closer to the point under the cursor
     r.domElement.addEventListener('dblclick', e => {
@@ -400,16 +407,22 @@ class Component extends DCLogic {
         cam.position.lerpVectors(this.tw.p0, this.tw.p1, e); ctr.target.lerpVectors(this.tw.c0, this.tw.c1, e);
         if (k >= 1) this.tw = null;
       }
+      { const ft = this.fovT || 32; if (Math.abs(cam.fov - ft) > 0.02) { cam.fov += (ft - cam.fov) * 0.12; cam.updateProjectionMatrix(); this._dirty = true; } }
       if (this.resize && host.clientWidth + 'x' + host.clientHeight !== this._sz) this.resize();
       this.sync();
       const dt = Math.min(1, (t - (this.lastT || t)) / 1000); this.lastT = t; const kk = 1 - Math.exp(-dt * 7);
       this.groups.forEach((g, i) => { g.position.y += (this.targetY[i] - g.position.y) * kk; });
+      if (this.vr) this.vrPose();
       const moved = ctr.update();
+      { // a near plane that follows the viewing distance keeps close surfaces apart when the whole building is in view
+        const nn = this.vrOn() ? Math.min(2, Math.max(0.05, cam.position.distanceTo(ctr.target) * 0.02)) : 0.05;
+        if (Math.abs(nn - cam.near) > cam.near * 0.1) { cam.near = nn; cam.updateProjectionMatrix(); this._dirty = true; }
+      }
       const busy = moved || !!this.tw || this._dirty || this.groups.some((g, i) => Math.abs(this.targetY[i] - g.position.y) > 0.002);
       if (busy) { this._dirty = false; this._still = t; this._hq = false; r.render(scene, cam); }
       else if (!this._hq && t - (this._still || 0) > 160) {
         this._hq = true;
-        if (this.comp) { try { this.comp.render(); } catch (e) { this.comp = null; r.render(scene, cam); } }
+        if (this.comp && !this.vrOn()) { try { this.comp.render(); } catch (e) { this.comp = null; r.render(scene, cam); } }
       }
       const w = r.domElement.clientWidth, h = r.domElement.clientHeight;
       for (const L of this.labels) {
@@ -424,6 +437,260 @@ class Component extends DCLogic {
     };
     this.raf = requestAnimationFrame(loop);
     this.setState({ loading: false });
+    this.loadVR();
+  }
+
+  // ---------- the architect's 3D design (SketchUp model, exterior + finishes) ----------
+  // Shown for the full building; cutting a floor, exploding or picking a residence switches to the plan model.
+  // ---------- the building of the VR tour: every surface with its rendered light and colours ----------
+  // Two files, the outside with the rooftop first, then the interiors. Each is cut into five height bands so that a floor can be opened:
+  // A ground floor up to 2.50 m, B its wall heads and ceiling, C first floor up to its cut height, D its wall heads and ceiling, E roof.
+  // Until the interiors have arrived, opening a floor or picking a residence shows the plan model, as before.
+  vrOn() { const s = this.state; return !!this.vr && (s.vr > 1 || (!s.explode && s.cut === 2 && !s.sel)); }
+  async loadVR() {
+    try {
+      const B = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
+      const [mod, mo] = await Promise.all([this._gltf, import(B + 'examples/jsm/libs/meshopt_decoder.module.js')]);
+      if (!mod) throw new Error('GLTFLoader unavailable');
+      if (this.dead) return;
+      const ld = new mod.GLTFLoader(); ld.setMeshoptDecoder(mo.MeshoptDecoder);
+      // phones and tablets get the lighter files: the same building with thinner planting and simplified small parts
+      const lite = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || Math.min(screen.width, screen.height) < 700 || navigator.deviceMemory < 4;
+      const q = (lite ? '-lite' : '') + '.glb?v=' + O22_VR.v;
+      this.vrLite = lite;
+      const ext = await ld.loadAsync(O22_VR.base + 'oitis22-vr-ext' + q);
+      if (this.dead) return;
+      this.vrAdd(ext, 0); this.setState({ vr: 1 });
+      const sharp = this.vrSharp(0);
+      const int = await ld.loadAsync(O22_VR.base + 'oitis22-vr-int' + q);
+      if (this.dead) return;
+      this.vrAdd(int, 1); this.setState({ vr: 2 });
+      sharp.then(() => this.vrSharp(1));
+    } catch (e) {
+      console.warn('Rendered building not loaded: ' + (e && e.message || e));
+      this.setState({ vrErr: true });
+      if (!this.vr && O22_VR.arch) this.loadArch();
+    }
+  }
+  vrAdd(gltf, zone) {
+    const T = this.T, LVL = [0, 0, 1, 1, 2];
+    if (!this.vr) {
+      const root = new T.Group(); root.position.set(8.7, 0, -7); root.visible = false; this.scene.add(root);   // model file frame -> scene frame
+      const grp = () => { const g = new T.Group(); root.add(g); return g; };
+      this.vr = { root, bands: [0, 1, 2, 3, 4].map(grp), caps: [0, 1].map(grp), sheets: [], glass: {}, mats: new Map(), zones: 0 };
+    }
+    const V = this.vr;
+    [...gltf.scene.children].forEach(n => {
+      const mb = /^band_([A-E])$/.exec(n.name), mc = /^cap_([AC])$/.exec(n.name);
+      const bi = 'ABCDE'.indexOf((mb || mc || [0, '?'])[1]);
+      if (bi < 0) return;
+      n.traverse(o => { if (o.isMesh) { o.userData.vrLvl = LVL[bi]; o.userData.vrZone = zone; this.vrMat(o, zone); } });
+      (mb ? V.bands[bi] : V.caps[bi >> 1]).add(n);
+    });
+    V.zones = Math.max(V.zones, zone + 1);
+    // with the rooms in place the windows turn clear, so the lit interiors show from the street
+    if (V.glass.window) V.glass.window.opacity = V.zones > 1 ? 0.34 : 0.86;
+    this.vrPose(); this.applyArch();
+  }
+  vrMat(o, zone) {
+    const T = this.T, V = this.vr, m = o.material, nm = (m && m.name) || '', k = nm.slice(0, 2);
+    let b = V.mats.get(nm);
+    if (k === 'S:' || k === 'C:') {
+      // the picture holds the finished colour of the surface (light, shadow and material together), shown as it is
+      if (!b) {
+        b = new T.MeshBasicMaterial({ map: m.map, toneMapped: false });
+        if (b.map) { b.map.anisotropy = this.maxAniso || 8; b.map.colorSpace = T.SRGBColorSpace; }
+        if (k === 'C:') { b.alphaTest = 0.5; b.alphaToCoverage = true; b.side = T.DoubleSide; }
+        V.mats.set(nm, b); V.sheets.push({ name: nm.slice(2), zone, card: k === 'C:', mat: b });
+      }
+      o.castShadow = k === 'S:' && zone === 0; o.receiveShadow = false;
+      if (k === 'C:') o.raycast = () => {};
+    } else if (k === 'G:') {
+      if (!b) {
+        const G = { window: ['#1d272c', 0.86], black: ['#0b0c0d', 0.9], amber: ['#c27a2e', 0.5], clear: ['#eef3f4', 0.16] }[nm.slice(2)] || ['#1d272c', 0.5];
+        b = new T.MeshStandardMaterial({ color: G[0], roughness: 0.03, metalness: 0.35, transparent: true, opacity: G[1], depthWrite: false, envMapIntensity: 1.7, side: T.DoubleSide });
+        V.mats.set(nm, b); V.glass[nm.slice(2)] = b;
+      }
+      o.castShadow = false; o.receiveShadow = false; o.renderOrder = 2;
+    } else if (k === 'K:') {
+      // cut faces of walls and slabs where a floor is opened
+      if (!b) { b = new T.MeshBasicMaterial({ color: '#2b2724', toneMapped: false }); V.mats.set(nm, b); }
+      o.castShadow = false; o.receiveShadow = false; o.raycast = () => {};
+    } else {
+      // small parts and planting carry their rendered colour at each corner, stored as display values
+      if (!b) {
+        b = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, toneMapped: false });
+        b.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n\tvColor.rgb = mix( pow( vColor.rgb * 0.9478672986 + vec3( 0.0521327014 ), vec3( 2.4 ) ), vColor.rgb * 0.0773993808, vec3( lessThanEqual( vColor.rgb, vec3( 0.04045 ) ) ) );'); };
+        V.mats.set(nm, b);
+      }
+      o.castShadow = false; o.receiveShadow = false; o.raycast = () => {};
+    }
+    o.material = b;
+  }
+  vrPose() {
+    const V = this.vr, LVL = [0, 0, 1, 1, 2];
+    V.bands.forEach((g, i) => { g.position.y = this.groups[LVL[i]].position.y - this.base[LVL[i]]; });
+    V.caps.forEach((g, i) => { g.position.y = this.groups[i].position.y - this.base[i]; });
+  }
+  // Full-size pictures replace the small ones packed in the model file: 4096 px on desktop, 2048 px on phones and tablets.
+  async vrSharp(zone) {
+    const T = this.T, V = this.vr, r = this.renderer;
+    const big = !this.vrLite && r.capabilities.maxTextureSize >= 8192 && !(navigator.deviceMemory < 8);
+    const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+    const bl = typeof createImageBitmap !== 'undefined' && !safari ? new T.ImageBitmapLoader() : null, tl = new T.TextureLoader();
+    for (const s of V.sheets.filter(x => x.zone === zone && !x.sharp)) {
+      if (this.dead) return;
+      const url = O22_VR.base + 'tex/' + s.name + (s.card ? '' : (big ? '-4k' : '-2k')) + '.webp' + '?v=' + O22_VR.v;
+      try {
+        let t;
+        if (bl) { const bmp = await bl.loadAsync(url); t = new T.Texture(bmp); t.onUpdate = () => { t.onUpdate = null; try { bmp.close(); } catch (e) {} }; }
+        else t = await tl.loadAsync(url);
+        t.flipY = false; t.colorSpace = T.SRGBColorSpace; t.anisotropy = this.maxAniso || 8; t.needsUpdate = true;
+        const old = s.mat.map; s.mat.map = t; s.sharp = true; if (old) old.dispose();
+        this._dirty = true;
+      } catch (e) { console.warn('Picture not loaded: ' + s.name); }
+    }
+  }
+  // Which residence was clicked: the plan floor under the cursor unless part of the building is in front of it;
+  // otherwise the residence behind the facade, or the one whose roof lounge was hit.
+  unitAtVR(ray) {
+    const T = this.T, V = this.vr;
+    const hit = ray.intersectObject(V.root, true).find(h => h.object.isMesh && !h.object.material.transparent && this.visDeep(h.object));
+    const fl = ray.intersectObjects(this.floors, false).filter(h => this.groups[h.object.userData.lvl].visible)[0];
+    if (fl && (!hit || fl.distance < hit.distance + 0.6)) return fl.object.userData.unit;
+    if (!hit) return null;
+    const lvl = hit.object.userData.vrLvl, flat = hit.face && Math.abs(hit.face.normal.y) > 0.7;
+    const dir = ray.ray.direction.clone().setY(0); if (dir.lengthSq() > 1e-8) dir.normalize();
+    // a facade is stepped through to the room behind it; an inside wall belongs to the room in front of it
+    const p = hit.point.clone().add(dir.multiplyScalar(flat ? 0 : hit.object.userData.vrZone ? -0.25 : 0.6));
+    const down = new T.Raycaster(new T.Vector3(p.x, this.groups[lvl].position.y + 2.5, p.z), new T.Vector3(0, -1, 0), 0, 6);
+    const set = [...this.floors.filter(m => m.userData.lvl === lvl), ...this.outs.filter(m => m.parent === this.groups[lvl])];
+    const f = down.intersectObjects(set, false)[0];
+    return f ? f.object.userData.unit : null;
+  }
+  // The selected residence: a sheet of gold light over its floors, balconies and roof lounge (the rendered finishes stay visible).
+  vrSelect(id) {
+    const T = this.T;
+    if (this._vrSel) { this._vrSel.forEach(m => { if (m.parent) m.parent.remove(m); }); this._vrSel = null; }
+    if (!id || !this.floors) return;
+    this._vrSelMat = this._vrSelMat || new T.MeshBasicMaterial({ color: '#ffc64a', transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false });
+    this._vrSel = [...this.floors, ...this.outs].filter(m => m.userData.unit === id && m.parent).map(m => {
+      const o = new T.Mesh(m.geometry, this._vrSelMat);
+      o.position.copy(m.position); o.rotation.copy(m.rotation); o.scale.copy(m.scale);
+      o.position.y += m.parent === this.groups[2] ? 0.26 : 0.05;   // the new roof deck lies 18 cm above the plan model's
+      o.userData.vrKeep = true; o.renderOrder = 3; o.raycast = () => {};
+      m.parent.add(o); return o;
+    });
+  }
+
+  archOn() { return !this.vr && !!(this.arch && this.state.arch && !this.state.explode && this.state.cut === 2 && !this.state.sel); }
+  async loadArch() {
+    try {
+      const mod = await this._gltf; if (!mod || this.dead) throw new Error('GLTFLoader unavailable');
+      const T = this.T, gltf = await new mod.GLTFLoader().loadAsync('./oitis22-arch.glb');
+      if (this.dead) return;
+      const g = new T.Group(); g.position.set(8.7, 0, -7);   // model file frame -> scene frame (same frame as the map's plan models)
+      const aniso = this.maxAniso || 8;
+      // darker, reflective glazing like the renders (the plan model's pale glass reads frosted on the full facade)
+      const glass = new T.MeshPhysicalMaterial({ color: '#25323a', roughness: 0.02, metalness: 0.35, transparent: true, opacity: 0.78, depthWrite: false, envMapIntensity: 1.8, side: T.DoubleSide });
+      gltf.scene.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material, nm = (m && m.name) || '';
+        if (/^Glass/.test(nm)) { o.material = glass; o.castShadow = false; o.receiveShadow = false; return; }
+        if (m.map) { m.map.anisotropy = aniso; m.map.colorSpace = T.SRGBColorSpace; }
+        m.envMapIntensity = 0.42;
+        if (m.alphaTest > 0) { m.alphaToCoverage = true; m.side = T.DoubleSide; }
+        if (/^LED/.test(nm)) { m.emissive = new T.Color('#ffd49a'); m.emissiveIntensity = 1.2; }
+        if (/^Aluminum/.test(nm)) { m.metalness = 0.15; m.roughness = 0.5; }
+        o.castShadow = !/^LED/.test(nm); o.receiveShadow = true;
+        o.userData.arch = true;
+      });
+      g.add(gltf.scene); g.visible = false; this.scene.add(g); this.arch = g;
+      this.setState({ archReady: true });
+      this.loadBaked(g, glass, aniso);
+    } catch (e) { console.warn('Architect model not loaded: ' + (e && e.message || e)); this.setState({ archErr: true }); }
+  }
+  // Render-quality version: the VR tour's path-traced light, shadows and materials baked onto the same model.
+  // Loads after the plain model and replaces it in place; the plain one stays if this fails.
+  async loadBaked(oldG, glass, aniso) {
+    try {
+      const T = this.T, B = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
+      const [mod, mo] = await Promise.all([this._gltf, import(B + 'examples/jsm/libs/meshopt_decoder.module.js')]);
+      const ld = new mod.GLTFLoader(); ld.setMeshoptDecoder(mo.MeshoptDecoder);
+      const gltf = await ld.loadAsync('./oitis22-arch-baked.glb');
+      if (this.dead) return;
+      const g = new T.Group(); g.position.copy(oldG.position);
+      gltf.scene.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material, nm = (m && m.name) || '';
+        if (/^Baked/.test(nm)) {
+          // texture holds the rendered light (scene-referred, AgX is applied by the page like in Blender)
+          const b = new T.MeshBasicMaterial({ map: m.map }); b.color.setScalar(1 / 1.3); b.map.anisotropy = aniso;
+          o.material = b; o.castShadow = true; o.receiveShadow = false; o.userData.arch = true; return;
+        }
+        if (/^Glass/.test(nm)) { o.material = glass; o.castShadow = false; o.receiveShadow = false; return; }
+        if (m.map) { m.map.anisotropy = aniso; m.map.colorSpace = T.SRGBColorSpace; }
+        m.envMapIntensity = 0.42;
+        if (m.alphaTest > 0) { m.alphaToCoverage = true; m.side = T.DoubleSide; }
+        if (/LED/.test(nm)) { m.emissive = new T.Color('#ffd49a'); m.emissiveIntensity = 1.2; }
+        o.castShadow = !/LED/.test(nm); o.receiveShadow = true; o.userData.arch = true;
+      });
+      g.add(gltf.scene); g.visible = oldG.visible;
+      this.scene.add(g); this.scene.remove(oldG); this.arch = g; this.archBaked = true;
+      this.applyArch();
+    } catch (e) { console.warn('Render-quality model not loaded: ' + (e && e.message || e)); }
+  }
+  applyArch() {
+    if (!this.groups) return;
+    const von = this.vrOn(), on = von || this.archOn(), fu = this.showFu();
+    if (this.vr) {
+      const V = this.vr, { cut, explode } = this.state;
+      const show = [true, cut >= 1 && !explode, explode || cut >= 1, cut >= 2 && !explode, explode || cut >= 2];
+      V.root.visible = von; V.bands.forEach((g, i) => { g.visible = show[i]; });
+      V.caps[0].visible = !show[1]; V.caps[1].visible = show[2] && !show[3];
+    }
+    if (this.arch) this.arch.visible = on && !von;
+    if (this.ctxPlanter) this.ctxPlanter.visible = this.showCtx() && !on;
+    this.groups.forEach(g => g.children.forEach(c => {
+      if (c.userData.vrKeep) return;
+      if (on) {
+        if (!c.userData.archPrev) c.userData.archPrev = { v: c.visible };
+        if (von) { c.visible = false; return; }
+        // keep only the furniture of each level (it furnishes the architect's rooms and roof terrace); hide the plan model's shell
+        if (this.furn.includes(c)) { c.visible = fu && !(this.archBaked && c === this.furn[2]); c.children.forEach(k => { if (k.userData.role === 'door' || k.userData.role === 'door2') { if (!k.userData.archPrev) k.userData.archPrev = { v: k.visible }; k.visible = false; } }); }
+        else c.visible = false;
+      } else if (c.userData.archPrev) {
+        c.visible = this.furn.includes(c) ? fu : c.userData.archPrev.v; delete c.userData.archPrev;
+        c.children.forEach(k => { if (k.userData.archPrev) { k.visible = k.userData.archPrev.v; delete k.userData.archPrev; } });
+      }
+    }));
+    // the plan model's trailing plants hang below the slab line; the architect's planters carry their own ivy
+    this.furn.forEach(f => f.children.forEach(k => {
+      if (!k.isMesh || k.userData.role !== 'leaf') return;
+      if (!k.userData.fullGeo) {
+        const g = k.geometry, pos = g.attributes.position, idx = g.index, n = (idx ? idx.count : pos.count) / 3, keep = [];
+        let drop = 0;
+        for (let t = 0; t < n; t++) { const v = idx ? [idx.getX(3 * t), idx.getX(3 * t + 1), idx.getX(3 * t + 2)] : [3 * t, 3 * t + 1, 3 * t + 2]; if (v.some(i => pos.getY(i) < -0.02)) { drop++; continue; } keep.push(...v); }
+        k.userData.fullGeo = g;
+        if (drop) { const ng = g.clone(); ng.setIndex(keep); k.userData.archGeo = ng; }
+      }
+      if (k.userData.archGeo) k.geometry = on ? k.userData.archGeo : k.userData.fullGeo;
+    }));
+    if (on && !von) this.groups.forEach(g => { g.visible = true; });
+    // the architect's roof deck is 15 cm above the plan model's
+    if (this.furn[2]) this.furn[2].position.y = on ? 0.15 : 0;
+    this._dirty = true;
+  }
+  // Which residence was clicked on the architect's model: its floor from the height of the hit, then the plan floor under that point.
+  unitAtArch(ray) {
+    const T = this.T, hit = ray.intersectObject(this.arch, true).find(h => h.object.isMesh && !(h.object.material && h.object.material.transparent));
+    if (!hit) return null;
+    const y = hit.point.y, lvl = y < this.base[1] - 0.05 ? 0 : (y < this.base[2] - 0.05 ? 1 : -1);
+    if (lvl < 0) return null;
+    const p = hit.point.clone().add(ray.ray.direction.clone().setY(0).normalize().multiplyScalar(0.6));
+    const down = new T.Raycaster(new T.Vector3(p.x, this.base[lvl] + 2.5, p.z), new T.Vector3(0, -1, 0), 0, 6);
+    const f = down.intersectObjects(this.floors.filter(m => m.userData.lvl === lvl), false)[0];
+    return f ? f.object.userData.unit : null;
   }
 
   isShown(o) { while (o) { if (!o.visible) return false; o = o.parent; } return true; }
@@ -1016,7 +1283,7 @@ class Component extends DCLogic {
     [3.0, 9.5, 15.5].forEach(x => { const w = new T.Group(); w.position.y = hI(x); cx.add(w); F.tree(w, x, -2.0, 0, { s: 0.8 }); });
     [[-3, 'car4'], [6.2, 'car1'], [12.0, 'car2']].forEach(([x, c]) => { const w = new T.Group(); w.position.y = hI(x) - 0.15; cx.add(w); car(w, x, -3.5, 0, c); });
     { const w = new T.Group(); w.position.y = hI(18); cx.add(w); const g = piece(w, 18.6, -1.9, 0); pcy(g, 0, 0, 0.11, 0.15, 9, 0, 'kerb', 10); pb(g, 0, 0, 1.4, 0.1, 0.1, 8.2, 'kerb'); }
-    { const w = new T.Group(); w.position.y = hI(15.6) - 0.05; cx.add(w); box(15.55, -0.8, 3.7, 0.85, 0.55, 0, 0, 'ext', w); box(15.55, -0.8, 3.5, 0.65, 0.02, 0, 0.53, 'soil', w);
+    { const w = new T.Group(); w.position.y = hI(15.6) - 0.05; scene.add(w); this.ctxPlanter = w; box(15.55, -0.8, 3.7, 0.85, 0.55, 0, 0, 'ext', w); box(15.55, -0.8, 3.5, 0.65, 0.02, 0, 0.53, 'soil', w);
       F.olive(w, 15.3, -0.8, 0, { s: 1.0 }); [13.95, 14.4, 14.85, 16.0, 16.45, 16.9, 17.25].forEach((x, i) => F.lav(w, x, -0.8 + (i % 2 ? 0.12 : -0.12), 0, {})); }
     // neighbours: Athens polykatoikies with balcony bands and window strips
     const nb = (x, y, w, d, ang, fl, roof) => {
@@ -1100,6 +1367,7 @@ class Component extends DCLogic {
     const sky = (top, mid, hor) => { const c = document.createElement('canvas'); c.width = 4; c.height = 512; const g = c.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, top); gr.addColorStop(0.55, mid); gr.addColorStop(1, hor); g.fillStyle = gr; g.fillRect(0, 0, 4, 512); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
     if (gold) {
       this.sun.position.set(9 + 40, 16, -8 + 26); this.sun.color.set('#ffcf9e'); this.sun.intensity = 3.8;
+      if (this.vr) this.sun.position.set(9 + 34.4, 20.35, -8 + 30.05);   // the sun of the rendered building (heading 218°, 24° high)
       this.hemi.color.set('#dfe4ea'); this.hemi.groundColor.set('#8c7b66'); this.hemi.intensity = 0.8;
       this.scene.background = sky('#7fa6cf', '#c3d3e0', '#f2d9b8'); this.scene.fog = new T.Fog('#e9dac6', 70, 260); this.renderer.toneMappingExposure = 1.35;
     } else {
@@ -1119,12 +1387,13 @@ class Component extends DCLogic {
       sm.dispose(); this._dirty = true;
     }
   }
-  lightName() { const s = this.state.gold; return s === undefined ? (this.props.light || 'Midday') : (s ? 'Golden hour' : 'Midday'); }
+  lightName() { if (this.vr) return 'Golden hour'; const s = this.state.gold; return s === undefined ? (this.props.light || 'Midday') : (s ? 'Golden hour' : 'Midday'); }
   showFu() { return this.state.fu ?? (this.props.showFurniture !== false); }
   showCtx() { return this.state.ctx ?? (this.props.showContext !== false); }
   applyVis() {
-    this.furn.forEach(f => { f.visible = this.showFu(); });
+    this.furn.forEach(f => { f.visible = this.showFu() && !this.vrOn(); });
     this.context.visible = this.showCtx();
+    if (this.ctxPlanter) this.ctxPlanter.visible = this.showCtx() && !this.archOn() && !this.vrOn();
     if (this.neigh) this.neigh.visible = this.state.nb;
   }
   applyLevels(snap) {
@@ -1144,7 +1413,8 @@ class Component extends DCLogic {
     if (!this.floors) return;
     const st = this.mats[this.props.renderStyle === 'Clay' ? 'Clay' : 'Material'], sel = this.state.sel;
     this.floors.forEach(m => { m.material = m.userData.unit === sel ? this.selFor(st[m.userData.base]) : st[m.userData.base]; });
-    this.outs.forEach(m => { m.visible = m.userData.unit === sel; });
+    this.outs.forEach(m => { const v = m.userData.unit === sel; if (m.userData.archPrev) m.userData.archPrev.v = v; else m.visible = v; });
+    this.vrSelect(this.vrOn() ? sel : null);
     const SC = { Available: ['#1f1b17', '#f3ede2'], Reserved: ['#b7791f', '#fff8ea'], Sold: ['#8d8372', '#f3ede2'] };
     this.labels.forEach(L => { const st = (this.state.avail[L.id] || {}).status || 'Available', c = SC[st] || SC.Available; L.el.textContent = st === 'Available' ? L.id : L.id + ' · ' + st; L.el.style.background = L.id === sel ? '#c9a24a' : c[0]; L.el.style.color = L.id === sel ? '#1f1b17' : c[1]; });
   }
@@ -1152,10 +1422,11 @@ class Component extends DCLogic {
   setView(name, snap) {
     if (!this.T) { this.setState({ view: name }); return; }
     const T = this.T;
+    this.fovT = name === 'street' ? 50 : 32;
     const V = {
       axon: [[46, 35, 26], [9.5, 3.5, -7.5]],
       plan: [[9.5, 58, -7.49], [9.5, 0, -7.5]],
-      street: [[27, 1.2, 9], [9, 5, -5]],
+      street: [[32, 4.7, 3.0], [17.3, 4.9, -2.0]],
       inside: [[15.5, 7.0, 5.5], [8.0, 1.4, -4.2]],
       roof: [[22, 17, 2], [9.5, 8.3, -9.5]]
     }[name];
@@ -1163,7 +1434,7 @@ class Component extends DCLogic {
     if (name === 'inside') { c1 = new T.Vector3(9.4, 1.2, -7.4); p1 = this.orbitPos(c1, new T.Vector3(1, 0, 0.85), 57, Math.min(60, this.fitDist(10.4) * 0.9)); }
     if (name === 'inside' && !this.state.explode) this.setState({ cut: 0 });
     if (name === 'roof' && !this.state.explode) this.setState({ cut: 2 });
-    if (snap) { this.cam.position.copy(p1); this.ctr.target.copy(c1); this.tw = null; }
+    if (snap) { this.cam.position.copy(p1); this.ctr.target.copy(c1); this.tw = null; this.cam.fov = this.fovT; this.cam.updateProjectionMatrix(); }
     else this.tw = { p0: this.cam.position.clone(), p1, c0: this.ctr.target.clone(), c1 };
     this.setState({ view: name });
   }
@@ -1179,7 +1450,7 @@ class Component extends DCLogic {
 
   // Camera distance at which a circle of radius R fills the narrower side of the view.
   fitDist(R) {
-    const vf = this.cam.fov * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * (this.cam.aspect || 1));
+    const vf = (this.fovT || this.cam.fov) * Math.PI / 180, hf = 2 * Math.atan(Math.tan(vf / 2) * (this.cam.aspect || 1));
     return R / Math.sin(Math.min(vf, hf) / 2);
   }
   // Camera looking at c from direction dir (horizontal), elevation el (degrees), distance d.
@@ -1198,6 +1469,7 @@ class Component extends DCLogic {
     c.y += 0.4;
     // seen from the middle of the building looking out, so the street (trees, cars) stays behind the apartment
     const look = new T.Vector3(9.4 - c.x, 0, -7.5 - c.z); if (look.lengthSq() < 0.25) look.set(-0.8, 0, -1);
+    this.fovT = 32;
     const d = Math.min(45, Math.max(10, this.fitDist(0.5 * Math.hypot(size.x, size.z) + 0.4) * 0.9));
     this.tw = { p0: this.cam.position.clone(), p1: this.orbitPos(c, look, 66, d), c0: this.ctr.target.clone(), c1: c };
   }
@@ -1205,7 +1477,7 @@ class Component extends DCLogic {
   save() {
     if (!this.renderer) return;
     const a = document.createElement('a');
-    if (this.comp) { try { this.comp.render(); } catch (e) { this.renderer.render(this.scene, this.cam); } } else this.renderer.render(this.scene, this.cam);
+    if (this.comp && !this.vrOn()) { try { this.comp.render(); } catch (e) { this.renderer.render(this.scene, this.cam); } } else this.renderer.render(this.scene, this.cam);
     a.href = this.renderer.domElement.toDataURL('image/png');
     a.download = `oitis22-${this.state.view}.png`; a.click();
   }
@@ -1221,20 +1493,20 @@ class Component extends DCLogic {
     const units = this.UNITS.map(x => this.unitInfo(x)).map(x => ({ ...x, label: x.label || x.id, shown: x.status === 'Available' ? x.price : x.status, bg: x.id === sel ? '#c9a24a' : '#26211c', fg: x.id === sel ? '#1f1b17' : '#efe8db', sub: x.id === sel ? '#3a2f1c' : '#a79c8b', border: x.id === sel ? '#c9a24a' : '#332d26', onClick: () => this.pick(x.id, false) }));
     const u0 = this.UNITS.find(x => x.id === sel), u = u0 ? this.unitInfo(u0) : null;
     const VN = { axon: 'Axonometric', plan: 'Plan', street: 'Street corner', inside: 'Interior', roof: 'Roof room' };
-    const TG = [['Neighbouring buildings', this.state.nb, () => this.setState({ nb: !this.state.nb })], ['Streets, trees & cars', this.showCtx(), () => this.setState({ ctx: !this.showCtx() })], ['Furniture', this.showFu(), () => this.setState({ fu: !this.showFu() })], ['Golden hour light', this.lightName() === 'Golden hour', () => this.setState({ gold: this.lightName() !== 'Golden hour' })]];
+    const TG = [["Architect's design", this.state.arch, () => this.setState({ arch: !this.state.arch })], ['Neighbouring buildings', this.state.nb, () => this.setState({ nb: !this.state.nb })], ['Streets, trees & cars', this.showCtx(), () => this.setState({ ctx: !this.showCtx() })], ['Furniture', this.showFu(), () => this.setState({ fu: !this.showFu() })], ['Golden hour light', this.lightName() === 'Golden hour', () => this.setState({ gold: this.lightName() !== 'Golden hour' })]].filter((x, i) => this.vr ? (i === 1 || i === 2) : (i > 0 || O22_VR.arch));
     const toggles = TG.map(([name, on, fn]) => ({ name, state: on ? 'On' : 'Off', bg: on ? '#2f2922' : 'transparent', fg: on ? '#efe8db' : '#8d8372', dot: on ? '#c9a24a' : '#4a4237', border: on ? '#4a4237' : '#332d26', onClick: fn }));
     const views = ['axon', 'plan', 'inside', 'roof', 'street'].map(k => ({ name: VN[k], bg: view === k ? '#efe8db' : 'transparent', fg: view === k ? '#1f1b17' : '#efe8db', onClick: () => this.setView(k) }));
     return {
       hostRef: this.hostRef, labelRef: this.labelRef, loading, hasErr: !!this.state.err,
       levels, units, views, toggles,
-      hasSel: !!u, s: u ? { ...u, label: u.label || u.id, statusUp: u.status.toUpperCase(), statusColor: STC[u.status] || '#c9a24a' } : {},
+      hasSel: !!u, s: u ? { ...u, label: u.label || u.id, statusUp: u.status.toUpperCase(), statusColor: STC[u.status] || '#c9a24a', hasRenders: false } : {},
       availNote: this.state.availDate ? 'Availability updated ' + this.state.availDate : 'Availability as listed',
       explodeLabel: explode ? 'Exploded' : 'Explode', explodeBg: explode ? '#efe8db' : 'transparent', explodeFg: explode ? '#1f1b17' : '#cfc5b4', explodeBorder: explode ? '#efe8db' : '#4a4237',
       onExplode: () => this.setState({ explode: !explode }),
       clearSel: () => this.setState({ sel: null }),
       onSave: () => this.save(),
-      captionTop: (VN[view] + ' view').toUpperCase(),
-      captionMain: explode ? 'Exploded levels' : LV.find(l => l.k === cut).name + (cut < 2 ? ' — cut' : ' — full building')
+      captionTop: (VN[view] + ' view').toUpperCase() + (loading ? '' : !this.state.vrErr && this.state.vr < 2 ? (this.state.vr ? ' · LOADING THE INTERIORS…' : ' · LOADING THE BUILDING…') : !this.vr && O22_VR.arch && this.state.arch && !this.state.archReady && !this.state.archErr ? " · LOADING THE ARCHITECT'S DESIGN…" : ''),
+      captionMain: explode ? 'Exploded levels' : this.vrOn() ? (cut === 2 ? 'Full building — as designed' : LV.find(l => l.k === cut).name + ' — opened') : this.archOn() ? "Architect's design — full building" : LV.find(l => l.k === cut).name + (cut < 2 ? ' — cut' : ' — full building')
     };
   }
 }

@@ -107,7 +107,7 @@
     <button type="button" class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="pbody">Menu</button>
   </div>
   <div class="pbody" id="pbody">
-    <p>The renovated building on its real corner of Oitis and Armatolon, in Google's photorealistic 3D Athens. Drag to turn around the building, pinch or scroll to zoom.</p>
+    <p>The renovated building as designed, with its finishes, furniture and evening light, on its real corner of Oitis and Armatolon in Google's photorealistic 3D Athens. Drag to turn around the building, pinch or scroll to zoom.</p>
     <a class="cta" href="../">Open the detailed 3D model</a>
     <div id="cardBox"></div>
     <div>
@@ -122,7 +122,7 @@
     <div>
       <div class="sec">SHOW</div>
       <div class="list" id="toggles"></div>
-      <p class="note" style="margin-top:8px">Fit to today's outline: On matches the current building as measured on the map. Off shows the architect's exact plan dimensions.</p>
+      <p class="note" style="margin-top:8px">The building is shown as designed, with its finishes, furniture and evening light, at the architect's exact plan dimensions. Choose a level to open the building and look into the residences.</p>
     </div>
     <div class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query=37.948205,23.753866" target="_blank" rel="noopener">Open in Google Maps</a> · <a href="/">Morcos Investments</a></div>
   </div>
@@ -156,6 +156,9 @@
   const SITE = { lat: 37.948205, lng: 23.753866 };
   // Street level at the entrance (Google's datum; Oitis falls ~2 m to the corner). The model's lobby floor sits here.
   const GROUND = 177.05;
+  // The building of the VR tour as three models, one per floor band (ground floor, first floor, roof), each carrying its rendered light
+  // and colours. Phones and tablets get the lighter set. ?model=old shows the earlier plan and architect models.
+  const VR = { on: new URLSearchParams(location.search).get('model') !== 'old', base: '../vr-model/', v: '' };   // v: optional suffix of the file names (Google draws nothing when the address carries a query string)
   // Two placements of the model:
   //  fit   - geometry fitted so its slab outline lands on today's building outline measured on the map
   //  plans - the architect's exact plan dimensions, rotated/positioned to the measured walls
@@ -163,7 +166,7 @@
   // Footprint of today's building (measured), removed from Google's mesh so only the renovated building shows.
   const OLD_BUILDING = '37.9482862,23.7539390,400 37.9482329,23.7540068,400 37.9481127,23.7538601,400 37.9481052,23.7538699,400 37.9480844,23.7538445,400 37.9480938,23.7538323,400 37.9480972,23.7538364,400 37.9481205,23.7537825,400 37.9482794,23.7537660,400';
   // Roof terrace standing points (eye height 10.15 m above the street: deck +8.49 m, eyes +1.65 m).
-  const ROOF_EYE = GROUND + 8.49 + 1.65;
+  const ROOF_EYE = GROUND + (VR.on ? 8.67 + 1.62 : 8.49 + 1.65);   // the new roof deck lies at +8.67 m
   const ROOF_SPOTS = { sea: { lat: 37.9481349, lng: 23.7538252, heading: 228 }, hymettus: { lat: 37.9482271, lng: 23.7539634, heading: 95 } };
   // Camera kept within ~14 km of the building, at least 2 m above ground.
   const LIMITS = { bounds: { south: SITE.lat - 0.13, north: SITE.lat + 0.13, west: SITE.lng - 0.17, east: SITE.lng + 0.17 }, minAltitude: 2, maxAltitude: 12000, maxTilt: 80 };
@@ -182,7 +185,7 @@
   let SHAPES = null;   // apartment outlines (units.json)
 
   // ---------------- state ----------------
-  const state = { cut: 2, building: true, furniture: true, fit: true, labels: true, sel: null, view: 'area', avail: {}, availDate: '' };
+  const state = { cut: 2, building: true, furniture: true, fit: !VR.on, labels: true, arch: false, sel: null, view: 'area', avail: {}, availDate: '' };
   const $ = (id) => document.getElementById(id);
   const status = $('status');
   const say = (t) => { status.textContent = t; status.style.display = t ? 'block' : 'none'; };
@@ -192,7 +195,7 @@
 
   // ---------------- panel ----------------
   const LV = [{ k: 2, name: 'Full building', sub: 'roof terrace' }, { k: 1, name: 'First floor', sub: 'cut' }, { k: 0, name: 'Ground floor', sub: 'cut' }];
-  const TG = [{ k: 'labels', name: 'Street & place names' }, { k: 'building', name: 'Renovated building' }, { k: 'furniture', name: 'Furniture' }, { k: 'fit', name: "Fit to today's outline" }];
+  const TG = [{ k: 'labels', name: 'Street & place names' }, { k: 'building', name: 'Renovated building' }, { k: 'furniture', name: 'Furniture' }, { k: 'fit', name: "Fit to today's outline" }].filter(t => !VR.on || t.k === 'labels' || t.k === 'building');
   function rowBtn(cls, pressed, name, sub, onClick) {
     const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.setAttribute('aria-pressed', String(pressed));
     b.innerHTML = '<span class="dot"></span><span class="nm"></span><span style="font-size:12px"></span>';
@@ -236,7 +239,7 @@
   drawPanel();
 
   // ---------------- map ----------------
-  let map, models = [], flattener = null, apron = null, polys = [], roofMode = null, auto = null, pin = null;
+  let map, models = [], vr = [], archEl = null, archFurn = null, flattener = null, apron = null, polys = [], roofMode = null, auto = null, pin = null;
   // Distance from the camera to the building (Google reports range 0 after some flights, so measure from the camera itself).
   function camDist() {
     const p = map && map.cameraPosition; if (!p) return (map && map.range) || 0;
@@ -263,7 +266,12 @@
     const mode = state.labels ? 'HYBRID' : 'SATELLITE'; if (map.mode !== mode) map.mode = mode;
     if (flattener) { if (state.building && !flattener.isConnected) map.append(flattener); if (!state.building && flattener.isConnected) flattener.remove(); }
     if (apron) { if (state.building && !apron.isConnected) map.append(apron); if (!state.building && apron.isConnected) apron.remove(); }
-    models.forEach(m => { const show = state.building && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture) && m.set === (state.fit ? 'fit' : 'plans');
+    const archOn = !VR.on && state.building && state.arch && state.cut === 2 && !state.sel;
+    // the outside of every level up to the opened one; the rooms only of the opened level (their file is fetched when first shown)
+    vr.forEach(m => { const show = state.building && (m.int ? m.lvl === state.cut : m.lvl <= state.cut); if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
+    if (archEl) { if (archOn && !archEl.isConnected) map.append(archEl); if (!archOn && archEl.isConnected) archEl.remove(); }
+    if (archFurn) { const sh = archOn && state.furniture; if (sh && !archFurn.isConnected) map.append(archFurn); if (!sh && archFurn.isConnected) archFurn.remove(); }
+    models.forEach(m => { const show = state.building && !archOn && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture) && m.set === (state.fit ? 'fit' : 'plans');
       if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
     drawUnitShapes();
   }
@@ -272,7 +280,7 @@
   function drawUnitShapes() {
     polys.forEach(p => p.remove()); polys = [];
     if (!map || !SHAPES || !lib.Polygon3DElement || !state.building) return;
-    const set = SHAPES[state.fit ? 'fit' : 'plans'];
+    const set = SHAPES[state.fit && !VR.on ? 'fit' : 'plans'];
     UNITS.forEach(u => {
       const g = set[u.id]; if (!g) return;
       const selected = state.sel === u.id, onLevel = state.cut === u.lvl;
@@ -283,8 +291,9 @@
           fillColor: fill, strokeColor: stroke, strokeWidth: selected ? 6 : 2, drawsOccludedSegments: selected });
         map.append(el); polys.push(el);
       };
-      mk(g.path, selected ? 'rgba(255,196,64,0.72)' : 'rgba(201,162,74,0.12)', selected ? '#ffcf4a' : 'rgba(201,162,74,0.9)');
-      if (g.balcony && selected) mk(g.balcony, 'rgba(255,196,64,0.45)', '#ffcf4a');
+      // over the rendered rooms the fill stays light, so the furnished interior shows through the gold
+      mk(g.path, selected ? (VR.on ? 'rgba(255,196,64,0.30)' : 'rgba(255,196,64,0.72)') : (VR.on ? 'rgba(201,162,74,0.04)' : 'rgba(201,162,74,0.12)'), selected ? '#ffcf4a' : 'rgba(201,162,74,0.9)');
+      if (g.balcony && selected) mk(g.balcony, VR.on ? 'rgba(255,196,64,0.26)' : 'rgba(255,196,64,0.45)', '#ffcf4a');
       if (selected && lib.Marker3DElement) { const mk3 = new lib.Marker3DElement({ position: { lat: g.center[0], lng: g.center[1], altitude: GROUND + g.floor + 3.4 }, altitudeMode: 'ABSOLUTE', label: u.label || u.id, drawsWhenOccluded: true }); map.append(mk3); polys.push(mk3); }
     });
   }
@@ -440,13 +449,24 @@
       $('map').appendChild(map);
       flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
       apron = new m3.Model3DElement({ src: new URL('../oitis22-apron-v4.glb', location.href).href, position: { lat: 37.9482, lng: 23.75387, altitude: 170.0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: 0, tilt: 270, roll: 0 }, scale: 1 });
-      for (const set of ['fit', 'plans']) for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
+      if (VR.on) { const P = PLACE.plans, q = (window.matchMedia('(pointer: coarse)').matches || isPhone()) ? '2k' : '4k';
+        vr = [['a', 0, 0], ['m', 1, 0], ['t', 2, 0], ['ai', 0, 1], ['mi', 1, 1]].map(([f, lvl, int]) => ({ lvl, int, el: new m3.Model3DElement({
+          src: new URL(VR.base + 'oitis22-vr-map-' + f + '-' + q + VR.v + '.glb', location.href).href,
+          position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE',
+          orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }) })); }
+      else for (const set of ['fit', 'plans']) for (const lvl of [0, 1, 2]) for (const kind of ['shell', 'furn']) {
         const P = PLACE[set];
         models.push({ set, lvl, kind, el: new m3.Model3DElement({
           src: new URL('../oitis22-l' + lvl + '-' + kind + '-' + P.file + '.glb', location.href).href,
           position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE',
           orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }) });
       }
+      // The architect's 3D design: same file frame as the plan models (placed like the 'plans' set). Roof furniture sits 15 cm higher on its deck.
+      if (false) { const P = PLACE.plans;
+        // render-quality model (the VR tour's light and materials baked in); ?bake=off shows the earlier one
+        const BK = new URLSearchParams(location.search).get('bake') || 'emis';
+        archEl = new m3.Model3DElement({ src: new URL(BK === 'off' ? '../oitis22-arch-map.glb' : '../oitis22-arch-baked-map-' + BK + '.glb', location.href).href, position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE', orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 });
+        if (BK === 'off') archFurn = new m3.Model3DElement({ src: new URL('../oitis22-l2-furn-map.glb', location.href).href, position: { lat: P.lat, lng: P.lng, altitude: GROUND + 0.15 }, altitudeMode: 'ABSOLUTE', orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }); }
       apply();
       // Gold pin over the building, shown whenever the camera is far enough that the building gets small.
       try {
