@@ -110,7 +110,7 @@
     <button type="button" class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="pbody">Menu</button>
   </div>
   <div class="pbody" id="pbody">
-    <p>The renovated building as designed, with the finishes, furniture and evening light of the VR tour, on its real corner of Oitis and Armatolon in Google's photorealistic 3D Athens. Drag to turn around the building, pinch or scroll to zoom.</p>
+    <p>The renovated building as designed, with its finishes, furniture and evening light, on its real corner of Oitis and Armatolon in Google's photorealistic 3D Athens. Drag to turn around the building, pinch or scroll to zoom.</p>
     <a class="cta" href="../">Open the detailed 3D model</a>
     <button type="button" class="cta2" data-g="0">Architect's renders · exterior and interiors</button>
     <div id="cardBox"></div>
@@ -126,7 +126,7 @@
     <div>
       <div class="sec">SHOW</div>
       <div class="list" id="toggles"></div>
-      <p class="note" style="margin-top:8px">The building is shown as designed, with the finishes, furniture and evening light of the VR tour, at the architect's exact plan dimensions. Choose a level to open the building and look into the residences.</p>
+      <p class="note" style="margin-top:8px">The building is shown as designed, with its finishes, furniture and evening light, at the architect's exact plan dimensions. Choose a level to open the building and look into the residences.</p>
     </div>
     <div class="links"><a href="https://www.google.com/maps/search/?api=1&amp;query=37.948205,23.753866" target="_blank" rel="noopener">Open in Google Maps</a> · <a href="/">Morcos Investments</a></div>
   </div>
@@ -271,7 +271,8 @@
     if (flattener) { if (state.building && !flattener.isConnected) map.append(flattener); if (!state.building && flattener.isConnected) flattener.remove(); }
     if (apron) { if (state.building && !apron.isConnected) map.append(apron); if (!state.building && apron.isConnected) apron.remove(); }
     const archOn = !VR.on && state.building && state.arch && state.cut === 2 && !state.sel;
-    vr.forEach(m => { const show = state.building && m.lvl <= state.cut; if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
+    // the outside of every level up to the opened one; the rooms only of the opened level (their file is fetched when first shown)
+    vr.forEach(m => { const show = state.building && (m.int ? m.lvl === state.cut : m.lvl <= state.cut); if (show && !m.el.isConnected) map.append(m.el); if (!show && m.el.isConnected) m.el.remove(); });
     if (archEl) { if (archOn && !archEl.isConnected) map.append(archEl); if (!archOn && archEl.isConnected) archEl.remove(); }
     if (archFurn) { const sh = archOn && state.furniture; if (sh && !archFurn.isConnected) map.append(archFurn); if (!sh && archFurn.isConnected) archFurn.remove(); }
     models.forEach(m => { const show = state.building && !archOn && m.lvl <= state.cut && (m.kind === 'shell' || state.furniture) && m.set === (state.fit ? 'fit' : 'plans');
@@ -453,7 +454,7 @@
       flattener = document.createElement('gmp-flattener'); flattener.setAttribute('path', OLD_BUILDING);
       apron = new m3.Model3DElement({ src: new URL('../../oitis22-apron-v4.glb', location.href).href, position: { lat: 37.9482, lng: 23.75387, altitude: 170.0 }, altitudeMode: 'ABSOLUTE', orientation: { heading: 0, tilt: 270, roll: 0 }, scale: 1 });
       if (VR.on) { const P = PLACE.plans, q = (window.matchMedia('(pointer: coarse)').matches || isPhone()) ? '2k' : '4k';
-        vr = [['a', 0], ['m', 1], ['t', 2]].map(([f, lvl]) => ({ lvl, el: new m3.Model3DElement({
+        vr = [['a', 0, 0], ['m', 1, 0], ['t', 2, 0], ['ai', 0, 1], ['mi', 1, 1]].map(([f, lvl, int]) => ({ lvl, int, el: new m3.Model3DElement({
           src: new URL(VR.base + 'oitis22-vr-map-' + f + '-' + q + VR.v + '.glb', location.href).href,
           position: { lat: P.lat, lng: P.lng, altitude: GROUND }, altitudeMode: 'ABSOLUTE',
           orientation: { heading: P.h, tilt: 270, roll: 0 }, scale: 1 }) })); }
