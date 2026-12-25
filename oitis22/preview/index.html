@@ -17,6 +17,11 @@ a:hover{color:#e2c27a}
 
 <style>
 .o22-top,.o22-vbtn{display:none}
+@media (min-width: 761px){
+  .o22-views{max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none}
+  .o22-views::-webkit-scrollbar{display:none}
+  .o22-views button[data-g]{display:none}
+}
 @media (max-width: 760px){
   html,body{overflow:hidden;height:100%}
   .o22-main{position:fixed!important;inset:0!important;height:auto!important;min-height:0!important}
@@ -46,6 +51,8 @@ a:hover{color:#e2c27a}
       <div style="font-family:'Cormorant Garamond',serif;font-size:44px;line-height:1;font-weight:600;color:#f6f0e4">Oitis 22</div>
       <div style="font-size:13px;line-height:1.5;color:#b3a894;text-wrap:pretty">Eight renovated residences in full detail: true finishes, furnished and lit interiors and the rooftop lounge at golden hour, on the real street corner. Drag to orbit, scroll to zoom, open a floor or click a residence to look inside.</div>
     </div>
+
+    <a class="o22-walkcta" href="../tour/" style="display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:8px;background:#c9a24a;color:#1f1b17;text-decoration:none;font-family:'DM Sans',sans-serif"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font-size:14px;font-weight:600">Walk inside · 360° / VR</span><span style="font-size:12px;line-height:1.35;color:#3a2f1c">Every residence, in 46 views</span></span><span aria-hidden="true" style="font-size:18px;line-height:1">→</span></a>
 
     <div style="display:flex;flex-direction:column;gap:10px">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -102,8 +109,9 @@ a:hover{color:#e2c27a}
           <span style="color:#8d8372">Price</span><span style="font-weight:600;color:#f6f0e4">{{ s.price }}</span>
         </div>
         <div style="font-size:12px;line-height:1.5;color:#a79c8b;text-wrap:pretty">{{ s.note }}</div>
+        <a href="../tour/#{{ s.walk }}" style="align-self:stretch;text-align:center;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:10px 14px;border-radius:999px;border:1px solid #c9a24a;background:#c9a24a;color:#1f1b17;text-decoration:none">Walk inside {{ s.label }} · 360°</a>
         <sc-if value="{{ s.hasRenders }}" hint-placeholder-val="{{ false }}">
-          <button data-g="interiors" style="align-self:stretch;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:10px 14px;border-radius:999px;cursor:pointer;border:1px solid #c9a24a;background:#c9a24a;color:#1f1b17">See the interior design</button>
+          <button data-g="interiors" style="align-self:stretch;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:10px 14px;border-radius:999px;cursor:pointer;border:1px solid #c9a24a;background:transparent;color:#e2c27a">See the interior design</button>
         </sc-if>
         <button onClick="{{ clearSel }}" style="align-self:flex-start;font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 12px;border-radius:999px;cursor:pointer;border:1px solid #4a4237;background:transparent;color:#cfc5b4">Clear selection</button>
       </div>
@@ -145,6 +153,7 @@ a:hover{color:#e2c27a}
       <span style="width:1px;margin:6px 4px;background:#4a4237"></span>
       <button data-g="0" style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:9px 16px;border:none;border-radius:999px;cursor:pointer;white-space:nowrap;background:transparent;color:#efe8db">Renders</button>
       <a href="./map/" style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;white-space:nowrap;background:#c9a24a;color:#1f1b17;text-decoration:none">Real location · Google 3D</a>
+      <a href="../tour/" style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:9px 16px;border-radius:999px;white-space:nowrap;background:#c9a24a;color:#1f1b17;text-decoration:none">Walk inside · 360°</a>
       <button onClick="{{ onSave }}" style="font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:9px 16px;border:none;border-radius:999px;cursor:pointer;white-space:nowrap;background:transparent;color:#c9a24a">Save render</button>
     </div>
   </main>
@@ -1612,7 +1621,7 @@ class Component extends DCLogic {
     return {
       hostRef: this.hostRef, labelRef: this.labelRef, loading, hasErr: !!this.state.err,
       levels, units, views, toggles,
-      hasSel: !!u, s: u ? { ...u, label: u.label || u.id, statusUp: u.status.toUpperCase(), statusColor: STC[u.status] || '#c9a24a', hasRenders: u.id === 'G3' || u.id === 'G4' } : {},
+      hasSel: !!u, s: u ? { ...u, label: u.label || u.id, statusUp: u.status.toUpperCase(), statusColor: STC[u.status] || '#c9a24a', hasRenders: u.id === 'G3' || u.id === 'G4', walk: u.id.toLowerCase() + '_living' } : {},
       availNote: this.state.availDate ? 'Availability updated ' + this.state.availDate : 'Availability as listed',
       explodeLabel: explode ? 'Exploded' : 'Explode', explodeBg: explode ? '#efe8db' : 'transparent', explodeFg: explode ? '#1f1b17' : '#cfc5b4', explodeBorder: explode ? '#efe8db' : '#4a4237',
       onExplode: () => this.setState({ explode: !explode }),

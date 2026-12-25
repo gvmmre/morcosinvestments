@@ -50,6 +50,9 @@
   .card .clear { align-self: flex-start; font-size: 12px; padding: 6px 12px; border-radius: 999px; cursor: pointer; border: 1px solid #4a4237; background: transparent; color: #cfc5b4; }
   .cta { display: block; text-align: center; padding: 11px 14px; border-radius: 999px; background: #c9a24a; color: #1f1b17; font-weight: 600; font-size: 13px; text-decoration: none; }
   .links { font-size: 12px; }
+  .cta.walk { margin-top: -8px; }
+  .card .walk { display: block; text-align: center; padding: 9px 12px; border-radius: 999px; background: #c9a24a; color: #1f1b17; font-weight: 600; font-size: 13px; text-decoration: none; }
+  .cta2 { display: block; width: 100%; text-align: center; padding: 10px 14px; border-radius: 999px; background: transparent; border: 1px solid #c9a24a; color: #e2c27a; font-weight: 600; font-size: 13px; cursor: pointer; margin-top: -8px; }
   .links a { color: #c9a24a; }
 
   /* ---------- views ---------- */
@@ -109,6 +112,8 @@
   <div class="pbody" id="pbody">
     <p>The renovated building as designed, with its finishes, furniture and evening light, on its real corner of Oitis and Armatolon in Google's photorealistic 3D Athens. Drag to turn around the building, pinch or scroll to zoom.</p>
     <a class="cta" href="../">Open the detailed 3D model</a>
+    <a class="cta walk" href="../tour/">Walk inside · 360° / VR</a>
+    <button type="button" class="cta2" data-g="0">Architect's renders · exterior and interiors</button>
     <div id="cardBox"></div>
     <div>
       <div class="sec" id="availNote">RESIDENCES</div>
@@ -213,7 +218,8 @@
     const u0 = UNITS.find(u => u.id === state.sel);
     if (u0) { const u = unitInfo(u0);
       const c = document.createElement('div'); c.className = 'card';
-      c.innerHTML = '<div class="top"><span class="nm"></span><span class="st"></span></div><dl><dt>Floor</dt><dd></dd><dt>Bedrooms</dt><dd></dd><dt>Interior</dt><dd></dd><dt>Outdoor</dt><dd></dd><dt>Price</dt><dd></dd></dl><button type="button" class="clear">Show whole building</button>';
+      c.innerHTML = '<div class="top"><span class="nm"></span><span class="st"></span></div><dl><dt>Floor</dt><dd></dd><dt>Bedrooms</dt><dd></dd><dt>Interior</dt><dd></dd><dt>Outdoor</dt><dd></dd><dt>Price</dt><dd></dd></dl><a class="walk"></a><button type="button" class="clear">Show whole building</button>';
+      { const w = c.querySelector('.walk'); w.href = '../tour/#' + u0.id.toLowerCase() + '_living'; w.textContent = 'Walk inside ' + (u.label || u.id) + ' · 360°'; }
       c.querySelector('.nm').textContent = u.label || u.id; const st = c.querySelector('.st'); st.textContent = u.status.toUpperCase(); st.style.color = STC[u.status] || '#c9a24a';
       const dd = c.querySelectorAll('dd'); dd[0].textContent = u.floor; dd[1].textContent = u.beds; dd[2].textContent = u.int + ' m²'; dd[3].textContent = u.out; dd[4].textContent = u.status === 'Available' ? u.price : '—';
       c.querySelector('.clear').onclick = () => select(null);
@@ -485,5 +491,103 @@
   }
 })();
 </script>
+<!-- Architect's renders gallery -->
+<style>
+.rg{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;background:#16130f;color:#efe8db;font-family:'DM Sans',sans-serif}
+.rg.open{display:flex}
+.rg-top{display:flex;align-items:center;gap:16px;padding:16px 20px 10px}
+.rg-top .t{flex:1;min-width:0}
+.rg-eb{font-size:11px;letter-spacing:0.22em;font-weight:600;color:#c9a24a}
+.rg-h{font-family:'Cormorant Garamond',serif;font-size:28px;line-height:1.1;font-weight:600;color:#f6f0e4;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg-n{font-size:13px;color:#a79c8b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg-x{width:44px;height:44px;border-radius:50%;border:1px solid #4a4237;background:#2a251f;color:#efe8db;font-size:18px;cursor:pointer;flex-shrink:0}
+.rg-main{position:relative;flex:1;min-height:0}
+.rg-track{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.rg-track::-webkit-scrollbar{display:none}
+.rg-slide{flex:0 0 100%;min-width:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:0 72px;box-sizing:border-box}
+.rg-slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,0.45);background:#2a251f}
+.rg-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid #4a4237;background:rgba(31,27,23,0.85);color:#efe8db;font-size:20px;cursor:pointer;z-index:2}
+.rg-nav.p{left:14px}.rg-nav.n{right:14px}
+.rg-nav:disabled{opacity:0.3;cursor:default}
+.rg-cap{padding:12px 20px 6px;text-align:center;font-size:13px;color:#b3a894;min-height:20px}
+.rg-cap b{color:#efe8db;font-weight:600}
+.rg-thumbs{display:flex;gap:8px;overflow-x:auto;padding:8px 20px 18px;justify-content:safe center;scrollbar-width:thin}
+.rg-thumbs button{flex:0 0 auto;padding:0;border:2px solid transparent;border-radius:6px;background:none;cursor:pointer;opacity:0.6;line-height:0}
+.rg-thumbs button[aria-current="true"]{border-color:#c9a24a;opacity:1}
+.rg-thumbs img{height:58px;width:auto;border-radius:4px;display:block}
+.rg-thumbs .sep{flex:0 0 1px;background:#4a4237;margin:6px 4px}
+.rg button:focus-visible{outline:2px solid #c9a24a;outline-offset:2px}
+@media (max-width:760px){.rg-slide{padding:0 10px}.rg-nav{display:none}.rg-h{font-size:22px}.rg-thumbs img{height:46px}.rg-top{padding:calc(12px + env(safe-area-inset-top)) 14px 8px}.rg-thumbs{padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media (prefers-reduced-motion:reduce){.rg-track{scroll-behavior:auto}}
+</style>
+<div class="rg" id="rg" role="dialog" aria-modal="true" aria-label="Architect's renders">
+  <div class="rg-top"><div class="t"><div class="rg-eb">OITIS 22 · ARCHITECT'S RENDERS</div><div class="rg-h" id="rgH"></div></div><div class="rg-n" id="rgN"></div><button type="button" class="rg-x" id="rgX" aria-label="Close">✕</button></div>
+  <div class="rg-main"><button type="button" class="rg-nav p" id="rgP" aria-label="Previous render">‹</button><div class="rg-track" id="rgT"></div><button type="button" class="rg-nav n" id="rgNx" aria-label="Next render">›</button></div>
+  <div class="rg-cap" id="rgC"></div>
+  <div class="rg-thumbs" id="rgTh"></div>
+</div>
+<script>
+(function () {
+  var BASE = '../renders/';
+  var R = [
+    ['ext-corner', 'The corner of Oitis and Armatolon', 'Exterior'],
+    ['ext-oitis', 'Oitis street façade and entrance', 'Exterior'],
+    ['ext-armatolon', 'Armatolon street façade', 'Exterior'],
+    ['int-living-white', 'Living room and kitchen', 'Interior design for residences G3 and G4'],
+    ['int-living-oak', 'Living room with oak kitchen', 'Interior design for residences G3 and G4'],
+    ['int-lounge', 'Lounge', 'Interior design for residences G3 and G4'],
+    ['int-bedroom-oak', 'Bedroom with oak-panelled wall', 'Interior design for residences G3 and G4'],
+    ['int-bedroom-pendants', 'Bedroom', 'Interior design for residences G3 and G4'],
+    ['int-shower', 'Shower room', 'Interior design for residences G3 and G4']
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var box = $('rg'), track = $('rgT'), thumbs = $('rgTh'), cur = 0, last = null, built = false;
+  function build() {
+    if (built) return; built = true;
+    R.forEach(function (r, i) {
+      var s = document.createElement('div'); s.className = 'rg-slide';
+      var im = document.createElement('img'); im.alt = r[1]; im.decoding = 'async'; im.loading = i < 2 ? 'eager' : 'lazy'; im.src = BASE + r[0] + '.jpg';
+      s.appendChild(im); track.appendChild(s);
+      if (i === 3) { var sp = document.createElement('span'); sp.className = 'sep'; thumbs.appendChild(sp); }
+      var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', r[1]);
+      var t = document.createElement('img'); t.alt = ''; t.src = BASE + r[0] + '-thumb.jpg'; t.loading = 'lazy';
+      b.appendChild(t); b.onclick = function () { go(i); }; thumbs.appendChild(b);
+    });
+  }
+  function show(i) {
+    cur = i; var r = R[i];
+    $('rgH').textContent = r[1]; $('rgN').textContent = (i + 1) + ' / ' + R.length;
+    $('rgC').innerHTML = ''; var b = document.createElement('b'); b.textContent = r[2]; $('rgC').appendChild(b);
+    $('rgC').appendChild(document.createTextNode(' · Oitis 22, Ilioupoli'));
+    $('rgP').disabled = i === 0; $('rgNx').disabled = i === R.length - 1;
+    thumbs.querySelectorAll('button').forEach(function (t, k) { t.setAttribute('aria-current', String(k === i)); if (k === i && t.scrollIntoView) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  }
+  function go(i, instant) {
+    i = Math.max(0, Math.min(R.length - 1, i));
+    var s = track.children[i]; if (!s) return;
+    track.scrollTo({ left: s.offsetLeft, behavior: instant ? 'auto' : 'smooth' }); show(i);
+  }
+  var st = 0;
+  track.addEventListener('scroll', function () { clearTimeout(st); st = setTimeout(function () { var i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth)); if (i !== cur) show(i); }, 80); });
+  function open(i) {
+    build(); last = document.activeElement;
+    if (i === 'interiors') i = 3;
+    box.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+    requestAnimationFrame(function () { go(i || 0, true); $('rgX').focus(); });
+  }
+  function close() { box.classList.remove('open'); document.documentElement.style.overflow = ''; if (last && last.focus) last.focus(); }
+  $('rgX').onclick = close; $('rgP').onclick = function () { go(cur - 1); }; $('rgNx').onclick = function () { go(cur + 1); };
+  box.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { close(); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { go(cur - 1); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { go(cur + 1); e.preventDefault(); }
+  });
+  window.addEventListener('resize', function () { if (box.classList.contains('open')) go(cur, true); });
+  // any element with data-g opens the gallery at that render
+  document.addEventListener('click', function (e) { var t = e.target.closest && e.target.closest('[data-g]'); if (t) { e.preventDefault(); open(t.getAttribute('data-g') === 'interiors' ? 'interiors' : +t.getAttribute('data-g')); } });
+  window.__o22Gallery = { open: open, close: close };
+})();
+</script>
+
 </body>
 </html>
